@@ -1,8 +1,8 @@
 "use client";
 
-import { BookmarkPlus, BookmarkCheck, BookmarkMinus } from 'lucide-react';
 import { useStore, WatchlistShow } from '@/store/useStore';
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   const [mounted, setMounted] = useState(() => typeof window !== 'undefined');
@@ -17,9 +17,7 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   }, []);
 
   if (!mounted) return (
-    <button className="w-full py-4 rounded-2xl font-bold flex justify-center items-center gap-2 bg-white/5 text-muted-foreground animate-pulse">
-      Loading...
-    </button>
+    <div className="w-full h-[56px] rounded-[16px] bg-[var(--md-sys-color-surface-variant)] animate-pulse" />
   );
 
   const isInWatchlist = !!watchlist[show.id];
@@ -33,37 +31,39 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   };
 
   return (
-    <button 
+    <motion.button 
       onClick={toggleWatchlist}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`w-full py-4 rounded-2xl font-black text-base sm:text-lg flex justify-center items-center gap-2.5 transition-all shadow-xl active:scale-95 border ${
+      whileTap={{ scale: 0.96 }}
+      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      className={`w-full h-[56px] rounded-[16px] font-medium text-[16px] flex justify-center items-center gap-2.5 transition-colors shadow-md ${
         isInWatchlist 
           ? isHovered
-            ? 'bg-red-500/15 text-red-400 border-red-500/30 shadow-red-500/10'
-            : 'bg-accent/15 text-accent border-accent/30 shadow-accent/10' 
-          : 'bg-accent text-accent-foreground border-accent shadow-accent/20 hover:bg-accent/90'
+            ? 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
+            : 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]' 
+          : 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:opacity-90'
       }`}
       title={isInWatchlist ? "Click to remove from Watchlist" : "Click to add to Watchlist"}
     >
       {isInWatchlist ? (
         isHovered ? (
           <>
-            <BookmarkMinus className="w-6 h-6" />
+            <span className="material-symbols-rounded">bookmark_remove</span>
             <span>Remove from Watchlist</span>
           </>
         ) : (
           <>
-            <BookmarkCheck className="w-6 h-6 fill-current" />
+            <span className="material-symbols-rounded" style={{ fontVariationSettings: "'FILL' 1" }}>bookmark_added</span>
             <span>Saved in Watchlist</span>
           </>
         )
       ) : (
         <>
-          <BookmarkPlus className="w-6 h-6" />
-          <span>+ Add to Watchlist</span>
+          <span className="material-symbols-rounded">bookmark_add</span>
+          <span>Add to Watchlist</span>
         </>
       )}
-    </button>
+    </motion.button>
   );
 }

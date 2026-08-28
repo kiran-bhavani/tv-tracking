@@ -1,30 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════════════════════════
-   DESIGN SYSTEM — iOS 18 Glassmorphism & Gold Theme
+   DESIGN SYSTEM — Material 3 Expressive
    ══════════════════════════════════════════════════════════════════════════════ */
 
 @theme inline {
-  /* Ultra-clean iOS Dark Palette */
-  --color-background:         #09090b;   /* deep midnight */
-  --color-foreground:         #ffffff;   /* crisp white   */
-  --color-card:               #121215;   /* charcoal card */
-  --color-card-foreground:    #ffffff;
-  --color-muted:              #1c1c21;   /* muted container */
-  --color-muted-foreground:   #a1a1aa;   /* zinc-400      */
-  --color-border:             rgba(255, 255, 255, 0.1); /* 10% white glass border */
-  --color-accent:             #fbbf24;   /* vibrant gold accent */
-  --color-accent-foreground:  #09090b;   /* deep black text on gold */
-  --color-destructive:        #ef4444;   /* soft red      */
-  --color-destructive-foreground: #ffffff;
-  --color-input:              #1c1c21;
-  --color-ring:               #fbbf24;
+  /* M3 Dark Palette (Base) */
+  --color-primary:            var(--md-sys-color-primary);
+  --color-on-primary:         var(--md-sys-color-on-primary);
+  --color-primary-container:  var(--md-sys-color-primary-container);
+  --color-on-primary-container: var(--md-sys-color-on-primary-container);
+  
+  --color-secondary:          var(--md-sys-color-secondary);
+  --color-on-secondary:       var(--md-sys-color-on-secondary);
+  --color-secondary-container:var(--md-sys-color-secondary-container);
+  --color-on-secondary-container: var(--md-sys-color-on-secondary-container);
 
-  /* Radius */
-  --radius:                   1rem;
+  --color-tertiary:           var(--md-sys-color-tertiary);
+  --color-on-tertiary:        var(--md-sys-color-on-tertiary);
+  --color-tertiary-container: var(--md-sys-color-tertiary-container);
+  --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+
+  --color-error:              var(--md-sys-color-error);
+  --color-on-error:           var(--md-sys-color-on-error);
+  --color-error-container:    var(--md-sys-color-error-container);
+  --color-on-error-container: var(--md-sys-color-on-error-container);
+
+  --color-background:         var(--md-sys-color-background);
+  --color-on-background:      var(--md-sys-color-on-background);
+  --color-surface:            var(--md-sys-color-surface);
+  --color-on-surface:         var(--md-sys-color-on-surface);
+  
+  --color-surface-variant:    var(--md-sys-color-surface-variant);
+  --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
+  --color-outline:            var(--md-sys-color-outline);
+  --color-outline-variant:    var(--md-sys-color-outline-variant);
+
+  --color-surface-container-lowest: var(--md-sys-color-surface-container-lowest);
+  --color-surface-container-low: var(--md-sys-color-surface-container-low);
+  --color-surface-container: var(--md-sys-color-surface-container);
+  --color-surface-container-high: var(--md-sys-color-surface-container-high);
+  --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
+
+  /* Radius (M3 Shapes) */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px; /* M3 Extra Large */
+  --radius-full: 9999px;
 
   /* Font */
-  --font-sans:                var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  
+  /* M3 Typography Scale */
+  --text-display-lg: 57px;
+  --text-display-lg--line-height: 64px;
+  --text-display-lg--letter-spacing: -0.25px;
+
+  --text-display-md: 45px;
+  --text-display-md--line-height: 52px;
+  
+  --text-display-sm: 36px;
+  --text-display-sm--line-height: 44px;
+
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 40px;
+
+  --text-headline-md: 28px;
+  --text-headline-md--line-height: 36px;
+
+  --text-headline-sm: 24px;
+  --text-headline-sm--line-height: 32px;
+
+  --text-title-lg: 22px;
+  --text-title-lg--line-height: 28px;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0.15px;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--letter-spacing: 0.1px;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0.5px;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0.25px;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--letter-spacing: 0.4px;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.5px;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.5px;
+}
+
+:root {
+  /* Default M3 Dark Theme (Baseline fallback before dynamic generation) */
+  --md-sys-color-primary: #d0bcff;
+  --md-sys-color-on-primary: #381e72;
+  --md-sys-color-primary-container: #4f378b;
+  --md-sys-color-on-primary-container: #eaddff;
+  --md-sys-color-secondary: #ccc2dc;
+  --md-sys-color-on-secondary: #332d41;
+  --md-sys-color-secondary-container: #4a4458;
+  --md-sys-color-on-secondary-container: #e8def8;
+  --md-sys-color-tertiary: #efb8c8;
+  --md-sys-color-on-tertiary: #492532;
+  --md-sys-color-tertiary-container: #633b48;
+  --md-sys-color-on-tertiary-container: #ffd8e4;
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+  --md-sys-color-background: #141218;
+  --md-sys-color-on-background: #e6e0e9;
+  --md-sys-color-surface: #141218;
+  --md-sys-color-on-surface: #e6e0e9;
+  --md-sys-color-surface-variant: #49454f;
+  --md-sys-color-on-surface-variant: #cac4d0;
+  --md-sys-color-outline: #938f99;
+  --md-sys-color-outline-variant: #49454f;
+  
+  --md-sys-color-surface-container-lowest: #0f0d13;
+  --md-sys-color-surface-container-low: #1d1b20;
+  --md-sys-color-surface-container: #211f26;
+  --md-sys-color-surface-container-high: #2b2930;
+  --md-sys-color-surface-container-highest: #36343b;
 }
 
 /* ── Base Resets ──────────────────────────────────────────────────────────────── */
@@ -44,41 +162,50 @@ html {
 
 body {
   background-color: var(--color-background);
-  color: var(--color-foreground);
+  color: var(--color-on-background);
   overflow-x: hidden;
 }
 
-/* ── iOS Frosted Glassmorphism Utilities ────────────────────────────────────── */
-.ios-glass {
-  background: rgba(24, 24, 27, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* Material Symbols Rounded Base Styles */
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;  /* Preferred icon size */
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  /* Support for all WebKit browsers. */
+  -webkit-font-smoothing: antialiased;
+  /* Support for Safari and Chrome. */
+  text-rendering: optimizeLegibility;
+  /* Support for Firefox. */
+  -moz-osx-font-smoothing: grayscale;
+  /* Default variations */
+  font-variation-settings:
+  'FILL' 0,
+  'wght' 400,
+  'GRAD' 0,
+  'opsz' 24;
 }
 
-.ios-glass-pill {
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+/* ── Utilities ─────────────────────────────────────────────────────────────── */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.ios-glass-modal {
-  background: rgba(18, 18, 22, 0.85);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+.text-balance {
+  text-wrap: balance;
 }
 
-.ambient-glow {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(60px);
-  pointer-events: none;
-  opacity: 0.18;
-}
-
-/* ── Safe Area Utilities (iOS PWA / notch support) ───────────────────────────── */
 .pt-safe {
   padding-top: max(env(safe-area-inset-top, 0px), 12px);
 }
@@ -90,38 +217,4 @@ body {
 }
 .pr-safe {
   padding-right: env(safe-area-inset-right, 0px);
-}
-
-/* ── Scrollbar Hiding ─────────────────────────────────────────────────────────── */
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* ── Animations ───────────────────────────────────────────────────────────────── */
-@keyframes shimmer {
-  0%   { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
-}
-.animate-shimmer {
-  animation: shimmer 2s infinite;
-}
-
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-up {
-  animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* ── Snap Scroll ──────────────────────────────────────────────────────────────── */
-.snap-x-mandatory {
-  scroll-snap-type: x mandatory;
-}
-.snap-start {
-  scroll-snap-align: start;
 }

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import DynamicThemeProvider from '@/components/DynamicThemeProvider';
 import Link from 'next/link';
 import { ArrowLeft, Star, Play } from 'lucide-react';
 import BackButton from '@/components/BackButton';
@@ -63,7 +64,8 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
   const movieRating = extractMovieRating(movie);
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <DynamicThemeProvider imageUrl={posterUrl}>
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       {/* Hero Section */}
       <div className="relative h-72 w-full">
         <Image
@@ -219,5 +221,6 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
         </div>
       )}
     </div>
+    </DynamicThemeProvider>
   );
 }

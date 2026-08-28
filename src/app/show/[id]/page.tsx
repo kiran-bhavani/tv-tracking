@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import DynamicThemeProvider from '@/components/DynamicThemeProvider';
 import Link from 'next/link';
 import { ArrowLeft, Star, Plus } from 'lucide-react';
 import BackButton from '@/components/BackButton';
@@ -72,7 +73,8 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
   const primaryNetwork = show.networks?.[0];
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <DynamicThemeProvider imageUrl={posterUrl}>
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       {/* Hero Section */}
       <div className="relative h-72 w-full">
         <Image
@@ -256,5 +258,6 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
         </div>
       )}
     </div>
+    </DynamicThemeProvider>
   );
 }

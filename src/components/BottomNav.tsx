@@ -2,15 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Tv, Film, Compass, CalendarDays, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const navItems = [
-  { name: 'Shows', path: '/', icon: Tv },
-  { name: 'Movies', path: '/movies', icon: Film },
-  { name: 'Discover', path: '/discover', icon: Compass },
-  { name: 'Calendar', path: '/calendar', icon: CalendarDays },
-  { name: 'Profile', path: '/profile', icon: User },
+  { name: 'Shows', path: '/', icon: 'tv' },
+  { name: 'Movies', path: '/movies', icon: 'movie' },
+  { name: 'Discover', path: '/discover', icon: 'explore' },
+  { name: 'Calendar', path: '/calendar', icon: 'calendar_month' },
+  { name: 'Profile', path: '/profile', icon: 'person' },
 ];
 
 export default function BottomNav() {
@@ -22,31 +21,36 @@ export default function BottomNav() {
 
   return (
     <div className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-0 right-0 w-full px-3 pointer-events-none z-50 flex justify-center">
-      <nav className="pointer-events-auto w-full max-w-md ios-glass-pill rounded-full py-1.5 px-2 flex justify-around items-center shadow-2xl shadow-black/90">
+      <nav className="pointer-events-auto w-full max-w-md bg-[var(--md-sys-color-surface-container)] rounded-full py-2 px-2 flex justify-around items-center shadow-lg border border-[var(--md-sys-color-outline-variant)]/30">
         {navItems.map((item) => {
           const isActive = pathname === item.path;
-          const Icon = item.icon;
           return (
             <Link 
               href={item.path} 
               key={item.name} 
-              className="relative flex flex-col items-center py-2 px-3 rounded-full transition-all active:scale-95 min-w-[64px]"
+              className="relative flex flex-col items-center justify-center w-[64px] h-[52px] rounded-full transition-transform active:scale-95"
             >
-              {isActive && (
-                <motion.div
-                  layoutId="nav-bg-active"
-                  className="absolute inset-0 bg-accent/15 border border-accent/30 rounded-full shadow-lg shadow-accent/10"
-                  transition={{ type: "spring", stiffness: 400, damping: 28 }}
-                />
-              )}
-              <Icon 
-                className={`w-5 h-5 relative z-10 transition-colors duration-200 ${
-                  isActive ? 'text-accent stroke-[2.5]' : 'text-zinc-400 hover:text-white'
-                }`} 
-              />
+              <div className="relative flex items-center justify-center w-[64px] h-[32px]">
+                {isActive && (
+                  <motion.div
+                    layoutId="m3-nav-indicator"
+                    className="absolute inset-0 bg-[var(--md-sys-color-secondary-container)] rounded-full"
+                    transition={{ type: "spring", stiffness: 300, damping: 25, mass: 1 }}
+                  />
+                )}
+                <span 
+                  className={`material-symbols-rounded relative z-10 transition-colors duration-200 text-[24px] ${
+                    isActive ? 'text-[var(--md-sys-color-on-secondary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)]'
+                  }`}
+                  style={{ fontVariationSettings: `'FILL' ${isActive ? 1 : 0}, 'wght' ${isActive ? 500 : 400}` }}
+                >
+                  {item.icon}
+                </span>
+              </div>
+              
               <span 
-                className={`text-[10px] mt-1 font-bold tracking-tight relative z-10 transition-colors duration-200 ${
-                  isActive ? 'text-accent font-black' : 'text-zinc-400'
+                className={`text-[12px] font-medium leading-[16px] tracking-[0.5px] mt-1 relative z-10 transition-colors duration-200 ${
+                  isActive ? 'text-[var(--md-sys-color-on-surface)]' : 'text-[var(--md-sys-color-on-surface-variant)]'
                 }`}
               >
                 {item.name}
@@ -58,3 +62,4 @@ export default function BottomNav() {
     </div>
   );
 }
+
