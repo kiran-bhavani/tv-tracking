@@ -108,34 +108,34 @@ export default function ReleaseCalendarPage() {
 
     return (
       <div className="flex flex-col gap-3">
-        <h3 className="text-xs font-black uppercase tracking-wider text-accent flex items-center gap-1.5 px-4">
-          <CalendarIcon className="w-3.5 h-3.5" /> {title} ({items.length})
+        <h3 className="text-[12px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] flex items-center gap-1.5 px-4">
+          <span className="material-symbols-rounded text-[14px]">calendar_month</span> {title} ({items.length})
         </h3>
 
         <div className="flex flex-col gap-3 px-4">
           {items.map((item) => {
-            const poster = getImageUrl(item.poster_path, 'w500');
+            const poster = getImageUrl(item.poster_path);
 
             return (
               <div
                 key={`${item.showId}_S${item.season}E${item.episode}`}
-                className="bg-card border border-border/80 rounded-2xl p-4 shadow-md flex items-center justify-between gap-4 group hover:border-accent/50 transition-colors"
+                className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-4 shadow-sm flex items-center justify-between gap-4 group hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <Link href={`/show/${item.showId}`} className="w-14 h-20 relative rounded-xl overflow-hidden bg-muted flex-shrink-0 border border-border">
+                  <Link href={`/show/${item.showId}`} className="w-14 h-20 relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--md-sys-color-outline-variant)]/30">
                     <Image src={poster} alt={item.showName} fill className="object-cover" />
                   </Link>
 
                   <div className="flex flex-col min-w-0">
-                    <Link href={`/show/${item.showId}`} className="font-bold text-foreground text-base truncate group-hover:text-accent transition-colors">
+                    <Link href={`/show/${item.showId}`} className="font-medium text-[var(--md-sys-color-on-surface)] text-[16px] leading-[24px] truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors">
                       {item.showName}
                     </Link>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs font-black text-accent">
+                      <span className="text-[12px] font-bold text-[var(--md-sys-color-primary)]">
                         S{item.season} E{item.episode}
                       </span>
                     </div>
-                    <span className="text-[11px] text-muted-foreground mt-1 truncate">
+                    <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-1 truncate">
                       {item.episodeName || 'Upcoming Episode'} • {item.airDate.toLocaleDateString(language || 'en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })}
                     </span>
                   </div>
@@ -143,11 +143,11 @@ export default function ReleaseCalendarPage() {
 
                 <button
                   onClick={() => handleMarkWatched(item)}
-                  className="bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 flex-shrink-0 shadow-md shadow-emerald-500/20 active:scale-95"
+                  className="bg-[var(--md-sys-color-primary)] hover:opacity-90 text-[var(--md-sys-color-on-primary)] font-medium text-[12px] px-3.5 py-2 rounded-full transition-transform active:scale-95 flex items-center gap-1.5 flex-shrink-0 shadow-sm"
                   title="Mark this episode as watched"
                 >
-                  <Check className="w-4 h-4 stroke-[3]" />
-                  <span>+ Mark Watched</span>
+                  <span className="material-symbols-rounded text-[18px]">check</span>
+                  <span className="hidden sm:inline">Watched</span>
                 </button>
               </div>
             );
@@ -158,22 +158,22 @@ export default function ReleaseCalendarPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-32">
-      <TopNav title="Release Calendar" />
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
+      <TopNav title="Release Schedule" />
 
       <div className="pt-6 flex flex-col gap-8">
         {loading ? (
-          <div className="text-center text-muted-foreground py-16 px-6">
-            <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-sm font-bold">Loading release schedule...</p>
+          <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-16 px-6">
+            <div className="w-10 h-10 border-2 border-[var(--md-sys-color-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-sm font-medium">Loading release schedule...</p>
           </div>
         ) : scheduleItems.length === 0 ? (
-          <div className="text-center text-muted-foreground py-16 px-6">
-            <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4 mx-auto">
-              <CalendarIcon className="w-8 h-8 text-muted-foreground/50" />
+          <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-16 px-6">
+            <div className="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--md-sys-color-surface-container)] flex items-center justify-center mb-4 mx-auto">
+              <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)] opacity-50">calendar_month</span>
             </div>
-            <h3 className="font-bold text-foreground mb-1">No upcoming episodes</h3>
-            <p className="text-sm leading-relaxed max-w-sm mx-auto">
+            <h3 className="font-medium text-[var(--md-sys-color-on-surface)] mb-1">No upcoming episodes</h3>
+            <p className="text-[14px] leading-relaxed max-w-sm mx-auto">
               No confirmed upcoming episodes for your watchlist shows. Add more shows to your watchlist to track release dates!
             </p>
           </div>

@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { collection, addDoc, query, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
-import { Send, User, MessageSquare, Eye, Award, ShieldCheck, Loader2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { fetchRedditComments, fetchMetacriticCriticReviews } from '@/lib/audienceReviews';
 import { fetchJikanAnimeReviews, fetchRottenTomatoesReviews } from '@/lib/additionalReviews';
@@ -22,39 +21,39 @@ function CommentCard({ comment }: { comment: any }) {
   const isCritic = comment.isCritic || comment.userDisplayName?.includes('Critic') || comment.userDisplayName?.includes('Rotten Tomatoes');
 
   return (
-    <div className={`p-4 rounded-2xl border transition-all ${isCritic ? 'bg-amber-500/5 border-amber-500/30' : 'bg-card border-border/80'}`}>
+    <div className={`p-4 rounded-[var(--radius-xl)] border transition-all ${isCritic ? 'bg-[var(--md-sys-color-tertiary-container)] border-[var(--md-sys-color-tertiary)]/30' : 'bg-[var(--md-sys-color-surface-container)] border-[var(--md-sys-color-outline-variant)]/80'}`}>
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs overflow-hidden ${isCritic ? 'bg-amber-500 text-black' : 'bg-muted border border-border text-muted-foreground'}`}>
+          <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs overflow-hidden ${isCritic ? 'bg-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary)]' : 'bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)]'}`}>
             {comment.avatar ? (
               <img src={comment.avatar} alt={comment.userDisplayName} className="w-full h-full object-cover" />
             ) : isCritic ? (
-              <Award className="w-4 h-4" />
+              <span className="material-symbols-rounded text-[14px]">workspace_premium</span>
             ) : (
-              <User className="w-3.5 h-3.5" />
+              <span className="material-symbols-rounded text-[14px]">person</span>
             )}
           </div>
-          <span className="font-bold text-sm text-foreground">{comment.userDisplayName}</span>
+          <span className="font-medium text-[14px] text-[var(--md-sys-color-on-surface)]">{comment.userDisplayName}</span>
           {isCritic && (
-            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-500 px-2 py-0.5 rounded-full border border-amber-500/40">
-              <ShieldCheck className="w-3 h-3" /> Top Critic
+            <span className="flex items-center gap-1 text-[10px] font-bold uppercase bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] px-2 py-0.5 rounded-full border border-[var(--md-sys-color-tertiary)]/40">
+              <span className="material-symbols-rounded text-[12px]">verified</span> Top Critic
             </span>
           )}
         </div>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
           {comment.timestamp ? (typeof comment.timestamp.toDate === 'function' ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true }) : 'recently') : 'just now'}
         </span>
       </div>
 
       <div className={`relative transition-all ${!revealed ? 'cursor-pointer' : ''}`} onClick={() => !revealed && setRevealed(true)}>
         <div className={!revealed ? 'blur-md opacity-40 select-none' : ''}>
-          <p className="text-sm text-foreground leading-relaxed break-words">{comment.text}</p>
+          <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed break-words">{comment.text}</p>
         </div>
 
         {!revealed && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="bg-background/90 border border-border px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md">
-              <Eye className="w-3.5 h-3.5" /> Tap to Reveal Spoiler
+            <div className="bg-[var(--md-sys-color-surface-container-high)]/90 border border-[var(--md-sys-color-outline-variant)] px-3 py-1 rounded-full text-[12px] font-medium flex items-center gap-1.5 shadow-sm text-[var(--md-sys-color-on-surface)]">
+              <span className="material-symbols-rounded text-[14px]">visibility</span> Tap to Reveal Spoiler
             </div>
           </div>
         )}
@@ -173,28 +172,28 @@ export default function ShowComments({ id, type, title }: ShowCommentsProps) {
   };
 
   return (
-    <div className="px-4 mt-10 pt-8 border-t border-border/60">
+    <div className="px-4 mt-10 pt-8 border-t border-[var(--md-sys-color-outline-variant)]/60">
       <div className="flex items-center gap-2 mb-4">
-        <MessageSquare className="w-5 h-5 text-accent" />
-        <h3 className="font-bold text-foreground text-xl">Reviews & Audience Comments ({comments.length})</h3>
+        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">chat</span>
+        <h3 className="font-medium text-[var(--md-sys-color-on-surface)] text-xl">Reviews & Audience Comments ({comments.length})</h3>
       </div>
 
       {user && (
-        <form onSubmit={handleSubmit} className="mb-6 bg-card border border-border/80 p-3.5 rounded-2xl shadow-sm">
+        <form onSubmit={handleSubmit} className="mb-6 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/80 p-3.5 rounded-[var(--radius-xl)] shadow-sm">
           <input
             type="text"
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder={`Share your review of ${title}...`}
             maxLength={500}
-            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none mb-3"
+            className="w-full bg-transparent text-[14px] text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none mb-3"
           />
-          <div className="flex items-center justify-between pt-2 border-t border-border/40">
-            <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-muted-foreground">
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--md-sys-color-outline-variant)]/40">
+            <label className="flex items-center gap-1.5 cursor-pointer text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
               <input type="checkbox" checked={isSpoiler} onChange={(e) => setIsSpoiler(e.target.checked)} className="rounded" />
               Contains Spoilers
             </label>
-            <button type="submit" disabled={!newComment.trim()} className="px-4 py-1.5 rounded-full bg-accent text-accent-foreground font-bold text-xs disabled:opacity-50">
+            <button type="submit" disabled={!newComment.trim()} className="px-4 py-1.5 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-medium text-[12px] disabled:opacity-50">
               Post Review
             </button>
           </div>
@@ -203,11 +202,11 @@ export default function ShowComments({ id, type, title }: ShowCommentsProps) {
 
       <div className="space-y-3">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin text-accent" /> Loading reviews...
+          <div className="flex items-center justify-center gap-2 py-6 text-[12px] text-[var(--md-sys-color-on-surface-variant)]">
+            <span className="material-symbols-rounded text-[16px] animate-spin text-[var(--md-sys-color-primary)]">sync</span> Loading reviews...
           </div>
         ) : comments.length === 0 ? (
-          <p className="text-center text-xs text-muted-foreground py-4 bg-muted/30 rounded-xl">Be the first to review {title}!</p>
+          <p className="text-center text-[12px] text-[var(--md-sys-color-on-surface-variant)] py-4 bg-[var(--md-sys-color-surface-container)]/50 rounded-[var(--radius-xl)]">Be the first to review {title}!</p>
         ) : (
           comments.map(c => <CommentCard key={c.id} comment={c} />)
         )}

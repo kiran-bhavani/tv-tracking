@@ -45,7 +45,8 @@ export default function MoviesWatchlistPage() {
       const bW = isMovieWatched(b.id) ? 1 : 0;
       return aW - bW || a.name.localeCompare(b.name);
     }
-    return 0;
+    // Default mode: Last Interacted (updatedAt)
+    return (b.updatedAt || 0) - (a.updatedAt || 0);
   };
 
   const sortedMovies = [...allMovies].sort(sortFn);
@@ -53,7 +54,7 @@ export default function MoviesWatchlistPage() {
   const finishedMovies = sortedMovies.filter(m => isMovieWatched(m.id));
 
   const sortLabels: Record<SortMode, string> = {
-    default: 'Added',
+    default: 'Recent',
     alpha: 'A–Z',
     unwatched_first: 'Unwatched',
   };
@@ -66,14 +67,14 @@ export default function MoviesWatchlistPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       {/* Top Header */}
-      <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl pt-safe shadow-sm border-b border-white/5">
-        <div className="px-5 py-3.5 flex justify-between items-center">
+      <div className="sticky top-0 z-40 bg-[var(--md-sys-color-surface)]/90 backdrop-blur-md pt-[env(safe-area-inset-top)] shadow-sm border-b border-[var(--md-sys-color-outline-variant)]">
+        <div className="px-4 py-3 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black tracking-tight text-white">Movies</h1>
+            <h1 className="text-2xl font-medium text-[var(--md-sys-color-on-surface)]">Movies</h1>
             {mounted && (
-              <span className="text-[10px] font-black uppercase tracking-wider bg-accent/15 text-accent px-2 py-0.5 rounded-full border border-accent/30">
+              <span className="text-[12px] font-medium bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] px-2 py-0.5 rounded-[8px]">
                 {activeMovies.length} Active
               </span>
             )}
@@ -81,64 +82,64 @@ export default function MoviesWatchlistPage() {
 
           <div className="flex items-center gap-2">
             {/* View Mode Toggle (Card vs Grid) */}
-            <div className="bg-white/5 p-1 rounded-full border border-white/10 flex gap-1">
+            <div className="bg-[var(--md-sys-color-surface-container-high)] p-0.5 rounded-full flex gap-0.5">
               <button
                 onClick={() => setViewMode('card')}
-                className={`p-1.5 rounded-full transition-all ${viewMode === 'card' ? 'bg-accent text-accent-foreground shadow-md' : 'text-zinc-400 hover:text-white'}`}
+                className={`p-1.5 rounded-full transition-all flex items-center justify-center ${viewMode === 'card' ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]'}`}
                 title="Detailed Cards View"
               >
-                <List className="w-3.5 h-3.5" />
+                <span className="material-symbols-rounded text-[18px]">view_list</span>
               </button>
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-full transition-all ${viewMode === 'grid' ? 'bg-accent text-accent-foreground shadow-md' : 'text-zinc-400 hover:text-white'}`}
+                className={`p-1.5 rounded-full transition-all flex items-center justify-center ${viewMode === 'grid' ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]'}`}
                 title="Compact Poster Grid View"
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="material-symbols-rounded text-[18px]">grid_view</span>
               </button>
             </div>
 
             {/* Sort Toggle */}
             <button
               onClick={cycleSort}
-              className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold px-3 py-1.5 rounded-full transition-colors border border-white/10"
+              className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] text-[12px] font-medium px-3 py-1.5 rounded-full transition-colors border border-[var(--md-sys-color-outline-variant)]"
               title="Change sort order"
             >
-              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span className="material-symbols-rounded text-[16px]">swap_vert</span>
               {sortLabels[sortMode]}
             </button>
           </div>
         </div>
         
-        {/* iOS Segmented Pill Control for Watchlist vs Watched */}
+        {/* M3 Segmented Pill Control for Watchlist vs Watched */}
         <div className="px-4 pb-3 flex justify-center items-center gap-2.5">
-          <div className="bg-white/5 p-1 rounded-full border border-white/10 flex gap-1 w-full max-w-xs relative">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] p-1 rounded-full flex gap-1 w-full max-w-xs relative border border-[var(--md-sys-color-outline-variant)]/50">
             <button
               onClick={() => setActiveTab('watchlist')}
-              className={`flex-1 py-1.5 rounded-full text-xs font-black tracking-wide transition-colors relative z-10 text-center ${
-                activeTab === 'watchlist' ? 'text-accent-foreground' : 'text-zinc-400 hover:text-white'
+              className={`flex-1 py-1.5 rounded-full text-[14px] font-medium transition-colors relative z-10 text-center ${
+                activeTab === 'watchlist' ? 'text-[var(--md-sys-color-on-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
               }`}
             >
               Watchlist
               {activeTab === 'watchlist' && (
                 <motion.div
                   layoutId="movies-tab-pill"
-                  className="absolute inset-0 bg-accent rounded-full shadow-md -z-10"
+                  className="absolute inset-0 bg-[var(--md-sys-color-primary)] rounded-full -z-10 shadow-sm"
                   transition={{ type: "spring", stiffness: 400, damping: 28 }}
                 />
               )}
             </button>
             <button
               onClick={() => setActiveTab('watched')}
-              className={`flex-1 py-1.5 rounded-full text-xs font-black tracking-wide transition-colors relative z-10 text-center ${
-                activeTab === 'watched' ? 'text-accent-foreground' : 'text-zinc-400 hover:text-white'
+              className={`flex-1 py-1.5 rounded-full text-[14px] font-medium transition-colors relative z-10 text-center ${
+                activeTab === 'watched' ? 'text-[var(--md-sys-color-on-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
               }`}
             >
               Watched ({finishedMovies.length})
               {activeTab === 'watched' && (
                 <motion.div
                   layoutId="movies-tab-pill"
-                  className="absolute inset-0 bg-accent rounded-full shadow-md -z-10"
+                  className="absolute inset-0 bg-[var(--md-sys-color-primary)] rounded-full -z-10 shadow-sm"
                   transition={{ type: "spring", stiffness: 400, damping: 28 }}
                 />
               )}

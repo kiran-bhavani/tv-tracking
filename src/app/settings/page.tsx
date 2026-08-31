@@ -1,12 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import {
-  ArrowLeft, Bell, BellOff, Download, Upload, Trash2, LogOut,
-  Loader2, Key, CheckCircle, AlertCircle, ChevronRight,
-  Shield, Palette, Database, User as UserIcon, Settings as SettingsIcon,
-  Moon, Smartphone, ExternalLink
-} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStore } from '@/store/useStore';
@@ -19,6 +13,7 @@ import { getToken } from 'firebase/messaging';
 import { doc, deleteDoc, setDoc } from 'firebase/firestore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
+import TopNav from '@/components/TopNav';
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function Toast({ message, type, onDismiss }: { message: string; type: 'success' | 'error'; onDismiss: () => void }) {
@@ -31,16 +26,16 @@ function Toast({ message, type, onDismiss }: { message: string; type: 'success' 
       initial={{ opacity: 0, y: -20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -20, scale: 0.95 }}
-      className={`fixed top-4 left-4 right-4 z-[100] flex items-center gap-3 p-4 rounded-2xl shadow-2xl border ${
+      className={`fixed top-4 left-4 right-4 z-[100] flex items-center gap-3 p-4 rounded-[var(--radius-lg)] shadow-sm border ${
         type === 'success'
-          ? 'bg-green-500/10 border-green-500/20 text-green-400'
-          : 'bg-red-500/10 border-red-500/20 text-red-400'
+          ? 'bg-[var(--md-sys-color-primary-container)] border-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-on-primary-container)]'
+          : 'bg-[var(--md-sys-color-error-container)] border-[var(--md-sys-color-error)]/20 text-[var(--md-sys-color-on-error-container)]'
       }`}
     >
-      {type === 'success'
-        ? <CheckCircle className="w-5 h-5 flex-shrink-0" />
-        : <AlertCircle className="w-5 h-5 flex-shrink-0" />}
-      <p className="text-sm font-semibold flex-1">{message}</p>
+      <span className="material-symbols-rounded text-[20px] flex-shrink-0">
+        {type === 'success' ? 'check_circle' : 'error'}
+      </span>
+      <p className="text-[14px] font-medium flex-1">{message}</p>
     </motion.div>
   );
 }
@@ -48,7 +43,7 @@ function Toast({ message, type, onDismiss }: { message: string; type: 'success' 
 // ── Section Header ─────────────────────────────────────────────────────────────
 function SectionLabel({ label }: { label: string }) {
   return (
-    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.15em] px-1 mb-2">
+    <p className="text-[12px] font-bold text-[var(--md-sys-color-primary)] uppercase tracking-[0.1em] px-1 mb-2">
       {label}
     </p>
   );
@@ -58,7 +53,7 @@ function SectionLabel({ label }: { label: string }) {
 function SettingRow({
   icon, iconBg, label, subtitle, onClick, rightSlot, destructive = false, disabled = false
 }: {
-  icon: React.ReactNode;
+  icon: string;
   iconBg: string;
   label: string;
   subtitle?: string;
@@ -75,23 +70,25 @@ function SettingRow({
       onClick={!disabled ? onClick : undefined}
       onKeyDown={isClickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(); } } : undefined}
       className={`w-full flex items-center gap-4 px-4 py-3.5 transition-colors text-left group select-none
-        ${isClickable ? (destructive ? 'hover:bg-red-500/5 active:bg-red-500/10 cursor-pointer' : 'hover:bg-white/[0.03] active:bg-white/[0.06] cursor-pointer') : 'cursor-default'}
+        ${isClickable ? (destructive ? 'hover:bg-[var(--md-sys-color-error-container)] active:opacity-80 cursor-pointer' : 'hover:bg-[var(--md-sys-color-surface-container-high)] active:opacity-80 cursor-pointer') : 'cursor-default'}
         ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
       `}
     >
-      <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
-        {icon}
+      <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+        <span className="material-symbols-rounded text-[20px] text-inherit">{icon}</span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-semibold leading-tight ${destructive ? 'text-red-400' : 'text-foreground'}`}>
+        <p className={`text-[14px] font-medium leading-tight ${destructive ? 'text-[var(--md-sys-color-error)]' : 'text-[var(--md-sys-color-on-surface)]'}`}>
           {label}
         </p>
         {subtitle && (
-          <p className="text-xs text-muted-foreground mt-0.5 truncate">{subtitle}</p>
+          <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-0.5 truncate">{subtitle}</p>
         )}
       </div>
       {rightSlot ?? (isClickable && !destructive && (
-        <ChevronRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors flex-shrink-0" />
+        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)] group-hover:text-[var(--md-sys-color-on-surface)] transition-colors flex-shrink-0">
+          chevron_right
+        </span>
       ))}
     </div>
   );
@@ -100,7 +97,7 @@ function SettingRow({
 // ── Card Container ─────────────────────────────────────────────────────────────
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-card/60 border border-white/[0.06] rounded-2xl overflow-hidden divide-y divide-white/[0.05] shadow-xl">
+    <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] overflow-hidden divide-y divide-[var(--md-sys-color-outline-variant)]/30 shadow-sm">
       {children}
     </div>
   );
@@ -114,10 +111,10 @@ function Toggle({ enabled, loading, onToggle }: { enabled: boolean; loading?: bo
       disabled={enabled || loading}
       aria-label={enabled ? 'Enabled' : 'Enable'}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0
-        ${enabled ? 'bg-accent' : 'bg-muted border border-white/10'}`}
+        ${enabled ? 'bg-[var(--md-sys-color-primary)]' : 'bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline)]'}`}
     >
       {loading
-        ? <Loader2 className="w-3 h-3 animate-spin text-foreground/70 mx-auto" />
+        ? <span className="material-symbols-rounded w-3 h-3 animate-spin text-[var(--md-sys-color-on-surface)] mx-auto text-[12px]">sync</span>
         : <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform
             ${enabled ? 'translate-x-6' : 'translate-x-1'}`}
           />
@@ -133,11 +130,11 @@ function ConfirmDeleteModal({ onConfirm, onCancel }: { onConfirm: () => void; on
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
-        className="relative w-full max-w-sm bg-card border border-white/10 rounded-3xl p-6 shadow-2xl">
-        <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center mb-4 mx-auto">
-          <Trash2 className="w-7 h-7 text-red-500" />
+        className="relative w-full max-w-sm bg-[var(--md-sys-color-surface)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-xl)] p-6 shadow-sm">
+        <div className="w-14 h-14 rounded-full bg-[var(--md-sys-color-error-container)] flex items-center justify-center mb-4 mx-auto">
+          <span className="material-symbols-rounded text-[28px] text-[var(--md-sys-color-error)]">delete</span>
         </div>
-        <h3 className="text-xl font-black text-center mb-2">Delete Account?</h3>
+        <h3 className="text-xl font-medium text-center mb-2 text-[var(--md-sys-color-on-surface)]">Delete Account?</h3>
         <p className="text-sm text-muted-foreground text-center mb-6 leading-relaxed">
           This cannot be undone. Your watchlist, episodes, and lists will be permanently erased.
         </p>
@@ -162,29 +159,29 @@ function PasswordModal({ error, deleting, onConfirm, onCancel }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pb-6 sm:pb-0">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
-        className="relative w-full max-w-sm bg-card border border-white/10 rounded-3xl p-6 shadow-2xl">
-        <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center mb-4 mx-auto">
-          <Key className="w-7 h-7 text-red-500" />
+        className="relative w-full max-w-sm bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-xl)] p-6 shadow-sm">
+        <div className="w-14 h-14 rounded-[var(--radius-lg)] bg-[var(--md-sys-color-error-container)] flex items-center justify-center mb-4 mx-auto">
+          <span className="material-symbols-rounded text-[28px] text-[var(--md-sys-color-error)]">key</span>
         </div>
-        <h3 className="text-xl font-black text-center mb-1">Verify Identity</h3>
-        <p className="text-sm text-muted-foreground text-center mb-5">Enter your password to confirm deletion.</p>
+        <h3 className="text-[18px] font-medium text-[var(--md-sys-color-on-surface)] text-center mb-1">Verify Identity</h3>
+        <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] text-center mb-5">Enter your password to confirm deletion.</p>
         <input
           type="password" value={pw} onChange={e => setPw(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && onConfirm(pw)}
           placeholder="Your password"
-          className="w-full bg-muted border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-red-500 transition-colors mb-2"
+          className="w-full bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] px-4 py-3 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-error)] transition-colors mb-2"
           autoFocus
         />
-        {error && <p className="text-xs text-red-400 font-medium mb-4 text-center">{error}</p>}
+        {error && <p className="text-[12px] text-[var(--md-sys-color-error)] font-medium mb-4 text-center">{error}</p>}
         <div className="flex gap-3 mt-3">
-          <button onClick={onCancel} className="flex-1 py-3 bg-muted font-bold rounded-xl text-sm hover:bg-muted/80 transition-colors">
+          <button onClick={onCancel} className="flex-1 py-3 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] font-medium rounded-[var(--radius-full)] text-[14px] hover:opacity-90 transition-colors">
             Cancel
           </button>
           <button onClick={() => onConfirm(pw)} disabled={!pw || deleting}
-            className="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl text-sm flex justify-center items-center gap-2 disabled:opacity-50 hover:bg-red-600 transition-colors">
-            {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Confirm'}
+            className="flex-1 py-3 bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)] font-medium rounded-[var(--radius-full)] text-[14px] flex items-center justify-center disabled:opacity-50 transition-colors">
+            {deleting ? <span className="material-symbols-rounded text-[16px] animate-spin">sync</span> : 'Confirm'}
           </button>
         </div>
       </motion.div>
@@ -312,14 +309,14 @@ export default function SettingsPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--md-sys-color-background)] flex items-center justify-center">
         <div className="text-center p-8">
-          <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4 mx-auto">
-            <SettingsIcon className="w-8 h-8 text-muted-foreground" />
+          <div className="w-16 h-16 rounded-[var(--radius-xl)] bg-[var(--md-sys-color-surface-container)] flex items-center justify-center mb-4 mx-auto border border-[var(--md-sys-color-outline-variant)]">
+            <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)]">settings</span>
           </div>
-          <p className="text-muted-foreground mb-5 text-sm">Sign in to access settings.</p>
+          <p className="text-[var(--md-sys-color-on-surface-variant)] mb-5 text-[14px]">Sign in to access settings.</p>
           <button onClick={() => router.push('/login')}
-            className="px-8 py-3 bg-accent text-white rounded-xl font-bold text-sm hover:bg-accent/90 transition-colors">
+            className="px-8 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-[var(--radius-full)] font-medium text-[14px] hover:opacity-90 transition-opacity">
             Sign In
           </button>
         </div>
@@ -339,33 +336,33 @@ export default function SettingsPage() {
 
       {/* Header */}
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-white/5 px-4 py-3 flex items-center gap-3">
-        <button
+        <button 
           onClick={() => router.back()}
-          className="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 transition-all active:scale-95 shadow-sm"
+          className="w-12 h-12 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-all active:scale-95"
           aria-label="Go back"
           title="Go back"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <span className="material-symbols-rounded text-[24px]">arrow_back</span>
         </button>
-        <h1 className="text-xl font-black tracking-tight text-white">Settings</h1>
+        <h1 className="text-[22px] font-medium tracking-tight text-[var(--md-sys-color-on-surface)]">Settings</h1>
       </header>
 
-      <div className="px-4 pt-6 max-w-lg mx-auto space-y-6">
+      <div className="px-4 pt-4 max-w-lg mx-auto space-y-6">
 
         {/* ── Profile Card ──────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-accent/10 to-purple-600/5 border border-accent/20 rounded-3xl p-5 flex items-center gap-4 shadow-xl">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden bg-muted border-2 border-accent/30 flex-shrink-0">
+        <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-2xl)] p-5 flex items-center gap-4 shadow-sm">
+          <div className="w-16 h-16 rounded-full overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 flex items-center justify-center border border-[var(--md-sys-color-outline-variant)]">
             {user.photoURL
               ? <img src={user.photoURL} alt="Avatar" className="w-full h-full object-cover" />
-              : <div className="w-full h-full flex items-center justify-center"><UserIcon className="w-8 h-8 text-muted-foreground" /></div>
+              : <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
             }
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="font-black text-foreground text-lg leading-tight truncate">{user.displayName || 'TV Fanatic'}</h2>
-            <p className="text-sm text-muted-foreground truncate mt-0.5">{user.email}</p>
-            <div className="flex items-center gap-1 mt-1.5">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              <span className="text-[10px] font-bold text-green-400 uppercase tracking-wider">Active</span>
+            <h2 className="font-medium text-[var(--md-sys-color-on-surface)] text-[18px] leading-tight truncate">{user.displayName || 'TV Fanatic'}</h2>
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] truncate mt-0.5">{user.email}</p>
+            <div className="flex items-center gap-1.5 mt-2">
+              <div className="w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)] animate-pulse" />
+              <span className="text-[12px] font-medium text-[var(--md-sys-color-primary)]">Active</span>
             </div>
           </div>
         </div>
@@ -375,8 +372,8 @@ export default function SettingsPage() {
           <SectionLabel label="Account" />
           <Card>
             <SettingRow
-              icon={<LogOut className="w-4 h-4 text-orange-400" />}
-              iconBg="bg-orange-500/10"
+              icon="logout"
+              iconBg="bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]"
               label="Sign Out"
               subtitle="You'll need to log back in"
               onClick={handleSignOut}
@@ -389,31 +386,28 @@ export default function SettingsPage() {
           <SectionLabel label="Preferences" />
           <Card>
             <SettingRow
-              icon={pushEnabled
-                ? <Bell className="w-4 h-4 text-accent" />
-                : <BellOff className="w-4 h-4 text-muted-foreground" />
-              }
-              iconBg="bg-accent/10"
+              icon={pushEnabled ? "notifications_active" : "notifications_off"}
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Push Notifications"
               subtitle={pushEnabled ? "You'll get episode alerts" : 'Get notified about new episodes'}
               rightSlot={<Toggle enabled={pushEnabled} loading={pushLoading} onToggle={handleEnablePush} />}
             />
             <SettingRow
-              icon={<Moon className="w-4 h-4 text-indigo-400" />}
-              iconBg="bg-indigo-500/10"
+              icon="dark_mode"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Dark Mode"
               subtitle="Always on — it's the only way"
               rightSlot={
-                <span className="text-[10px] font-black text-accent bg-accent/10 px-2 py-1 rounded-full uppercase tracking-wider">On</span>
+                <span className="text-[10px] font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] px-2 py-1 rounded-full uppercase tracking-wider">On</span>
               }
             />
             <SettingRow
-              icon={<Smartphone className="w-4 h-4 text-blue-400" />}
-              iconBg="bg-blue-500/10"
+              icon="install_mobile"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Install App"
               subtitle={isInstallable ? "Add to home screen for native experience" : "Tap Share > Add to Home Screen on iOS"}
               onClick={promptInstall}
-              rightSlot={<ExternalLink className="w-4 h-4 text-muted-foreground/50" />}
+              rightSlot={<span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)]">open_in_new</span>}
             />
           </Card>
         </div>
@@ -423,54 +417,58 @@ export default function SettingsPage() {
           <SectionLabel label="Regional Preferences" />
           <Card>
             <div className="px-4 py-3 flex flex-col gap-2">
-              <label className="text-sm font-semibold text-foreground">Watch Region</label>
-              <select 
-                className="w-full bg-muted border border-border rounded-xl px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-accent outline-none appearance-none"
-                value={countryCode}
-                onChange={(e) => {
-                  setRegionPreferences(e.target.value, language, timezone, true);
-                  window.location.reload();
-                }}
-              >
-                <option value="US">United States</option>
-                <option value="GB">United Kingdom</option>
-                <option value="CA">Canada</option>
-                <option value="AU">Australia</option>
-                <option value="IN">India</option>
-                <option value="DE">Germany</option>
-                <option value="FR">France</option>
-                <option value="JP">Japan</option>
-                <option value="BR">Brazil</option>
-                <option value="MX">Mexico</option>
-                <option value="ES">Spain</option>
-                <option value="IT">Italy</option>
-              </select>
-              <p className="text-[11px] text-muted-foreground mt-1">Updates "Where to Watch" providers</p>
+              <label className="text-[14px] font-medium text-[var(--md-sys-color-on-surface)]">Watch Region</label>
+              <div className="relative">
+                <select 
+                  className="w-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-md)] px-3 py-2.5 text-[14px] text-[var(--md-sys-color-on-surface)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)] outline-none appearance-none"
+                  value={countryCode}
+                  onChange={(e) => {
+                    setRegionPreferences(e.target.value, language, timezone, true);
+                    window.location.reload();
+                  }}
+                >
+                  <option value="US">United States</option>
+                  <option value="GB">United Kingdom</option>
+                  <option value="CA">Canada</option>
+                  <option value="AU">Australia</option>
+                  <option value="IN">India</option>
+                  <option value="DE">Germany</option>
+                  <option value="FR">France</option>
+                  <option value="JP">Japan</option>
+                  <option value="BR">Brazil</option>
+                  <option value="MX">Mexico</option>
+                  <option value="ES">Spain</option>
+                  <option value="IT">Italy</option>
+                </select>
+                <span className="material-symbols-rounded absolute right-3 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] pointer-events-none">expand_more</span>
+              </div>
+              <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1">Updates "Where to Watch" providers</p>
             </div>
             
-            <div className="h-px bg-white/[0.05] w-full" />
-            
             <div className="px-4 py-3 flex flex-col gap-2">
-              <label className="text-sm font-semibold text-foreground">Language</label>
-              <select 
-                className="w-full bg-muted border border-border rounded-xl px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-accent outline-none appearance-none"
-                value={language}
-                onChange={(e) => {
-                  setRegionPreferences(countryCode, e.target.value, timezone, isRegionOverridden);
-                  window.location.reload();
-                }}
-              >
-                <option value="en-US">English (US)</option>
-                <option value="en-GB">English (UK)</option>
-                <option value="es-ES">Español</option>
-                <option value="fr-FR">Français</option>
-                <option value="de-DE">Deutsch</option>
-                <option value="it-IT">Italiano</option>
-                <option value="pt-BR">Português (Brasil)</option>
-                <option value="hi-IN">Hindi</option>
-                <option value="ja-JP">日本語</option>
-              </select>
-              <p className="text-[11px] text-muted-foreground mt-1">Updates release date formats</p>
+              <label className="text-[14px] font-medium text-[var(--md-sys-color-on-surface)]">Language</label>
+              <div className="relative">
+                <select 
+                  className="w-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-md)] px-3 py-2.5 text-[14px] text-[var(--md-sys-color-on-surface)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)] outline-none appearance-none"
+                  value={language}
+                  onChange={(e) => {
+                    setRegionPreferences(countryCode, e.target.value, timezone, isRegionOverridden);
+                    window.location.reload();
+                  }}
+                >
+                  <option value="en-US">English (US)</option>
+                  <option value="en-GB">English (UK)</option>
+                  <option value="es-ES">Español</option>
+                  <option value="fr-FR">Français</option>
+                  <option value="de-DE">Deutsch</option>
+                  <option value="it-IT">Italiano</option>
+                  <option value="pt-BR">Português (Brasil)</option>
+                  <option value="hi-IN">Hindi</option>
+                  <option value="ja-JP">日本語</option>
+                </select>
+                <span className="material-symbols-rounded absolute right-3 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] pointer-events-none">expand_more</span>
+              </div>
+              <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1">Updates release date formats</p>
             </div>
           </Card>
         </div>
@@ -480,15 +478,15 @@ export default function SettingsPage() {
           <SectionLabel label="Data & Privacy" />
           <Card>
             <SettingRow
-              icon={<Download className="w-4 h-4 text-blue-400" />}
-              iconBg="bg-blue-500/10"
+              icon="download"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Export My Data"
               subtitle="Download watchlist as JSON"
               onClick={handleExportData}
             />
             <SettingRow
-              icon={<Upload className="w-4 h-4 text-emerald-400" />}
-              iconBg="bg-emerald-500/10"
+              icon="upload"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Import Watchlist & History"
               subtitle="Restore from JSON backup file"
               onClick={() => fileInputRef.current?.click()}
@@ -501,12 +499,12 @@ export default function SettingsPage() {
               className="hidden"
             />
             <SettingRow
-              icon={<Shield className="w-4 h-4 text-green-400" />}
-              iconBg="bg-green-500/10"
+              icon="privacy_tip"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Privacy Policy"
               subtitle="How we handle your data"
               onClick={() => window.open('https://www.freeprivacypolicy.com/live/tv-time-tracker', '_blank', 'noopener noreferrer')}
-              rightSlot={<ExternalLink className="w-4 h-4 text-muted-foreground/50" />}
+              rightSlot={<span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)]">open_in_new</span>}
             />
           </Card>
         </div>
@@ -516,8 +514,8 @@ export default function SettingsPage() {
           <SectionLabel label="Danger Zone" />
           <Card>
             <SettingRow
-              icon={deleting ? <Loader2 className="w-4 h-4 text-red-400 animate-spin" /> : <Trash2 className="w-4 h-4 text-red-400" />}
-              iconBg="bg-red-500/10"
+              icon={deleting ? "sync" : "delete"}
+              iconBg="bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)]"
               label="Delete Account"
               subtitle="Permanently erase all data"
               onClick={() => setShowConfirm(true)}

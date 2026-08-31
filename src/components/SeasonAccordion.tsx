@@ -108,41 +108,41 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
         const isFullyWatched = season.episode_count > 0 && seasonWatchedCount >= season.episode_count;
 
         return (
-          <div key={season.id} className="bg-muted rounded-xl overflow-hidden shadow-lg border border-border">
+          <div key={season.id} className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-xl)] overflow-hidden shadow-sm">
             {/* Header (Clickable) */}
             <div 
-              className="flex items-center pr-4 cursor-pointer hover:bg-muted/80 transition-colors"
+              className="flex items-center pr-4 cursor-pointer hover:bg-[var(--md-sys-color-surface-container-highest)] transition-colors"
               onClick={() => toggleSeason(season.season_number)}
             >
-              <div className="w-16 h-24 relative bg-muted-foreground/20 flex-shrink-0">
+              <div className="w-16 h-24 relative bg-[var(--md-sys-color-surface-container-high)] flex-shrink-0 border-r border-[var(--md-sys-color-outline-variant)]/20">
                 {season.poster_path && (
                   <Image src={posterUrl} alt={season.name} fill className="object-cover" />
                 )}
               </div>
               <div className="flex-1 pl-4 py-3">
-                <h4 className="font-bold text-foreground text-base">{season.name}</h4>
-                <p className="text-xs font-medium text-accent mt-0.5">{season.episode_count} Episodes</p>
+                <h4 className="font-medium text-[var(--md-sys-color-on-surface)] text-[16px] leading-[24px]">{season.name}</h4>
+                <p className="text-[14px] font-medium text-[var(--md-sys-color-primary)] mt-0.5">{season.episode_count} Episodes</p>
                 {season.air_date && (
-                  <p className="text-[10px] text-muted-foreground mt-1">{new Date(season.air_date).getFullYear()}</p>
+                  <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1">{new Date(season.air_date).getFullYear()}</p>
                 )}
               </div>
               
               {/* Check All Season Button */}
               <button 
                 onClick={(e) => handleMarkSeasonWatched(e, season.season_number)}
-                title={isFullyWatched ? "Season fully watched (Click to unmark)" : `Mark Season ${season.season_number} as watched`}
-                className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all active:scale-95 mr-2 ${
+                title={isFullyWatched ? "Season fully watched" : `Mark Season ${season.season_number} as watched`}
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90 mr-2 ${
                   isFullyWatched 
-                    ? 'bg-emerald-500 border-emerald-500 text-black shadow-md shadow-emerald-500/20' 
-                    : 'bg-card border-border text-foreground hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/40'
+                    ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-sm' 
+                    : 'bg-transparent border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-secondary-container)] hover:text-[var(--md-sys-color-on-secondary-container)] hover:border-transparent'
                 }`}
               >
-                <CheckCheck className="w-5 h-5 stroke-[2.5]" />
+                <span className="material-symbols-rounded text-[20px] transition-colors" style={isFullyWatched ? { fontVariationSettings: "'FILL' 1" } : {}}>done_all</span>
               </button>
 
               {/* Chevron */}
-              <div className="text-muted-foreground">
-                {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+              <div className="text-[var(--md-sys-color-on-surface-variant)] flex items-center justify-center">
+                <span className="material-symbols-rounded text-[24px] transition-transform duration-300" style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>expand_more</span>
               </div>
             </div>
 
@@ -167,15 +167,7 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                             {seasonDetails.overview}
                           </div>
                         )}
-                        {(seasonDetails.videos?.results?.length > 0 || seasonDetails.images?.posters?.length > 0) && (
-                          <div className="-mt-2 mb-2">
-                            <MediaGallery 
-                              title="Season Trailers & Posters" 
-                              videos={seasonDetails.videos?.results} 
-                              images={seasonDetails.images?.posters?.slice(0, 8)} 
-                            />
-                          </div>
-                        )}
+
                         <div className="p-4 flex flex-col gap-3">
                           {seasonDetails.episodes?.length > 0 ? (
                             seasonDetails.episodes.map((episode: any, index: number) => (

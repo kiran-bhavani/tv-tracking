@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getImageUrl } from '@/lib/utils';
-import { Play } from 'lucide-react';
 
 interface ShowCardProps {
   show: {
@@ -15,11 +14,11 @@ interface ShowCardProps {
     release_date?: string;
     overview?: string;
   };
-  featured?: boolean; // kept for backwards compatibility but we won't use it for sizing anymore
+  featured?: boolean;
 }
 
 export default function ShowCard({ show, featured = false }: ShowCardProps) {
-  const imageUrl = getImageUrl(show.poster_path || '', 'w500');
+  const imageUrl = getImageUrl(show.poster_path || '');
   const displayName = show.name || show.title;
   const isMovie = show.media_type === 'movie' || !!show.title;
   const linkPath = isMovie ? `/movie/${show.id}` : `/show/${show.id}`;
@@ -28,7 +27,10 @@ export default function ShowCard({ show, featured = false }: ShowCardProps) {
   const year = releaseDate ? new Date(releaseDate).getFullYear() : null;
 
   return (
-    <Link href={linkPath} className="block flex-shrink-0 relative rounded-xl overflow-hidden w-40 h-64 sm:w-44 sm:h-72 snap-center shadow-lg group border border-border/30">
+    <Link 
+      href={linkPath} 
+      className="block flex-shrink-0 relative rounded-[var(--radius-lg)] overflow-hidden w-40 h-64 sm:w-44 sm:h-72 snap-center bg-[var(--md-sys-color-surface-container-low)] shadow-md hover:shadow-lg transition-shadow group border border-[var(--md-sys-color-outline-variant)]/30"
+    >
       <Image
         src={imageUrl}
         alt={displayName || 'Unknown'}
@@ -36,21 +38,28 @@ export default function ShowCard({ show, featured = false }: ShowCardProps) {
         className="object-cover transition-transform duration-500 group-hover:scale-105"
         sizes="(max-width: 640px) 160px, 176px"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent opacity-90 flex flex-col justify-end p-3 transition-opacity group-hover:opacity-100">
-        <h3 className="font-bold text-white text-sm leading-tight drop-shadow-md line-clamp-2 mb-1">{displayName}</h3>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-3">
+        <h3 className="font-medium text-white text-[14px] leading-[20px] drop-shadow-md line-clamp-2 mb-1">
+          {displayName}
+        </h3>
         
-        <div className="flex flex-wrap items-center gap-2 mb-2">
+        <div className="flex flex-wrap items-center gap-1.5 mb-2">
           {year && (
-            <span className="text-[10px] font-bold text-white/70 bg-white/10 px-1.5 py-0.5 rounded">{year}</span>
+            <span className="text-[11px] font-medium text-white/90 bg-white/20 px-1.5 py-0.5 rounded-[4px]">
+              {year}
+            </span>
           )}
-          <span className="uppercase bg-white/20 backdrop-blur-md border border-white/10 rounded text-white font-bold shadow-lg text-[9px] px-1.5 py-0.5">
+          <span className="text-[11px] font-medium text-white/90 bg-white/20 px-1.5 py-0.5 rounded-[4px] uppercase">
             {isMovie ? 'Movie' : 'TV'}
           </span>
-          <span className="text-accent font-black drop-shadow-md text-[11px] ml-auto">★ {show.vote_average?.toFixed(1) || 'N/A'}</span>
+          <span className="text-[var(--md-sys-color-primary)] font-bold drop-shadow-md text-[12px] ml-auto flex items-center gap-0.5">
+            <span className="material-symbols-rounded text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+            {show.vote_average?.toFixed(1) || 'N/A'}
+          </span>
         </div>
         
         {show.overview && (
-          <p className="text-[10px] text-white/60 line-clamp-2 leading-snug">
+          <p className="text-[11px] text-white/70 line-clamp-2 leading-[16px]">
             {show.overview}
           </p>
         )}

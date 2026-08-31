@@ -173,7 +173,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
       <OverviewText initialText={finalOverview} language={movie.original_language} type="movie" title={movie.title} />
 
       {/* Trivia & Iconic Quotes */}
-      <TriviaQuotesCard title={movie.title} type="movie" tagline={movie.tagline} />
+
 
       {/* Franchise Collection Progress */}
       {movie.belongs_to_collection && (
@@ -189,17 +189,21 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
       {/* Cast (Horizontal Scroll) */}
       {movie.credits?.cast?.length > 0 && (
         <div className="mt-8">
-          <h3 className="text-lg font-bold text-foreground px-4 mb-3">Cast</h3>
-          <div className="flex overflow-x-auto gap-4 px-4 snap-x snap-mandatory hide-scrollbar">
+          <h3 className="text-[18px] font-medium text-[var(--md-sys-color-on-surface)] px-4 mb-4">Cast</h3>
+          <div className="flex overflow-x-auto gap-3 px-4 snap-x snap-mandatory hide-scrollbar">
             {movie.credits.cast.slice(0, 10).map((actor: any) => (
-              <Link href={`/person/${actor.id}`} key={actor.id} className="flex-shrink-0 w-20 snap-center group">
-                <div className="w-20 h-20 rounded-full overflow-hidden relative mb-2 bg-muted border border-border group-hover:border-accent transition-colors">
+              <Link href={`/person/${actor.id}`} key={actor.id} className="flex-shrink-0 w-28 snap-start group">
+                <div className="w-full aspect-[2/3] rounded-[var(--radius-xl)] overflow-hidden relative mb-2 bg-[var(--md-sys-color-surface-container-high)] shadow-sm">
                   {actor.profile_path ? (
-                    <Image src={getImageUrl(actor.profile_path, 'w500')} alt={actor.name} fill className="object-cover" />
-                  ) : null}
+                    <Image src={getImageUrl(actor.profile_path, 'w500')} alt={actor.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
+                      <span className="material-symbols-rounded text-[32px]">person</span>
+                    </div>
+                  )}
                 </div>
-                <p className="text-[11px] font-bold text-foreground text-center truncate leading-tight group-hover:text-accent transition-colors">{actor.name}</p>
-                <p className="text-[10px] text-muted-foreground text-center truncate leading-tight mt-0.5">{actor.character}</p>
+                <p className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)] truncate leading-tight transition-colors">{actor.name}</p>
+                <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] truncate leading-tight mt-0.5">{actor.character}</p>
               </Link>
             ))}
           </div>

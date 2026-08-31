@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
-import { Send, User, MessageSquare, Image as ImageIcon, EyeOff, Eye, X } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
 import { fetchSocialComments } from '@/lib/socialComments';
@@ -26,22 +25,22 @@ function CommentItem({ comment }: { comment: any }) {
   
   return (
     <div className="flex gap-3 relative">
-      <div className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center flex-shrink-0 mt-1 z-10 relative overflow-hidden">
+      <div className="w-8 h-8 rounded-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] flex items-center justify-center flex-shrink-0 mt-1 z-10 relative overflow-hidden">
         {comment.avatar ? (
           <img src={comment.avatar} alt={comment.userDisplayName} className="w-full h-full object-cover" />
         ) : (
-          <User className="w-4 h-4 text-muted-foreground" />
+          <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
         )}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 mb-1">
-          <span className="font-bold text-foreground text-sm">{comment.userDisplayName}</span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="font-medium text-[var(--md-sys-color-on-surface)] text-[14px]">{comment.userDisplayName}</span>
+          <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
             {comment.timestamp ? (typeof comment.timestamp.toDate === 'function' ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true }) : 'recently') : 'just now'}
           </span>
           {comment.isSpoiler && (
-            <span className="text-[10px] uppercase font-extrabold tracking-wider text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md flex items-center gap-1">
-              <EyeOff className="w-3 h-3" /> Spoiler
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-error)] bg-[var(--md-sys-color-error-container)] px-2 py-0.5 rounded-[4px] flex items-center gap-1">
+              <span className="material-symbols-rounded text-[12px]">visibility_off</span> Spoiler
             </span>
           )}
         </div>
@@ -49,13 +48,13 @@ function CommentItem({ comment }: { comment: any }) {
         <div className={`relative transition-all duration-300 ${!revealed ? 'cursor-pointer group' : ''}`} onClick={() => !revealed && setRevealed(true)}>
           <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
             {comment.text && (
-              <p className="text-sm text-foreground leading-relaxed bg-muted/50 p-3 rounded-xl rounded-tl-none inline-block border border-border/50 break-words max-w-full">
+              <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed bg-[var(--md-sys-color-surface-container)] p-3 rounded-[var(--radius-lg)] rounded-tl-none inline-block border border-[var(--md-sys-color-outline-variant)]/50 break-words max-w-full">
                 {comment.text}
               </p>
             )}
             
             {comment.mediaUrl && (
-              <div className="mt-2 relative rounded-xl overflow-hidden border border-border inline-block max-w-[200px] sm:max-w-[250px]">
+              <div className="mt-2 relative rounded-[var(--radius-lg)] overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 inline-block max-w-[200px] sm:max-w-[250px]">
                 <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
               </div>
             )}
@@ -63,9 +62,9 @@ function CommentItem({ comment }: { comment: any }) {
           
           {!revealed && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="bg-background/80 backdrop-blur-sm border border-border px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg group-hover:scale-105 transition-transform">
-                <Eye className="w-4 h-4 text-foreground" />
-                <span className="text-xs font-bold text-foreground">Tap to Reveal</span>
+              <div className="bg-[var(--md-sys-color-surface-container-high)]/90 backdrop-blur-sm border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm group-hover:scale-105 transition-transform">
+                <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-on-surface)]">visibility</span>
+                <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)]">Tap to Reveal</span>
               </div>
             </div>
           )}
@@ -203,25 +202,25 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
   };
 
   return (
-    <div className="mt-8 border-t border-border pt-6">
+    <div className="mt-8 border-t border-[var(--md-sys-color-outline-variant)]/50 pt-6">
       <div className="flex items-center gap-2 mb-4">
-        <MessageSquare className="w-5 h-5 text-foreground" />
-        <h3 className="font-bold text-foreground text-lg">Comments ({comments.length})</h3>
+        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface)]">chat</span>
+        <h3 className="font-medium text-[var(--md-sys-color-on-surface)] text-lg">Comments ({comments.length})</h3>
       </div>
 
       {/* Comment Form */}
       {user ? (
-        <div className="mb-6 bg-card border border-border rounded-2xl p-3 shadow-sm relative">
+        <div className="mb-6 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-xl)] p-3 shadow-sm relative">
           
           {/* Selected GIF Preview */}
           {selectedGif && (
             <div className="relative inline-block mb-3 group">
-              <img src={selectedGif} alt="Selected GIF" className="w-32 rounded-lg border border-border" />
+              <img src={selectedGif} alt="Selected GIF" className="w-32 rounded-[var(--radius-md)] border border-[var(--md-sys-color-outline-variant)]" />
               <button 
                 onClick={() => setSelectedGif(null)}
-                className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                className="absolute -top-2 -right-2 w-6 h-6 bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
               >
-                <X className="w-4 h-4" />
+                <span className="material-symbols-rounded text-[14px]">close</span>
               </button>
             </div>
           )}
@@ -233,30 +232,30 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="What did you think of this episode?"
               maxLength={500}
-              className="flex-1 bg-transparent px-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+              className="flex-1 bg-transparent px-2 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] outline-none"
             />
             <button
               type="submit"
               disabled={(!newComment.trim() && !selectedGif) || cooldown}
-              className="w-9 h-9 rounded-full bg-accent flex items-center justify-center text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-opacity flex-shrink-0"
+              className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary)] flex items-center justify-center text-[var(--md-sys-color-on-primary)] disabled:opacity-50 disabled:cursor-not-allowed transition-opacity flex-shrink-0 hover:opacity-90"
             >
-              <Send className="w-4 h-4 ml-0.5" />
+              <span className="material-symbols-rounded text-[18px]">send</span>
             </button>
           </form>
 
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-[var(--md-sys-color-outline-variant)]/50">
             <div className="flex items-center gap-3">
               <button 
                 type="button"
                 onClick={() => setShowGifPicker(!showGifPicker)}
-                className={`p-1.5 rounded-md transition-colors ${showGifPicker || selectedGif ? 'bg-accent/20 text-accent' : 'text-muted-foreground hover:bg-muted'}`}
+                className={`p-1.5 rounded-md transition-colors ${showGifPicker || selectedGif ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]' : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]'}`}
                 title="Add GIF"
               >
-                <ImageIcon className="w-5 h-5" />
+                <span className="material-symbols-rounded text-[20px]">gif_box</span>
               </button>
               
               <label className="flex items-center gap-1.5 cursor-pointer group">
-                <div className={`w-8 h-4 rounded-full relative transition-colors ${isSpoiler ? 'bg-red-500' : 'bg-muted border border-border'}`}>
+                <div className={`w-8 h-4 rounded-full relative transition-colors ${isSpoiler ? 'bg-[var(--md-sys-color-error)]' : 'bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)]'}`}>
                   <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-all ${isSpoiler ? 'left-4' : 'left-1'}`} />
                 </div>
                 <input 
@@ -265,7 +264,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
                   onChange={(e) => setIsSpoiler(e.target.checked)}
                   className="sr-only"
                 />
-                <span className={`text-xs font-bold transition-colors ${isSpoiler ? 'text-red-500' : 'text-muted-foreground group-hover:text-foreground'}`}>
+                <span className={`text-[12px] font-medium transition-colors ${isSpoiler ? 'text-[var(--md-sys-color-error)]' : 'text-[var(--md-sys-color-on-surface-variant)] group-hover:text-[var(--md-sys-color-on-surface)]'}`}>
                   Spoilers
                 </span>
               </label>
@@ -274,11 +273,11 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
 
           {/* GIF Picker */}
           {showGifPicker && (
-            <div className="absolute top-full left-0 w-full sm:w-[320px] mt-2 bg-card border border-border rounded-xl shadow-2xl p-3 z-50">
-              <div className="flex justify-between items-center mb-2 pb-2 border-b border-border/50">
-                <span className="text-xs font-bold text-muted-foreground">Quick Reactions</span>
-                <button onClick={() => setShowGifPicker(false)} className="text-muted-foreground hover:text-foreground">
-                  <X className="w-4 h-4" />
+            <div className="absolute top-full left-0 w-full sm:w-[320px] mt-2 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-xl)] shadow-sm p-3 z-50">
+              <div className="flex justify-between items-center mb-2 pb-2 border-b border-[var(--md-sys-color-outline-variant)]/50">
+                <span className="text-[12px] font-bold text-[var(--md-sys-color-on-surface-variant)]">Quick Reactions</span>
+                <button onClick={() => setShowGifPicker(false)} className="text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]">
+                  <span className="material-symbols-rounded text-[16px]">close</span>
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2 h-48 overflow-y-auto hide-scrollbar">
@@ -290,7 +289,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
                       setSelectedGif(gif);
                       setShowGifPicker(false);
                     }}
-                    className="relative aspect-video rounded overflow-hidden border border-border/50 hover:border-accent transition-colors"
+                    className="relative aspect-video rounded-[var(--radius-md)] overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 hover:border-[var(--md-sys-color-primary)] transition-colors"
                   >
                     <img src={gif} alt="GIF option" className="w-full h-full object-cover" loading="lazy" />
                   </button>
@@ -300,17 +299,17 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
           )}
         </div>
       ) : (
-        <div className="bg-muted rounded-xl p-4 text-center mb-6 border border-border">
-          <p className="text-sm text-muted-foreground font-medium">Log in to join the conversation.</p>
+        <div className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-xl)] p-4 text-center mb-6 border border-[var(--md-sys-color-outline-variant)]">
+          <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] font-medium">Log in to join the conversation.</p>
         </div>
       )}
 
       {/* Comments List */}
       <div className="space-y-4">
         {loading ? (
-          <p className="text-center text-muted-foreground text-sm py-4">Loading comments...</p>
+          <p className="text-center text-[var(--md-sys-color-on-surface-variant)] text-[14px] py-4">Loading comments...</p>
         ) : comments.length === 0 ? (
-          <p className="text-center text-muted-foreground text-sm py-4 bg-muted/50 rounded-xl">Be the first to comment!</p>
+          <p className="text-center text-[var(--md-sys-color-on-surface-variant)] text-[14px] py-4 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-xl)]">Be the first to comment!</p>
         ) : (
           comments.map(comment => (
             <CommentItem key={comment.id} comment={comment} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
-import { Search as SearchIcon, X, User, Film, Tv } from 'lucide-react';
+
 import { searchMulti } from '@/lib/tmdb';
 import { useDebounce } from '@/hooks/useDebounce';
 import Image from 'next/image';
@@ -63,34 +63,34 @@ export default function SearchAutoCompleteModal({ isOpen, onClose }: { isOpen: b
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md p-4 pt-safe flex flex-col items-center"
+        className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-md p-4 pt-[env(safe-area-inset-top)] flex flex-col items-center"
         onClick={onClose}
       >
         <motion.div
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -20, opacity: 0 }}
-          className="w-full max-w-lg bg-card border border-border rounded-3xl p-4 shadow-2xl flex flex-col gap-4 relative"
+          className="w-full max-w-lg bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-xl)] p-4 shadow-sm flex flex-col gap-4 relative"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Input Bar */}
           <div className="relative">
-            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <span className="material-symbols-rounded absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-[var(--md-sys-color-on-surface-variant)]">search</span>
             <input
               ref={inputRef}
               type="text"
               placeholder="Search shows, movies, actors, directors..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-muted border border-border rounded-full py-3 pl-11 pr-10 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent transition font-medium text-sm"
+              className="w-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline)] rounded-full py-3 pl-11 pr-10 text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] transition text-[14px]"
             />
             {query ? (
-              <button onClick={() => setQuery('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                <X className="w-5 h-5" />
+              <button onClick={() => setQuery('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]">
+                <span className="material-symbols-rounded text-[20px]">close</span>
               </button>
             ) : (
-              <button onClick={onClose} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                <X className="w-5 h-5" />
+              <button onClick={onClose} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]">
+                <span className="material-symbols-rounded text-[20px]">close</span>
               </button>
             )}
           </div>
@@ -98,7 +98,7 @@ export default function SearchAutoCompleteModal({ isOpen, onClose }: { isOpen: b
           {/* Results Auto-Complete List */}
           <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto hide-scrollbar">
             {isSearching ? (
-              <div className="py-8 text-center text-xs text-muted-foreground animate-pulse font-medium">
+              <div className="py-8 text-center text-[12px] text-[var(--md-sys-color-on-surface-variant)] animate-pulse font-medium">
                 Searching titles...
               </div>
             ) : results.length > 0 ? (
@@ -114,21 +114,21 @@ export default function SearchAutoCompleteModal({ isOpen, onClose }: { isOpen: b
                     key={item.id}
                     href={path}
                     onClick={onClose}
-                    className="flex items-center gap-3 p-2 rounded-2xl hover:bg-muted/60 transition-colors border border-transparent hover:border-border/60"
+                    className="flex items-center gap-3 p-2 rounded-[var(--radius-lg)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors border border-transparent hover:border-[var(--md-sys-color-outline-variant)]/50"
                   >
-                    <div className="w-10 h-14 relative rounded-xl overflow-hidden bg-muted flex-shrink-0 border border-border">
+                    <div className="w-10 h-14 relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--md-sys-color-outline-variant)]/50">
                       {item.poster_path || item.profile_path ? (
                         <Image src={poster} alt={title} fill className="object-cover" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                          {isPerson ? <User className="w-5 h-5" /> : isMovie ? <Film className="w-5 h-5" /> : <Tv className="w-5 h-5" />}
+                        <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
+                          <span className="material-symbols-rounded text-[20px]">{isPerson ? 'person' : isMovie ? 'movie' : 'tv'}</span>
                         </div>
                       )}
                     </div>
 
                     <div className="flex flex-col min-w-0 flex-1">
-                      <span className="font-bold text-foreground text-sm truncate">{title}</span>
-                      <span className="text-[10px] font-black uppercase text-accent tracking-wider mt-0.5">
+                      <span className="font-medium text-[var(--md-sys-color-on-surface)] text-[14px] truncate">{title}</span>
+                      <span className="text-[10px] font-bold uppercase text-[var(--md-sys-color-primary)] tracking-wider mt-0.5">
                         {isPerson ? (item.known_for_department || 'Artist') : isMovie ? 'Movie' : 'TV Show'}
                       </span>
                     </div>
@@ -136,11 +136,11 @@ export default function SearchAutoCompleteModal({ isOpen, onClose }: { isOpen: b
                 );
               })
             ) : query ? (
-              <div className="py-8 text-center text-xs text-muted-foreground font-medium">
+              <div className="py-8 text-center text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium">
                 No titles matching &quot;{query}&quot;
               </div>
             ) : (
-              <div className="py-6 text-center text-xs text-muted-foreground font-medium">
+              <div className="py-6 text-center text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium">
                 Type a title or actor name to see instant previews.
               </div>
             )}

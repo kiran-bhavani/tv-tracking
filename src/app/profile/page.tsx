@@ -137,18 +137,18 @@ export default function ProfilePage() {
 
       <TopNav title="Profile" />
       
-      <div className="flex flex-col items-center pt-8 pb-6 border-b border-border">
-        <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center mb-4 relative overflow-hidden border-2 border-accent">
+      <div className="flex flex-col items-center pt-8 pb-6 border-b border-[var(--md-sys-color-outline-variant)]/50">
+        <div className="w-24 h-24 rounded-[var(--radius-full)] bg-[var(--md-sys-color-surface-container-high)] flex items-center justify-center mb-4 relative overflow-hidden border-2 border-[var(--md-sys-color-primary)]">
           {user?.photoURL ? (
             <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
           ) : (
-            <UserIcon className="w-12 h-12 text-muted-foreground" />
+            <span className="material-symbols-rounded text-[48px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
           )}
         </div>
-        <h2 className="text-2xl font-black text-foreground">
+        <h2 className="text-2xl font-medium text-[var(--md-sys-color-on-surface)]">
           {user?.displayName || 'TV Fanatic'}
         </h2>
-        <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
+        <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1 flex items-center gap-2">
           {user?.email}
         </p>
 
@@ -156,16 +156,16 @@ export default function ProfilePage() {
           <div className="flex gap-2 mt-3">
             <button
               onClick={() => setShowWrappedModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent text-accent-foreground rounded-full text-xs font-bold transition-colors shadow-md hover:bg-accent/90"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-[12px] font-medium transition-colors shadow-sm hover:opacity-90"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <span className="material-symbols-rounded text-[16px]">auto_awesome</span>
               <span>View My Wrapped</span>
             </button>
             <Link
               href={`/user/${user.uid}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent/15 text-accent hover:bg-accent/25 rounded-full text-xs font-bold transition-colors border border-accent/20"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-medium transition-colors"
             >
-              <Share className="w-3.5 h-3.5" />
+              <span className="material-symbols-rounded text-[16px]">share</span>
               <span>Public Profile</span>
             </Link>
           </div>
@@ -173,8 +173,8 @@ export default function ProfilePage() {
       </div>
 
       <div className="px-4 py-8">
-        <h3 className="text-lg font-bold text-foreground mb-6 flex items-center gap-2">
-          <Clock className="w-5 h-5 text-accent" /> 
+        <h3 className="text-lg font-medium text-[var(--md-sys-color-on-surface)] mb-6 flex items-center gap-2">
+          <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-primary)]">schedule</span> 
           Time Spent Watching
         </h3>
         
@@ -184,17 +184,17 @@ export default function ProfilePage() {
           transition={{ staggerChildren: 0.1 }}
           className="flex justify-between items-end gap-2 text-center"
         >
-          <motion.div className="flex-1 bg-muted border border-border rounded-2xl py-6 flex flex-col justify-center items-center shadow-lg">
-            <span className="text-4xl font-black text-foreground">{months}</span>
-            <span className="text-xs text-muted-foreground font-bold uppercase mt-1 tracking-wider">Months</span>
+          <motion.div className="flex-1 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] py-6 flex flex-col justify-center items-center shadow-sm">
+            <span className="text-4xl font-medium text-[var(--md-sys-color-on-surface)]">{months}</span>
+            <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium uppercase mt-1 tracking-wider">Months</span>
           </motion.div>
-          <motion.div className="flex-1 bg-muted border border-border rounded-2xl py-6 flex flex-col justify-center items-center shadow-lg">
-            <span className="text-4xl font-black text-foreground">{days}</span>
-            <span className="text-xs text-muted-foreground font-bold uppercase mt-1 tracking-wider">Days</span>
+          <motion.div className="flex-1 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] py-6 flex flex-col justify-center items-center shadow-sm">
+            <span className="text-4xl font-medium text-[var(--md-sys-color-on-surface)]">{days}</span>
+            <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium uppercase mt-1 tracking-wider">Days</span>
           </motion.div>
-          <motion.div className="flex-1 bg-muted border border-border rounded-2xl py-6 flex flex-col justify-center items-center shadow-lg">
-            <span className="text-4xl font-black text-accent">{hours}</span>
-            <span className="text-xs text-muted-foreground font-bold uppercase mt-1 tracking-wider">Hours</span>
+          <motion.div className="flex-1 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] py-6 flex flex-col justify-center items-center shadow-sm">
+            <span className="text-4xl font-medium text-[var(--md-sys-color-primary)]">{hours}</span>
+            <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium uppercase mt-1 tracking-wider">Hours</span>
           </motion.div>
         </motion.div>
       </div>
@@ -205,23 +205,23 @@ export default function ProfilePage() {
         transition={{ delay: 0.3 }}
         className="px-4 py-4 grid grid-cols-2 gap-4"
       >
-        <div className="bg-card rounded-xl p-4 flex items-center gap-4 shadow-lg border border-border/50">
-          <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
-            <Tv className="w-6 h-6 text-accent" />
+        <div className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] p-4 flex items-center gap-4 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-secondary-container)] flex items-center justify-center flex-shrink-0">
+            <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-on-secondary-container)]">tv</span>
           </div>
           <div>
-            <div className="text-2xl font-black text-foreground">{totalEpisodes}</div>
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Episodes</div>
+            <div className="text-2xl font-medium text-[var(--md-sys-color-on-surface)]">{totalEpisodes}</div>
+            <div className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">Episodes</div>
           </div>
         </div>
 
-        <div className="bg-card rounded-xl p-4 flex items-center gap-4 shadow-lg border border-border/50">
-          <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
-            <Film className="w-6 h-6 text-accent" />
+        <div className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] p-4 flex items-center gap-4 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-secondary-container)] flex items-center justify-center flex-shrink-0">
+            <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-on-secondary-container)]">movie</span>
           </div>
           <div>
-            <div className="text-2xl font-black text-foreground">{totalMovies}</div>
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Movies</div>
+            <div className="text-2xl font-medium text-[var(--md-sys-color-on-surface)]">{totalMovies}</div>
+            <div className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">Movies</div>
           </div>
         </div>
       </motion.div>
@@ -239,29 +239,27 @@ export default function ProfilePage() {
           transition={{ delay: 0.4 }}
           className="px-4 py-6"
         >
-          <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-accent" />
+          <h3 className="text-lg font-medium text-[var(--md-sys-color-on-surface)] mb-4 flex items-center gap-2">
+            <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-primary)]">trending_up</span>
             Top Genres
           </h3>
-          <div className="space-y-4 bg-card border border-border/50 rounded-2xl p-5 shadow-lg">
+          <div className="space-y-4 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-5 shadow-sm">
             {topGenres.map(([genre, count], index) => {
               const maxCount = topGenres[0][1];
               const percentage = Math.max(5, Math.round((count / maxCount) * 100));
               return (
                 <div key={genre} className="flex flex-col gap-2">
-                  <div className="flex justify-between text-sm font-bold">
-                    <span className="text-foreground">{genre}</span>
-                    <span className="text-muted-foreground text-xs">{count} titles</span>
+                  <div className="flex justify-between text-[14px] font-medium">
+                    <span className="text-[var(--md-sys-color-on-surface)]">{genre}</span>
+                    <span className="text-[var(--md-sys-color-on-surface-variant)] text-[12px]">{count} titles</span>
                   </div>
-                  <div className="h-3 w-full bg-muted rounded-full overflow-hidden shadow-inner">
+                  <div className="h-2 w-full bg-[var(--md-sys-color-surface-container-highest)] rounded-full overflow-hidden">
                     <motion.div 
                       initial={{ width: 0 }}
                       animate={{ width: `${percentage}%` }}
                       transition={{ duration: 1, delay: 0.5 + (index * 0.2), ease: "easeOut" }}
-                      className="h-full bg-accent rounded-full relative overflow-hidden" 
-                    >
-                      <div className="absolute inset-0 bg-white/20 translate-x-[-100%] animate-[shimmer_2s_infinite]" />
-                    </motion.div>
+                      className="h-full bg-[var(--md-sys-color-primary)] rounded-full" 
+                    />
                   </div>
                 </div>
               );
@@ -270,25 +268,26 @@ export default function ProfilePage() {
         </motion.div>
       )}
 
-      <div className="px-4 py-6 border-t border-border mt-4">
+      <div className="px-4 py-6 border-t border-[var(--md-sys-color-outline-variant)]/50 mt-4">
         <div className="mb-6 flex justify-between items-end">
           <div>
-            <h3 className="text-xl font-bold text-foreground">My Lists</h3>
-            <p className="text-sm text-muted-foreground mt-1">Curate and share your favorite shows</p>
+            <h3 className="text-xl font-medium text-[var(--md-sys-color-on-surface)]">My Lists</h3>
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1">Curate and share your favorite shows</p>
           </div>
           <button 
             onClick={() => setManagingList('NEW')}
-            className="text-xs font-bold bg-accent text-accent-foreground px-4 py-2 rounded-full shadow hover:bg-accent/90 transition-colors"
+            className="flex items-center gap-1 text-[12px] font-medium bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] px-4 py-2 rounded-full shadow-sm hover:opacity-90 transition-colors"
           >
-            + New List
+            <span className="material-symbols-rounded text-[16px]">add</span>
+            New List
           </button>
         </div>
         
         {customLists.length === 0 ? (
-          <div className="text-center py-10 bg-muted/30 rounded-2xl border border-dashed border-border">
-            <Film className="w-10 h-10 text-muted-foreground mx-auto mb-3 opacity-50" />
-            <p className="text-muted-foreground text-sm font-medium">You haven&apos;t created any custom lists yet.</p>
-            <p className="text-muted-foreground text-xs mt-1">Add shows to a list from their details page.</p>
+          <div className="text-center py-10 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] border border-dashed border-[var(--md-sys-color-outline)]">
+            <span className="material-symbols-rounded text-[40px] text-[var(--md-sys-color-on-surface-variant)] opacity-50 mb-3 block">movie</span>
+            <p className="text-[var(--md-sys-color-on-surface-variant)] text-[14px] font-medium">You haven&apos;t created any custom lists yet.</p>
+            <p className="text-[var(--md-sys-color-on-surface-variant)] text-[12px] mt-1">Add shows to a list from their details page.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -296,7 +295,7 @@ export default function ProfilePage() {
               <motion.div 
                 key={list.id} 
                 whileHover={{ scale: 1.02 }}
-                className="group bg-card border border-border/50 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all relative overflow-hidden"
+                className="group bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-5 shadow-sm hover:bg-[var(--md-sys-color-surface-container-high)] transition-all relative overflow-hidden"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
                 

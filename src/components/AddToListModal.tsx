@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '@/store/useStore';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, Check } from 'lucide-react';
 
 interface AddToListModalProps {
   isOpen: boolean;
@@ -42,30 +41,30 @@ export default function AddToListModal({ isOpen, onClose, showId }: AddToListMod
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-foreground/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="bg-background w-full sm:max-w-md rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col max-h-[80vh] shadow-2xl relative border border-border"
+            className="bg-[var(--md-sys-color-surface-container)] w-full sm:max-w-md rounded-[var(--radius-xl)] sm:rounded-[var(--radius-2xl)] overflow-hidden flex flex-col max-h-[80vh] shadow-sm relative border border-[var(--md-sys-color-outline-variant)]/50"
           >
             {/* Header */}
-            <div className="p-6 border-b border-border flex justify-between items-center bg-card">
-              <h2 className="text-xl font-black text-foreground">Save to List</h2>
+            <div className="p-6 border-b border-[var(--md-sys-color-outline-variant)]/50 flex justify-between items-center bg-[var(--md-sys-color-surface)]">
+              <h2 className="text-xl font-medium text-[var(--md-sys-color-on-surface)]">Save to List</h2>
               <button 
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                className="w-8 h-8 rounded-full bg-[var(--md-sys-color-surface-container-high)] flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors"
               >
-                <X className="w-5 h-5" />
+                <span className="material-symbols-rounded text-[20px]">close</span>
               </button>
             </div>
 
             {/* Content */}
             <div className="overflow-y-auto p-4 flex flex-col gap-3">
               {customLists.length === 0 && !isCreating && (
-                <div className="text-center py-8 px-4 text-muted-foreground">
-                  <p className="mb-4 text-sm font-medium">You don&apos;t have any custom lists yet.</p>
+                <div className="text-center py-8 px-4 text-[var(--md-sys-color-on-surface-variant)]">
+                  <p className="mb-4 text-[14px] font-medium">You don&apos;t have any custom lists yet.</p>
                 </div>
               )}
 
@@ -77,16 +76,16 @@ export default function AddToListModal({ isOpen, onClose, showId }: AddToListMod
                       <button
                         key={list.id}
                         onClick={() => isInList ? removeFromList(list.id, showId) : addToList(list.id, showId)}
-                        className="flex items-center justify-between p-4 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-left"
+                        className="flex items-center justify-between p-4 rounded-[var(--radius-lg)] border border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors text-left"
                       >
                         <div>
-                          <h4 className="font-bold text-foreground text-sm">{list.name}</h4>
-                          {list.description && <p className="text-xs text-muted-foreground mt-0.5">{list.description}</p>}
+                          <h4 className="font-medium text-[var(--md-sys-color-on-surface)] text-[14px]">{list.name}</h4>
+                          {list.description && <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-0.5">{list.description}</p>}
                         </div>
                         <div className={`w-6 h-6 rounded-full flex items-center justify-center border transition-colors ${
-                          isInList ? 'bg-accent border-accent text-accent-foreground' : 'border-muted-foreground/30 text-transparent'
+                          isInList ? 'bg-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]' : 'border-[var(--md-sys-color-outline-variant)] text-transparent'
                         }`}>
-                          <Check className="w-4 h-4" />
+                          <span className="material-symbols-rounded text-[16px]">check</span>
                         </div>
                       </button>
                     );
@@ -94,47 +93,47 @@ export default function AddToListModal({ isOpen, onClose, showId }: AddToListMod
                   
                   <button 
                     onClick={() => setIsCreating(true)}
-                    className="mt-2 flex items-center justify-center gap-2 w-full py-4 rounded-xl border border-dashed border-muted-foreground/50 text-muted-foreground hover:text-foreground hover:border-foreground transition-colors font-bold"
+                    className="mt-2 flex items-center justify-center gap-2 w-full py-4 rounded-[var(--radius-lg)] border border-dashed border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)] hover:border-[var(--md-sys-color-primary)] transition-colors font-medium"
                   >
-                    <Plus className="w-5 h-5" />
+                    <span className="material-symbols-rounded text-[20px]">add</span>
                     Create New List
                   </button>
                 </>
               ) : (
                 <form onSubmit={handleCreate} className="flex flex-col gap-4 p-2">
-                  <h3 className="font-bold text-foreground">Create a New List</h3>
+                  <h3 className="font-medium text-[var(--md-sys-color-on-surface)]">Create a New List</h3>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase">List Name</label>
+                    <label className="text-[12px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase">List Name</label>
                     <input 
                       type="text" 
                       autoFocus
                       value={newListName}
                       onChange={e => setNewListName(e.target.value)}
                       placeholder="e.g. Binge-worthy Sci-Fi"
-                      className="bg-muted px-4 py-3 rounded-xl border border-transparent focus:border-accent outline-none text-sm text-foreground transition-all"
+                      className="bg-[var(--md-sys-color-surface-container-high)] px-4 py-3 rounded-[var(--radius-md)] border border-[var(--md-sys-color-outline)] focus:border-[var(--md-sys-color-primary)] outline-none text-[14px] text-[var(--md-sys-color-on-surface)] transition-all placeholder-[var(--md-sys-color-on-surface-variant)]"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase">Description (Optional)</label>
+                    <label className="text-[12px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase">Description (Optional)</label>
                     <textarea 
                       value={newListDesc}
                       onChange={e => setNewListDesc(e.target.value)}
                       placeholder="What is this list about?"
-                      className="bg-muted px-4 py-3 rounded-xl border border-transparent focus:border-accent outline-none text-sm text-foreground transition-all resize-none h-20"
+                      className="bg-[var(--md-sys-color-surface-container-high)] px-4 py-3 rounded-[var(--radius-md)] border border-[var(--md-sys-color-outline)] focus:border-[var(--md-sys-color-primary)] outline-none text-[14px] text-[var(--md-sys-color-on-surface)] transition-all resize-none h-20 placeholder-[var(--md-sys-color-on-surface-variant)]"
                     />
                   </div>
                   <div className="flex gap-3 mt-2">
                     <button 
                       type="button"
                       onClick={() => setIsCreating(false)}
-                      className="flex-1 py-3 bg-muted text-foreground font-bold rounded-xl hover:bg-muted/80 transition-colors"
+                      className="flex-1 py-3 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] font-medium rounded-[var(--radius-full)] hover:opacity-90 transition-colors"
                     >
                       Cancel
                     </button>
                     <button 
                       type="submit"
                       disabled={!newListName.trim()}
-                      className="flex-1 py-3 bg-accent text-accent-foreground font-bold rounded-xl disabled:opacity-50 transition-colors"
+                      className="flex-1 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-medium rounded-[var(--radius-full)] disabled:opacity-50 transition-colors"
                     >
                       Create
                     </button>

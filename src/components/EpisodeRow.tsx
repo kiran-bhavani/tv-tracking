@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Plus } from 'lucide-react';
 import { useStore, WatchedEpisode } from '@/store/useStore';
 import { useEffect, useState } from 'react';
-import { motion, useAnimation, PanInfo } from 'framer-motion';
 import { getImageUrl } from '@/lib/utils';
 import { logActivity } from '@/lib/activity';
+
+import Image from 'next/image';
 
 interface EpisodeRowProps {
   showId: number;
@@ -24,8 +24,6 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
   const watchlist = useStore((state) => state.watchlist);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
   const markPreviousAsWatched = useStore((state) => state.markPreviousAsWatched);
-  
-  const controls = useAnimation();
 
   useEffect(() => {
     setMounted(true);
@@ -77,80 +75,86 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
     setShowPrompt(false);
   };
 
-  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (info.offset.x > 100) {
-      handleToggle();
-    }
-    controls.start({ x: 0 }); // Snap back
-  };
-
   return (
     <>
-      <div className="relative rounded-xl overflow-hidden bg-accent">
-        {/* Background reveals Check on swipe */}
-        <div className="absolute inset-y-0 left-0 flex items-center px-6 text-accent-foreground font-bold">
-          <Check className="w-6 h-6 mr-2" /> Mark Watched
-        </div>
-
-        <motion.div
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          onDragEnd={handleDragEnd}
-          animate={controls}
-          onClick={onClick}
-          className="bg-card cursor-pointer border border-border rounded-xl p-4 flex gap-4 items-center relative z-10"
-        >
-          <div className="flex-1 min-w-0">
-            <h4 className="font-bold text-foreground text-md truncate">
-              {episode.episode_number}. {episode.name}
-            </h4>
-            <p className="text-xs text-muted-foreground mt-1">
+      <div 
+        onClick={onClick}
+        className="group cursor-pointer rounded-[var(--radius-xl)] p-4 flex gap-4 items-center transition-colors hover:bg-[var(--md-sys-color-surface-container-highest)] border border-transparent"
+      >
+        {episode.still_path ? (
+          <div className="w-24 sm:w-32 aspect-video relative rounded-[var(--radius-md)] overflow-hidden flex-shrink-0 bg-[var(--md-sys-color-surface-container-high)] shadow-sm">
+            <Image 
+              src={getImageUrl(episode.still_path, 'w500')} 
+              alt={episode.name} 
+              fill 
+              className="object-cover transition-transform duration-500 group-hover:scale-105" 
+            />
+          </div>
+        ) : null}
+        <div className="flex-1 min-w-0">
+          <h4 className="font-medium text-[var(--md-sys-color-on-surface)] text-[16px] truncate">
+            {episode.episode_number}. {episode.name}
+          </h4>
+          <div className="flex items-center gap-2 mt-1">
+            <p className="text-[12px] text-[var(--md-sys-color-primary)] font-medium">
               {episode.air_date ? new Date(episode.air_date).toLocaleDateString() : 'TBA'}
             </p>
-            {episode.overview && (
-              <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{episode.overview}</p>
+            {episode.runtime && (
+              <>
+                <span className="w-1 h-1 rounded-full bg-[var(--md-sys-color-outline-variant)]"></span>
+                <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] truncate">
+                  {episode.runtime} min
+                </p>
+              </>
             )}
           </div>
+          {episode.overview && (
+            <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-2 line-clamp-2 leading-relaxed">{episode.overview}</p>
+          )}
+        </div>
 
-          <button
-            onClick={handleToggle}
-            title={isWatched ? "Watched (Click to unmark)" : "Mark episode as watched"}
-            className={`w-12 h-12 rounded-full flex justify-center items-center flex-shrink-0 transition-all shadow-lg active:scale-95 ${
-              !mounted ? 'bg-muted text-muted-foreground' :
-              isWatched 
-                ? 'bg-emerald-500 text-black shadow-emerald-500/20' 
-                : 'bg-muted text-foreground hover:bg-emerald-500/15 hover:text-emerald-400 hover:border-emerald-500/40 border border-border'
-            }`}
-          >
-            {isWatched ? <Check className="w-6 h-6 stroke-[3]" /> : <Plus className="w-6 h-6" />}
-          </button>
-        </motion.div>
+        <button
+          onClick={handleToggle}
+          title={isWatched ? "Watched (Click to unmark)" : "Mark episode as watched"}
+          className={`w-10 h-10 rounded-full flex justify-center items-center flex-shrink-0 transition-all active:scale-90 ${
+            !mounted ? 'bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]' :
+            isWatched 
+              ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-sm' 
+              : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)] border border-transparent hover:bg-[var(--md-sys-color-surface-container-highest)] hover:border-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-primary)]'
+          }`}
+        >
+          {isWatched ? (
+            <span className="material-symbols-rounded text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
+          ) : (
+            <span className="material-symbols-rounded text-[20px]">add</span>
+          )}
+        </button>
       </div>
 
       {/* Catch Up Prompt */}
       {showPrompt && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/80 backdrop-blur-sm">
-          <div className="bg-card rounded-2xl p-6 max-w-sm w-full border border-border shadow-2xl">
-            <h3 className="text-xl font-bold text-foreground mb-2">Catch up?</h3>
-            <p className="text-muted-foreground text-sm mb-6">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-2xl)] p-6 max-w-sm w-full border border-[var(--md-sys-color-outline-variant)]/50 shadow-sm">
+            <h3 className="text-[20px] font-medium text-[var(--md-sys-color-on-surface)] mb-2">Catch up?</h3>
+            <p className="text-[var(--md-sys-color-on-surface-variant)] text-[14px] mb-6">
               You are about to mark episode {episode.episode_number} as watched. Do you want to mark all previous episodes in this season as watched too?
             </p>
             <div className="flex flex-col gap-3">
               <button 
                 onClick={handleCatchUp}
-                className="w-full py-3 bg-accent text-accent-foreground font-bold rounded-xl"
+                className="w-full py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-medium rounded-[var(--radius-full)] text-[14px] hover:opacity-90 transition-colors"
               >
                 Yes, mark all previous
               </button>
               <button 
                 onClick={() => { setShowPrompt(false); executeToggle(); }}
-                className="w-full py-3 bg-muted text-foreground font-bold rounded-xl"
+                className="w-full py-3 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] font-medium rounded-[var(--radius-full)] text-[14px] hover:opacity-90 transition-colors"
               >
                 No, just this one
               </button>
               <button 
                 onClick={() => setShowPrompt(false)}
-                className="w-full py-3 text-muted-foreground font-bold rounded-xl"
+                className="w-full py-3 bg-transparent text-[var(--md-sys-color-on-surface)] font-medium rounded-[var(--radius-full)] text-[14px] hover:bg-[var(--md-sys-color-surface-container-highest)] transition-colors"
               >
                 Cancel
               </button>

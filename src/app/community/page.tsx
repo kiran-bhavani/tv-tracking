@@ -17,31 +17,31 @@ function FeedItem({ comment, index }: { comment: any, index: number }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="flex gap-3 p-4 border-b border-border/50 bg-background hover:bg-card/30 transition-colors"
+      className="flex gap-3 p-4 border-b border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-background)] hover:bg-[var(--md-sys-color-surface-container)] transition-colors"
     >
-      <div className="w-10 h-10 rounded-full bg-muted border border-border flex items-center justify-center flex-shrink-0 mt-1">
-        <User className="w-5 h-5 text-muted-foreground" />
+      <div className="w-10 h-10 rounded-[var(--radius-full)] bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] flex items-center justify-center flex-shrink-0 mt-1">
+        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between mb-0.5">
           <div className="flex items-center gap-2">
             <Link
               href={comment.userId ? `/user/${comment.userId}` : '#'}
-              className="font-bold text-foreground text-sm hover:text-accent transition-colors"
+              className="font-medium text-[var(--md-sys-color-on-surface)] text-[14px] hover:text-[var(--md-sys-color-primary)] transition-colors"
             >
               {comment.userDisplayName || 'Anonymous'}
             </Link>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
               {comment.timestamp ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true }) : 'just now'}
             </span>
           </div>
           {comment.isSpoiler && (
-            <span className="text-[9px] uppercase font-bold tracking-wider text-red-500 bg-red-500/10 px-1.5 py-0.5 rounded">Spoiler</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-error)] bg-[var(--md-sys-color-error-container)] px-1.5 py-0.5 rounded-[4px]">Spoiler</span>
           )}
         </div>
         
         <div className="mb-2">
-          <Link href={`/show/${comment.showId}`} className="text-xs font-bold text-accent hover:underline">
+          <Link href={`/show/${comment.showId}`} className="text-[12px] font-medium text-[var(--md-sys-color-primary)] hover:underline">
             {comment.showName || `Show #${comment.showId}`} • S{comment.seasonNumber}E{comment.episodeNumber}
           </Link>
         </div>
@@ -49,13 +49,13 @@ function FeedItem({ comment, index }: { comment: any, index: number }) {
         <div className={`relative transition-all duration-300 ${!revealed ? 'cursor-pointer group mt-1' : 'mt-1'}`} onClick={() => !revealed && setRevealed(true)}>
           <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
             {comment.text && (
-              <p className="text-sm text-foreground leading-relaxed break-words">
+              <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed break-words">
                 {comment.text}
               </p>
             )}
             
             {comment.mediaUrl && (
-              <div className="mt-3 relative rounded-xl overflow-hidden border border-border inline-block max-w-[250px]">
+              <div className="mt-3 relative rounded-[var(--radius-lg)] overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 inline-block max-w-[250px]">
                 <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
               </div>
             )}
@@ -63,9 +63,9 @@ function FeedItem({ comment, index }: { comment: any, index: number }) {
           
           {!revealed && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="bg-background/80 backdrop-blur-sm border border-border px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg group-hover:scale-105 transition-transform">
-                <Eye className="w-4 h-4 text-foreground" />
-                <span className="text-xs font-bold text-foreground">Tap to Reveal</span>
+              <div className="bg-[var(--md-sys-color-surface-container-high)]/90 backdrop-blur-sm border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm group-hover:scale-105 transition-transform">
+                <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-on-surface)]">visibility</span>
+                <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)]">Tap to Reveal</span>
               </div>
             </div>
           )}
@@ -102,21 +102,21 @@ export default function CommunityPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       <TopNav title="Community Feed" />
       
-      <div className="pt-2 px-4 pb-4 border-b border-border sticky top-14 bg-background/90 backdrop-blur-md z-10 flex items-center gap-2">
-        <Users className="w-5 h-5 text-accent" />
-        <span className="text-sm font-bold text-muted-foreground">What everyone is watching</span>
+      <div className="pt-2 px-4 pb-4 border-b border-[var(--md-sys-color-outline-variant)]/50 sticky top-14 bg-[var(--md-sys-color-surface)]/90 backdrop-blur-md z-10 flex items-center gap-2 shadow-sm">
+        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">group</span>
+        <span className="text-[14px] font-medium text-[var(--md-sys-color-on-surface-variant)]">What everyone is watching</span>
       </div>
 
       <div className="flex flex-col">
         {loading ? (
-          <div className="p-8 text-center text-muted-foreground text-sm font-bold">
+          <div className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)] text-[14px] font-medium">
             <span className="animate-pulse">Loading global feed...</span>
           </div>
         ) : comments.length === 0 ? (
-          <div className="p-8 text-center text-muted-foreground text-sm">
+          <div className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)] text-[14px]">
             It&apos;s quiet... too quiet.
           </div>
         ) : (

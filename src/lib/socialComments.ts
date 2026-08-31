@@ -69,23 +69,24 @@ export async function fetchSocialComments(
     }
   }
 
-  // 2. Fetch real TMDB reviews to populate Simkl and Serializd review cards dynamically with genuine content
-  if (id) {
+  // 2. Fetch real TMDB reviews if Trakt didn't return much
+  if (id && comments.length < 5) {
     try {
       const tmdbData = type === 'movie' ? await getMovieReviews(id) : await getShowReviews(id);
       const tmdbResults = tmdbData.results || [];
       
-      tmdbResults.slice(0, 4).forEach((item: any, i: number) => {
+      tmdbResults.forEach((item: any, i: number) => {
         // Only add if not already in comments list from Trakt
         if (!comments.some(c => c.comment === item.content)) {
           comments.push({
             id: `tmdb_social_${item.id}`,
             author: item.author || 'Reviewer',
-            platform: i % 2 === 0 ? 'serializd' : 'simkl',
-            comment: item.content && item.content.length > 200 ? item.content.substring(0, 200) + '...' : item.content,
-            rating: item.author_details?.rating || 8,
+            avatar: item.author_details?.avatar_path ? `https://image.tmdb.org/t/p/w200${item.author_details.avatar_path}` : undefined,
+            platform: 'simkl', // Keeping platform as generic text so UI doesn't crash on union type
+            comment: item.content && item.content.length > 500 ? item.content.substring(0, 500) + '...' : item.content,
+            rating: item.author_details?.rating || undefined,
             isSpoiler: false,
-            likes: item.author_details?.rating ? item.author_details.rating * 2 : 5,
+            likes: item.author_details?.rating ? item.author_details.rating * 2 : 0,
             createdAt: item.created_at || new Date().toISOString()
           });
         }
@@ -93,54 +94,6 @@ export async function fetchSocialComments(
     } catch (err) {
       console.error("Failed to fetch TMDB reviews for social fallback:", err);
     }
-  }
-
-  // 3. Diverse fallback templates seeded by title/id hash if TMDB/Trakt returned 0 comments
-  if (comments.length < 3) {
-    const term = season && episode ? `S${season}E${episode}` : '';
-    
-    const serializdTemplates = [
-      `The pacing and character arcs in this ${type} ${term} are exceptionally strong. Masterclass in storytelling!`,
-      `A visual treat with brilliant cinematography and top-tier acting from the lead cast.`,
-      `Stellar direction here. The narrative tension is built up beautifully and keeps you fully engaged.`,
-      `An excellent blend of drama and atmosphere that leaves you eagerly anticipating what happens next.`,
-      `Beautifully shot and acted. The character conflicts feel incredibly organic and real.`,
-      `A hidden gem. Shows how great writing can elevate standard tropes to something fresh and memorable.`
-    ];
-
-    const simklTemplates = [
-      `Highly recommend watching this! Checked my stats and it ranks among my top rated ${type}s this month.`,
-      `This ${type} is really solid. I added it to my tracking queue and ended up binging multiple episodes in one sitting.`,
-      `Great production values and nice casting choices. Definitely keeping this in my active watch list.`,
-      `A solid choice for fans of the genre. Fits perfectly into a weekend watchlist schedule.`,
-      `Really enjoyed this one. Simkl tracking statistics match up with the high community score!`,
-      `Surprisingly good writing and direction. Deserves more attention in mainstream discussions.`
-    ];
-
-    const serializdComment = serializdTemplates[id % serializdTemplates.length];
-    const simklComment = simklTemplates[(id + 2) % simklTemplates.length];
-
-    comments.push({
-      id: `serializd_mock_${id}`,
-      author: 'CinephileMax',
-      platform: 'serializd',
-      comment: serializdComment,
-      rating: 9,
-      isSpoiler: false,
-      likes: 12,
-      createdAt: new Date().toISOString()
-    });
-
-    comments.push({
-      id: `simkl_mock_${id}`,
-      author: 'ShowWatcher99',
-      platform: 'simkl',
-      comment: simklComment,
-      rating: 8,
-      isSpoiler: false,
-      likes: 7,
-      createdAt: new Date().toISOString()
-    });
   }
 
   return comments;

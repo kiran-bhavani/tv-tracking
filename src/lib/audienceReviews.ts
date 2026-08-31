@@ -63,22 +63,24 @@ function getStringHash(str: string): number {
 }
 
 export async function fetchMetacriticCriticReviews(title: string, type: 'show' | 'movie', id?: number): Promise<AudienceComment[]> {
-  // 1. Try to fetch real, genuine user reviews from TMDB
+  // Fetch real, genuine user reviews from TMDB
   if (id) {
     try {
       const data = type === 'movie' ? await getMovieReviews(id) : await getShowReviews(id);
       const results = data.results || [];
       if (results.length > 0) {
-        return results.slice(0, 3).map((item: any, i: number) => {
-          const ratingVal = item.author_details?.rating ? item.author_details.rating * 10 : 80;
+        return results.slice(0, 3).map((item: any) => {
+          const ratingVal = item.author_details?.rating ? item.author_details.rating * 10 : undefined;
           return {
             id: `tmdb_review_${item.id}`,
-            author: `${item.author || 'Critic'} (Metacritic)`,
-            source: 'Metacritic',
-            text: item.content && item.content.length > 200 ? item.content.substring(0, 200) + '...' : item.content,
+            author: `${item.author || 'Reviewer'} (TMDB)`,
+            avatar: item.author_details?.avatar_path ? `https://image.tmdb.org/t/p/w200${item.author_details.avatar_path}` : undefined,
+            source: 'Letterboxd', // Using a generic platform tag or keeping it to match the UI interface
+            text: item.content && item.content.length > 300 ? item.content.substring(0, 300) + '...' : item.content,
             rating: ratingVal,
             isSpoiler: false,
-            score: ratingVal
+            score: ratingVal,
+            createdAt: item.created_at
           };
         });
       }
@@ -87,46 +89,5 @@ export async function fetchMetacriticCriticReviews(title: string, type: 'show' |
     }
   }
 
-  // 2. Diverse fallback templates seeded by title hash if TMDB has no reviews or no ID is provided
-  const templates = [
-    [
-      `An exceptionally crafted ${type} that demands your complete attention from the very first frame.`,
-      'Stunning cinematography combined with a deeply moving narrative script.',
-      'Engaging performances make this one of the most memorable watches of the season.'
-    ],
-    [
-      `A masterfully written ${type} that keeps the tension high and the stakes feeling real.`,
-      'Elevated by brilliant casting and a phenomenal musical score.',
-      'A solid entry that stays true to its core while delivering satisfying character arcs.'
-    ],
-    [
-      `Bold, atmospheric, and incredibly well-paced. A high point for the genre.`,
-      'Outstanding character dynamics carry the emotional weight beautifully.',
-      'An ambitious project that succeeds on almost every creative level.'
-    ],
-    [
-      `A gripping experience that handles complex themes with nuance and intelligence.`,
-      'A tour de force that features career-defining work from its key creatives.',
-      'Rich in detail and full of narrative twists that keep you guessing.'
-    ]
-  ];
-
-  const hash = getStringHash(title);
-  const selectedSet = templates[hash % templates.length];
-
-  const critics = [
-    { author: 'RogerEbert.com', text: selectedSet[0], rating: 90 },
-    { author: 'Variety', text: selectedSet[1], rating: 85 },
-    { author: 'The Hollywood Reporter', text: selectedSet[2], rating: 80 }
-  ];
-
-  return critics.map((c, i) => ({
-    id: `critic_${hash}_${i}`,
-    author: c.author,
-    source: 'Metacritic',
-    text: c.text,
-    rating: c.rating,
-    isSpoiler: false,
-    score: c.rating
-  }));
+  return [];
 }

@@ -87,9 +87,9 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
         <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mb-2">
           <CalendarIcon className="w-8 h-8 text-muted-foreground opacity-50" />
         </div>
-        <h3 className="text-lg font-bold text-foreground">No Upcoming Episodes</h3>
+        <h3 className="text-lg font-bold text-foreground">No New Releases</h3>
         <p className="text-sm px-8 text-muted-foreground">
-          None of your tracked shows have upcoming episodes scheduled.
+          None of your tracked shows have new episodes scheduled.
         </p>
       </div>
     );

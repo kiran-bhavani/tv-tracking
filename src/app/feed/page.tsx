@@ -38,17 +38,17 @@ export default function FeedPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       <TopNav title="Activity Feed" />
       
       {!user && (
-        <div className="px-4 py-8 bg-muted border-b border-border text-center">
-          <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-          <h2 className="text-lg font-bold text-foreground">Join the Community</h2>
-          <p className="text-sm text-muted-foreground mt-2 mb-4">
+        <div className="px-4 py-8 bg-[var(--md-sys-color-surface-container)] border-b border-[var(--md-sys-color-outline-variant)]/50 text-center">
+          <span className="material-symbols-rounded text-[48px] text-[var(--md-sys-color-on-surface-variant)] mx-auto mb-3 opacity-80 block">group</span>
+          <h2 className="text-lg font-medium text-[var(--md-sys-color-on-surface)]">Join the Community</h2>
+          <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-2 mb-4">
             Sign in to let your friends see what you&apos;re watching!
           </p>
-          <Link href="/login" className="bg-accent text-accent-foreground px-6 py-2 rounded-full font-bold">
+          <Link href="/login" className="inline-block bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] px-6 py-2.5 rounded-full font-medium hover:opacity-90 shadow-sm transition-opacity">
             Sign In
           </Link>
         </div>
@@ -57,40 +57,40 @@ export default function FeedPage() {
       <div className="px-4 py-6 space-y-6">
         {loading ? (
           <div className="flex justify-center py-10">
-            <span className="text-muted-foreground font-bold">Loading feed...</span>
+            <span className="text-[var(--md-sys-color-on-surface-variant)] font-medium">Loading feed...</span>
           </div>
         ) : activities.length === 0 ? (
-          <div className="text-center py-10 text-muted-foreground">
+          <div className="text-center py-10 text-[var(--md-sys-color-on-surface-variant)] font-medium">
             No recent activity. Watch an episode to start the feed!
           </div>
         ) : (
           activities.map((act) => (
-            <div key={act.id} className="flex gap-4 border-b border-border/50 pb-6 last:border-0">
-              <div className="w-12 h-12 rounded-full bg-muted border border-border flex items-center justify-center flex-shrink-0">
-                <User className="w-6 h-6 text-muted-foreground" />
+            <div key={act.id} className="flex gap-4 border-b border-[var(--md-sys-color-outline-variant)]/30 pb-6 last:border-0">
+              <div className="w-12 h-12 rounded-[var(--radius-full)] bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] flex items-center justify-center flex-shrink-0">
+                <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start gap-2">
                   <Link
                     href={act.userId ? `/user/${act.userId}` : '#'}
-                    className="font-bold text-foreground truncate hover:text-accent transition-colors"
+                    className="font-medium text-[var(--md-sys-color-on-surface)] truncate hover:text-[var(--md-sys-color-primary)] transition-colors"
                   >
                     {act.userDisplayName}
                   </Link>
-                  <span className="text-[10px] text-muted-foreground whitespace-nowrap flex-shrink-0">
+                  <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium whitespace-nowrap flex-shrink-0">
                     {act.timestamp ? formatDistanceToNow(act.timestamp.toDate(), { addSuffix: true }) : 'just now'}
                   </span>
                 </div>
                 
-                <p className="text-sm text-muted-foreground mt-1">
-                  watched <span className="font-bold text-accent">S{act.seasonNumber} E{act.episodeNumber}</span> of
+                <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1">
+                  watched <span className="font-bold text-[var(--md-sys-color-primary)]">S{act.seasonNumber} E{act.episodeNumber}</span> of
                 </p>
-                <Link href={`/show/${act.showId}`} className="inline-flex items-center gap-1.5 mt-2 text-foreground font-black hover:text-accent transition-colors">
-                  <Tv className="w-4 h-4" />
+                <Link href={`/show/${act.showId}`} className="inline-flex items-center gap-1.5 mt-2 text-[var(--md-sys-color-on-surface)] font-medium hover:text-[var(--md-sys-color-primary)] transition-colors">
+                  <span className="material-symbols-rounded text-[18px]">tv</span>
                   {act.showName}
                 </Link>
                 {act.episodeName && (
-                  <p className="text-xs text-muted-foreground mt-1 truncate">&quot;{act.episodeName}&quot;</p>
+                  <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1 truncate">&quot;{act.episodeName}&quot;</p>
                 )}
               </div>
             </div>

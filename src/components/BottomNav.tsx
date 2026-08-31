@@ -8,7 +8,7 @@ const navItems = [
   { name: 'Shows', path: '/', icon: 'tv' },
   { name: 'Movies', path: '/movies', icon: 'movie' },
   { name: 'Discover', path: '/discover', icon: 'explore' },
-  { name: 'Calendar', path: '/calendar', icon: 'calendar_month' },
+  { name: 'Schedule', path: '/calendar', icon: 'calendar_month' },
   { name: 'Profile', path: '/profile', icon: 'person' },
 ];
 

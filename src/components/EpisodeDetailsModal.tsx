@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
-import { Check, X, Star, Calendar } from 'lucide-react';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { getImageUrl } from '@/lib/utils';
@@ -169,15 +169,15 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
       animate={{ y: 0 }}
       exit={{ y: "100%" }}
       transition={{ type: "spring", damping: 25, stiffness: 200 }}
-      className="fixed inset-0 z-[60] bg-background flex flex-col overflow-hidden"
+      className="fixed inset-0 z-[60] bg-[var(--md-sys-color-surface)] flex flex-col overflow-hidden"
     >
       {/* Close Button (Fixed outside the swipeable area to prevent it sliding) */}
-      <div className="absolute top-safe right-4 mt-4 z-[70]">
+      <div className="absolute top-[env(safe-area-inset-top)] right-4 mt-4 z-[70]">
         <button 
           onClick={onClose}
-          className="w-10 h-10 bg-black/50 hover:bg-black/70 transition-colors rounded-full flex items-center justify-center text-white backdrop-blur-md border border-white/20 shadow-lg"
+          className="w-10 h-10 bg-[var(--md-sys-color-surface-container-highest)] hover:opacity-80 transition-opacity rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] shadow-md"
         >
-          <X className="w-6 h-6" />
+          <span className="material-symbols-rounded">close</span>
         </button>
       </div>
 
@@ -208,20 +208,20 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
           className="absolute inset-0 flex flex-col overflow-y-auto hide-scrollbar"
         >
           {/* Header Image (Cinematic) */}
-          <div className="h-80 sm:h-96 relative bg-muted w-full flex-shrink-0">
+          <div className="h-80 sm:h-96 relative bg-[var(--md-sys-color-surface-container)] w-full flex-shrink-0">
             {episode.still_path ? (
               <Image src={stillUrl} alt={episode.name} fill className="object-cover" priority />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground bg-muted border-b border-border">No Image Available</div>
+              <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">No Image Available</div>
             )}
             
             {/* Dark Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface)] via-[var(--md-sys-color-surface)]/60 to-transparent" />
 
             {/* Title Overlay */}
             <div className="absolute bottom-0 left-0 w-full p-6 pb-4">
               <div className="flex justify-between items-center mb-2">
-                <p className="text-accent font-black text-sm uppercase tracking-wider drop-shadow-md">Episode {episode.episode_number}</p>
+                <p className="text-[var(--md-sys-color-primary)] font-bold text-[14px] uppercase tracking-wider">Episode {episode.episode_number}</p>
                 
                 {/* Mark Watched Toggle */}
                 <button 
@@ -229,30 +229,31 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
                     e.stopPropagation();
                     handleToggle();
                   }}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md transition-all shadow-lg ${
+                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-sm ${
                     isWatched 
-                      ? 'bg-accent text-accent-foreground shadow-[0_0_15px_rgba(251,191,36,0.3)]' 
-                      : 'bg-black/50 hover:bg-black/70 text-white border border-white/20'
+                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]' 
+                      : 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90'
                   }`}
                   title={isWatched ? "Marked as Watched" : "Mark as Watched"}
                 >
-                  <Check className={`w-5 h-5 ${isWatched ? 'stroke-[3px]' : ''}`} />
+                  <span className="material-symbols-rounded text-[24px]" style={isWatched ? { fontVariationSettings: "'FILL' 1" } : {}}>check</span>
                 </button>
               </div>
               
-              <h2 className="text-3xl sm:text-4xl font-black text-foreground leading-tight drop-shadow-md">{episode.name}</h2>
+              <h2 className="text-3xl sm:text-4xl font-medium text-[var(--md-sys-color-on-surface)] leading-tight">{episode.name}</h2>
               
-              <div className="flex flex-wrap gap-3 mt-4 text-xs font-bold text-muted-foreground">
-                <span className="flex items-center gap-1 bg-black/40 backdrop-blur-md px-2.5 py-1.5 rounded text-white border border-white/10 shadow-lg">
-                  <Star className="w-4 h-4 text-accent fill-accent" />
+              <div className="flex flex-wrap gap-2 mt-4 text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                <span className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1.5 rounded-[8px]">
+                  <span className="material-symbols-rounded text-[14px] text-[var(--md-sys-color-primary)]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                   {episode.vote_average?.toFixed(1) || 'N/A'} {omdbData?.imdbRating && `• IMDb ${omdbData.imdbRating}`}
                 </span>
-                <span className="flex items-center gap-1 bg-black/40 backdrop-blur-md px-2.5 py-1.5 rounded text-white border border-white/10 shadow-lg">
-                  <Calendar className="w-4 h-4" />
+                <span className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1.5 rounded-[8px]">
+                  <span className="material-symbols-rounded text-[14px]">calendar_month</span>
                   {episode.air_date ? new Date(episode.air_date).toLocaleDateString() : 'TBA'}
                 </span>
                 {episode.runtime > 0 && (
-                  <span className="flex items-center gap-1 bg-black/40 backdrop-blur-md px-2.5 py-1.5 rounded text-white border border-white/10 shadow-lg">
+                  <span className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1.5 rounded-[8px]">
+                    <span className="material-symbols-rounded text-[14px]">schedule</span>
                     {episode.runtime} min
                   </span>
                 )}
@@ -261,7 +262,7 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
               {/* Episode Star Rating — only shown when watched */}
               {isWatched && (
                 <div className="flex items-center gap-1 mt-3">
-                  <span className="text-[11px] text-white/60 font-bold mr-1">Your Rating:</span>
+                  <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium mr-1">Your Rating:</span>
                   {[1,2,3,4,5].map((star) => (
                     <button
                       key={star}
@@ -269,17 +270,19 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
                       className="transition-transform hover:scale-125"
                       title={`Rate ${star} star${star > 1 ? 's' : ''}`}
                     >
-                      <Star
-                        className={`w-5 h-5 ${
+                      <span
+                        className={`material-symbols-rounded text-[24px] ${
                           star <= episodeRating
-                            ? 'text-accent fill-accent'
-                            : 'text-white/30'
+                            ? 'text-[#F5B400] icon-filled'
+                            : 'text-[var(--md-sys-color-surface-variant)]'
                         }`}
-                      />
+                      >
+                        star
+                      </span>
                     </button>
                   ))}
                   {episodeRating > 0 && (
-                    <span className="text-[11px] text-accent font-black ml-1">{episodeRating}/5</span>
+                    <span className="text-[11px] text-[var(--md-sys-color-primary)] font-bold ml-1">{episodeRating}/5</span>
                   )}
                 </div>
               )}
@@ -293,16 +296,16 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
               <div className="flex flex-wrap gap-x-8 gap-y-4 mb-8">
                 {episode.crew.find((c: any) => c.job === 'Director') && (
                   <div>
-                    <p className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Director</p>
-                    <Link href={`/person/${episode.crew.find((c: any) => c.job === 'Director').id}`} className="text-base font-bold text-foreground hover:text-accent transition-colors">
+                    <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] uppercase font-bold tracking-wider mb-0.5">Director</p>
+                    <Link href={`/person/${episode.crew.find((c: any) => c.job === 'Director').id}`} className="text-[14px] font-medium text-[var(--md-sys-color-on-surface)] hover:text-[var(--md-sys-color-primary)] transition-colors">
                       {episode.crew.find((c: any) => c.job === 'Director').name}
                     </Link>
                   </div>
                 )}
                 {episode.crew.find((c: any) => c.job === 'Writer' || c.department === 'Writing') && (
                   <div>
-                    <p className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Writer</p>
-                    <Link href={`/person/${episode.crew.find((c: any) => c.job === 'Writer' || c.department === 'Writing').id}`} className="text-base font-bold text-foreground hover:text-accent transition-colors">
+                    <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] uppercase font-bold tracking-wider mb-0.5">Writer</p>
+                    <Link href={`/person/${episode.crew.find((c: any) => c.job === 'Writer' || c.department === 'Writing').id}`} className="text-[14px] font-medium text-[var(--md-sys-color-on-surface)] hover:text-[var(--md-sys-color-primary)] transition-colors">
                       {episode.crew.find((c: any) => c.job === 'Writer' || c.department === 'Writing').name}
                     </Link>
                   </div>
@@ -352,23 +355,25 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
 
             {episode.guest_stars && episode.guest_stars.length > 0 && (
               <div className="mt-10">
-                <h3 className="font-bold text-foreground mb-4 text-xl">Guest Stars</h3>
+                <h3 className="font-medium text-[var(--md-sys-color-on-surface)] mb-4 text-[18px]">Guest Stars</h3>
                 {/* Stop drag propagation so horizontal scroll doesn't flip episodes */}
                 <div
                   className="flex overflow-x-auto gap-5 pb-4 snap-x hide-scrollbar -mx-6 px-6"
                   onPointerDown={(e) => e.stopPropagation()}
                 >
                   {episode.guest_stars.map((star: any) => (
-                    <Link href={`/person/${star.id}`} key={star.id} className="flex-shrink-0 w-24 snap-start group">
-                      <div className="w-24 h-24 rounded-full bg-muted border border-border overflow-hidden relative mb-3 group-hover:border-accent transition-colors shadow-md">
+                    <Link href={`/person/${star.id}`} key={star.id} className="flex-shrink-0 w-28 snap-start group">
+                      <div className="w-full aspect-[2/3] rounded-[var(--radius-xl)] bg-[var(--md-sys-color-surface-container-high)] overflow-hidden relative mb-2 shadow-sm">
                         {star.profile_path ? (
-                          <Image src={getImageUrl(star.profile_path, 'w185')} alt={star.name} fill className="object-cover" />
+                          <Image src={getImageUrl(star.profile_path, 'w185')} alt={star.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
                         ) : (
-                           <div className="w-full h-full flex items-center justify-center text-muted-foreground text-[10px]">No Photo</div>
+                          <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
+                            <span className="material-symbols-rounded text-[32px]">person</span>
+                          </div>
                         )}
                       </div>
-                      <p className="text-sm font-bold text-foreground text-center leading-tight group-hover:text-accent transition-colors line-clamp-2">{star.name}</p>
-                      <p className="text-[11px] text-muted-foreground text-center truncate leading-tight mt-1">{star.character}</p>
+                      <p className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)] truncate leading-tight transition-colors">{star.name}</p>
+                      <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] truncate leading-tight mt-0.5">{star.character}</p>
                     </Link>
                   ))}
                 </div>

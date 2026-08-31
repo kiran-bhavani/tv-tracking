@@ -33,7 +33,7 @@ export default function MediaGallery({ videos = [], images = [], title = "Photos
         {youtubeVideos.map((video) => (
           <div 
             key={video.id} 
-            className="relative flex-shrink-0 w-64 aspect-video rounded-xl overflow-hidden cursor-pointer group snap-start bg-muted ring-1 ring-border shadow-sm"
+            className="relative flex-shrink-0 w-64 aspect-video rounded-[var(--radius-xl)] overflow-hidden cursor-pointer group snap-start bg-[var(--md-sys-color-surface-container)] shadow-sm"
             onClick={() => setActiveVideo(video.key)}
           >
             <Image
@@ -44,12 +44,12 @@ export default function MediaGallery({ videos = [], images = [], title = "Photos
             />
             <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white border border-white/20 group-hover:bg-accent group-hover:text-accent-foreground group-hover:border-accent group-hover:scale-110 transition-all shadow-xl">
-                <Play className="w-5 h-5 ml-1 fill-current" />
+              <div className="w-12 h-12 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white border border-white/20 group-hover:bg-[var(--md-sys-color-primary)] group-hover:text-[var(--md-sys-color-on-primary)] group-hover:border-[var(--md-sys-color-primary)] group-hover:scale-110 transition-all shadow-xl">
+                <span className="material-symbols-rounded text-[24px]">play_arrow</span>
               </div>
             </div>
             {/* Type badge (Trailer, Featurette, etc) */}
-            <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded text-[10px] font-bold text-white uppercase tracking-wider">
+            <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded text-[10px] font-medium text-white tracking-wider">
               {video.type}
             </div>
           </div>
@@ -59,7 +59,7 @@ export default function MediaGallery({ videos = [], images = [], title = "Photos
         {images.map((img, i) => (
           <div 
             key={img.file_path || i} 
-            className="relative flex-shrink-0 w-64 aspect-video rounded-xl overflow-hidden snap-start bg-muted ring-1 ring-border shadow-sm"
+            className="relative flex-shrink-0 w-64 aspect-video rounded-[var(--radius-xl)] overflow-hidden snap-start bg-[var(--md-sys-color-surface-container)] shadow-sm"
           >
             <Image
               src={getImageUrl(img.file_path, 'w500')}

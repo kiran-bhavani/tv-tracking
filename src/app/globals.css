@@ -43,19 +43,24 @@
   --color-surface-container-high: var(--md-sys-color-surface-container-high);
   --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
 
-  /* Radius (M3 Shapes) */
+  /* Tailwind Standard Fallbacks */
+  --color-border: var(--md-sys-color-outline-variant);
+  --color-input: var(--md-sys-color-outline-variant);
+  --color-ring: var(--md-sys-color-primary);
+
+  /* Radius (M3 Expressive Shapes) */
   --radius-xs: 4px;
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 28px; /* M3 Extra Large */
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-2xl: 32px; /* M3 Expressive Extra Large */
   --radius-full: 9999px;
 
   /* Font */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   
-  /* M3 Typography Scale */
+  /* M3 Expressive Typography Scale */
   --text-display-lg: 57px;
   --text-display-lg--line-height: 64px;
   --text-display-lg--letter-spacing: -0.25px;
@@ -112,37 +117,37 @@
 }
 
 :root {
-  /* Default M3 Dark Theme (Baseline fallback before dynamic generation) */
-  --md-sys-color-primary: #d0bcff;
-  --md-sys-color-on-primary: #381e72;
-  --md-sys-color-primary-container: #4f378b;
-  --md-sys-color-on-primary-container: #eaddff;
-  --md-sys-color-secondary: #ccc2dc;
-  --md-sys-color-on-secondary: #332d41;
-  --md-sys-color-secondary-container: #4a4458;
-  --md-sys-color-on-secondary-container: #e8def8;
-  --md-sys-color-tertiary: #efb8c8;
-  --md-sys-color-on-tertiary: #492532;
-  --md-sys-color-tertiary-container: #633b48;
-  --md-sys-color-on-tertiary-container: #ffd8e4;
-  --md-sys-color-error: #f2b8b5;
-  --md-sys-color-on-error: #601410;
-  --md-sys-color-error-container: #8c1d18;
-  --md-sys-color-on-error-container: #f9dedc;
-  --md-sys-color-background: #141218;
-  --md-sys-color-on-background: #e6e0e9;
-  --md-sys-color-surface: #141218;
-  --md-sys-color-on-surface: #e6e0e9;
-  --md-sys-color-surface-variant: #49454f;
-  --md-sys-color-on-surface-variant: #cac4d0;
-  --md-sys-color-outline: #938f99;
-  --md-sys-color-outline-variant: #49454f;
+  /* M3 Expressive Cinematic Crimson Theme */
+  --md-sys-color-primary: #ffb4ab;
+  --md-sys-color-on-primary: #561e1a;
+  --md-sys-color-primary-container: #73332e;
+  --md-sys-color-on-primary-container: #ffdad5;
+  --md-sys-color-secondary: #e7bdb7;
+  --md-sys-color-on-secondary: #442926;
+  --md-sys-color-secondary-container: #5d3f3b;
+  --md-sys-color-on-secondary-container: #ffd9d3;
+  --md-sys-color-tertiary: #dfc38c;
+  --md-sys-color-on-tertiary: #3e2e04;
+  --md-sys-color-tertiary-container: #574419;
+  --md-sys-color-on-tertiary-container: #fcdfa6;
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-background: #1a1110;
+  --md-sys-color-on-background: #f1dfdc;
+  --md-sys-color-surface: #1a1110;
+  --md-sys-color-on-surface: #f1dfdc;
+  --md-sys-color-surface-variant: #3a2e2d;
+  --md-sys-color-on-surface-variant: #d8c2bf;
+  --md-sys-color-outline: #a08c8a;
+  --md-sys-color-outline-variant: rgba(255, 255, 255, 0.05);
   
-  --md-sys-color-surface-container-lowest: #0f0d13;
-  --md-sys-color-surface-container-low: #1d1b20;
-  --md-sys-color-surface-container: #211f26;
-  --md-sys-color-surface-container-high: #2b2930;
-  --md-sys-color-surface-container-highest: #36343b;
+  --md-sys-color-surface-container-lowest: #140c0b;
+  --md-sys-color-surface-container-low: #1c1514;
+  --md-sys-color-surface-container: #211918;
+  --md-sys-color-surface-container-high: #2b2221;
+  --md-sys-color-surface-container-highest: #362d2b;
 }
 
 /* ── Base Resets ──────────────────────────────────────────────────────────────── */

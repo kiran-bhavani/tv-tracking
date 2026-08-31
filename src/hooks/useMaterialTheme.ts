@@ -11,7 +11,13 @@ export function useMaterialTheme(imageUrl: string | null | undefined, isDark = t
 
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.src = imageUrl;
+    
+    // Proxy through Next.js image optimization to bypass CORS and shrink size
+    const proxyUrl = imageUrl.startsWith('http') 
+      ? `/_next/image?url=${encodeURIComponent(imageUrl)}&w=256&q=75` 
+      : imageUrl;
+      
+    img.src = proxyUrl;
 
     img.onload = async () => {
       try {

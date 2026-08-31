@@ -11,6 +11,7 @@ export interface WatchlistShow {
   type: 'tv' | 'movie'; // for future proofing
   runtime?: number;
   genres?: { id: number, name: string }[];
+  updatedAt?: number; // timestamp of last interaction
 }
 
 export interface WatchedEpisode {
@@ -142,7 +143,7 @@ export const useStore = create<AppState>()(
       clearNotifications: () => set({ notifications: [] }),
 
       addToWatchlist: (show) => set((state) => ({
-        watchlist: { ...state.watchlist, [show.id]: show },
+        watchlist: { ...state.watchlist, [show.id]: { ...show, updatedAt: Date.now() } },
         watchedEpisodes: { ...state.watchedEpisodes, [show.id]: state.watchedEpisodes[show.id] || [] }
       })),
 
@@ -163,7 +164,10 @@ export const useStore = create<AppState>()(
             [showId]: isWatched 
               ? showEpisodes.filter(e => e.id !== episode.id)
               : [...showEpisodes, episode]
-          }
+          },
+          watchlist: state.watchlist[showId] 
+            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
+            : state.watchlist
         };
       }),
 
@@ -207,7 +211,10 @@ export const useStore = create<AppState>()(
           watchedEpisodes: {
             ...state.watchedEpisodes,
             [showId]: newWatched
-          }
+          },
+          watchlist: state.watchlist[showId] 
+            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
+            : state.watchlist
         };
       }),
 
@@ -226,7 +233,10 @@ export const useStore = create<AppState>()(
           watchedEpisodes: {
             ...state.watchedEpisodes,
             [showId]: newWatched
-          }
+          },
+          watchlist: state.watchlist[showId] 
+            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
+            : state.watchlist
         };
       }),
 
@@ -245,7 +255,10 @@ export const useStore = create<AppState>()(
           watchedEpisodes: {
             ...state.watchedEpisodes,
             [showId]: newWatched
-          }
+          },
+          watchlist: state.watchlist[showId] 
+            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
+            : state.watchlist
         };
       }),
 
