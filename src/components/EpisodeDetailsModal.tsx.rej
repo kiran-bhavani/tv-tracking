@@ -1,0 +1,40 @@
+@@ -327,6 +327,20 @@
+                 episode={episodeNumber}
+               />
+ 
++              {/* Watch on YouTube Button */}
++              <div className="mt-6">
++                <button
++                  onClick={() => setShowTheater(true)}
++                  className="w-full flex items-center justify-center gap-2 bg-[#ff0000] text-white font-bold py-3 px-4 rounded-[var(--radius-full)] shadow-md shadow-red-500/20 hover:scale-[1.02] active:scale-95 transition-all"
++                >
++                  <span className="material-symbols-rounded text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>play_circle</span>
++                  Watch Auto-Tracked on YouTube
++                </button>
++                <p className="text-center text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-2 font-medium">
++                  Searches YouTube for Full Episodes & Dubbed versions
++                </p>
++              </div>
++
+               {/* Comments and Reactions Sections */}
+               <div className="mt-8 space-y-8">
+                 <EpisodeReactions showId={showId} season={seasonNumber} episode={episodeNumber} />
+@@ -382,6 +396,18 @@
+         </motion.div>
+       </motion.div>
+ 
++      {/* Theater Mode Modal */}
++      {showTheater && (
++        <YouTubeTheaterModal
++          searchQuery={`${showName} Season ${seasonNumber} Episode ${episode.episode_number} Full Episode`}
++          onClose={() => setShowTheater(false)}
++          onAutoTrack={() => {
++            if (!isWatched) {
++              handleToggle();
++            }
++          }}
++        />
++      )}
+     </AnimatePresence>
+   );
+ }

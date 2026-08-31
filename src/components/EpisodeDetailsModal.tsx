@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 
+import VideoPlayerModal from '@/components/VideoPlayerModal';
+import YouTubeTheaterModal from '@/components/YouTubeTheaterModal';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getImageUrl } from '@/lib/utils';
@@ -33,9 +35,10 @@ const swipePower = (offset: number, velocity: number) => {
 export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisodeIndex, onClose }: EpisodeDetailsModalProps) {
   const [currentIndex, setCurrentIndex] = useState(initialEpisodeIndex);
   const [direction, setDirection] = useState(0);
-  const [omdbData, setOmdbData] = useState<OmdbEpisodeData | null>(null);
-  const [episodeDetails, setEpisodeDetails] = useState<any>(null);
-
+  const [omdbData, setOmdbData] = useState<{overview: string, imdbRating: string | null} | null>(null);
+  const [episodeDetails, setEpisodeDetails] = useState<any | null>(null);
+  const [trailerKey, setTrailerKey] = useState<string | null>(null);
+  const [showTheater, setShowTheater] = useState(false);
   const episode = allEpisodes[currentIndex];
   const seasonNumber = episode?.season_number || 1;
   const episodeNumber = episode?.episode_number || 1;
@@ -322,6 +325,20 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
                 season={seasonNumber} 
                 episode={episode.episode_number} 
               />
+
+              {/* Watch on YouTube Button */}
+              <div className="mt-6 mb-2">
+                <button
+                  onClick={() => setShowTheater(true)}
+                  className="w-full flex items-center justify-center gap-2 bg-[#E50914] text-white font-bold py-3.5 px-4 rounded-[var(--radius-lg)] shadow-md shadow-red-500/10 hover:bg-red-600 active:scale-95 transition-all"
+                >
+                  <span className="material-symbols-rounded text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>play_arrow</span>
+                  Watch Auto-Tracked on YouTube
+                </button>
+                <p className="text-center text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-2 font-medium uppercase tracking-wider">
+                  Searches YouTube for Full Episodes & Dubs
+                </p>
+              </div>
             </div>
 
             {/* Episode Emotion Polls & Character MVP Voting */}
@@ -382,6 +399,18 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
           </div>
         </motion.div>
       </AnimatePresence>
+      {/* Theater Mode Modal */}
+      {showTheater && (
+        <YouTubeTheaterModal
+          searchQuery={`${showName} Season ${seasonNumber} Episode ${episode.episode_number} Full Episode`}
+          onClose={() => setShowTheater(false)}
+          onAutoTrack={() => {
+            if (!isWatched) {
+              handleToggle();
+            }
+          }}
+        />
+      )}
     </motion.div>
   );
 }
