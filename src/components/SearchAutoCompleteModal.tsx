@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 
-import { searchMulti } from '@/lib/tmdb';
+import { searchMulti } from '@/lib/tmdb-client';
 import { useDebounce } from '@/hooks/useDebounce';
 import Image from 'next/image';
 import Link from 'next/link';

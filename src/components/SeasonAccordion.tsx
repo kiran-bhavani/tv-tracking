@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronUp, Check, CheckCheck, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getSeasonDetails } from "@/lib/tmdb";
+import { getSeasonDetails } from "@/lib/tmdb-client";
 import { getImageUrl } from "@/lib/utils";
 import EpisodeRow from "./EpisodeRow";
 import EpisodeDetailsModal from "./EpisodeDetailsModal";

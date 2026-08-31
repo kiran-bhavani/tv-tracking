@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Dices, X, Sparkles, Play, Star, ExternalLink, RefreshCw, Loader2 } from 'lucide-react';
-import { getDiscoverByGenre, getPopularMovies } from '@/lib/tmdb';
+import { getDiscoverByGenre, getPopularMovies } from '@/lib/tmdb-client';
 import { getImageUrl } from '@/lib/utils';
 import VideoPlayerModal from './VideoPlayerModal';
 

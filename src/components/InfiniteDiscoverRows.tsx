@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { getDiscoverByGenre } from '@/lib/tmdb';
+import { getDiscoverByGenre } from '@/lib/tmdb-client';
 import ShowCard from '@/components/ShowCard';
 import { Loader2, Star, TrendingUp } from 'lucide-react';
 import { cacheManager } from '@/lib/cache';

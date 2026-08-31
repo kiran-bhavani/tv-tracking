@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from 'react';
-import { getUpcomingEpisodes } from '@/lib/tmdb';
+import { getUpcomingEpisodes } from '@/lib/tmdb-client';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Calendar as CalendarIcon, Clock, ChevronRight, Tv } from 'lucide-react';

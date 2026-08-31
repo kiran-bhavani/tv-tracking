@@ -9,6 +9,10 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_TMDB_API_TOKEN: process.env.TMDB_API_TOKEN,
+    NEXT_PUBLIC_OMDB_API_KEY: process.env.OMDB_API_KEY,
+  },
   turbopack: {},
   serverExternalPackages: ['yt-search', 'cheerio'],
   images: {

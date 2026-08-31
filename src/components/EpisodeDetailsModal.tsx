@@ -12,10 +12,10 @@ import { useStore } from '@/store/useStore';
 import { logActivity } from '@/lib/activity';
 import EpisodeComments from './EpisodeComments';
 import EpisodeReactions from './EpisodeReactions';
-import { fetchOmdbEpisodeDetails, OmdbEpisodeData } from '@/lib/omdb';
+import { fetchOmdbEpisodeDetails, OmdbEpisodeData } from '@/lib/omdb-client';
 import { fetchTraktEpisodeAction } from '@/app/actions/trakt';
-import { fetchTvmazeEpisodeAction } from '@/app/actions/tvmaze';
-import { fetchTmdbEpisodeAction } from '@/app/actions/tmdb';
+import { fetchTvmazeEpisode } from '@/lib/tvmaze';
+import { getEpisodeDetails as fetchTmdbEpisodeAction } from '@/lib/tmdb-client';
 import OverviewText from './OverviewText';
 import MediaGallery from './MediaGallery';
 import TraktShoutsSection from './TraktShoutsSection';
@@ -80,7 +80,7 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
         }
         
         // If Trakt fails, try TVmaze
-        const tvmaze = await fetchTvmazeEpisodeAction(showName, seasonNumber, episode.episode_number);
+        const tvmaze = await fetchTvmazeEpisode(showName, seasonNumber, episode.episode_number);
         if (isMounted && tvmaze && tvmaze.overview) {
           setOmdbData({ overview: tvmaze.overview, imdbRating: null });
           return;

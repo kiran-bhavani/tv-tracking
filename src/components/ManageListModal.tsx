@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Save, Trash2, Search, Loader2, Plus, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useStore, CustomList } from '@/store/useStore';
-import { getShowDetails, searchMulti } from '@/lib/tmdb';
+import { getShowDetails, searchMulti } from '@/lib/tmdb-client';
 import { cacheManager } from '@/lib/cache';
 
 interface ManageListModalProps {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getCollectionDetails } from '@/lib/tmdb';
+import { getCollectionDetails } from '@/lib/tmdb-client';
 import { getImageUrl } from '@/lib/utils';
 import { useStore } from '@/store/useStore';
 import { Check, Film, Loader2 } from 'lucide-react';

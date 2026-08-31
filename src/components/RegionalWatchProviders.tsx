@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/store/useStore';
-import { getLocalWatchProviders } from '@/lib/tmdb';
+import { getLocalWatchProviders } from '@/lib/tmdb-client';
 
 export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }) {
   const { countryCode } = useStore();
