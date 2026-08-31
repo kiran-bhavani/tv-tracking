@@ -6,6 +6,7 @@ import { X, Play, CheckCircle } from 'lucide-react';
 import YouTube, { YouTubeEvent } from 'react-youtube';
 import Image from 'next/image';
 import { searchYouTubeVideos } from '@/app/actions/youtube';
+import { ErrorBoundary } from './ErrorBoundary';
 
 interface YouTubeTheaterModalProps {
   searchQuery: string;
@@ -24,12 +25,17 @@ export default function YouTubeTheaterModal({ searchQuery, onClose, onAutoTrack 
     
     const fetchVideos = async () => {
       setLoading(true);
-      const results = await searchYouTubeVideos(searchQuery);
-      setVideos(results);
-      if (results.length > 0) {
-        setActiveVideo(results[0]);
+      try {
+        const results = await searchYouTubeVideos(searchQuery);
+        setVideos(results || []);
+        if (results && results.length > 0) {
+          setActiveVideo(results[0]);
+        }
+      } catch (err) {
+        console.error("Fetch videos failed:", err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     
     fetchVideos();
@@ -75,21 +81,23 @@ export default function YouTubeTheaterModal({ searchQuery, onClose, onAutoTrack 
               animate={{ scale: 1, opacity: 1 }}
               className="w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 relative"
             >
-              <YouTube 
-                videoId={activeVideo.id}
-                opts={{
-                  width: '100%',
-                  height: '100%',
-                  playerVars: {
-                    autoplay: 1,
-                    modestbranding: 1,
-                    rel: 0,
-                  },
-                }}
-                onEnd={handleVideoEnd}
-                className="absolute inset-0 w-full h-full"
-                iframeClassName="w-full h-full"
-              />
+              <ErrorBoundary fallback={<iframe src={`https://www.youtube.com/embed/${activeVideo.id}?autoplay=1&modestbranding=1`} className="absolute inset-0 w-full h-full border-0" allowFullScreen allow="autoplay; encrypted-media" />}>
+                <YouTube 
+                  videoId={activeVideo.id}
+                  opts={{
+                    width: '100%',
+                    height: '100%',
+                    playerVars: {
+                      autoplay: 1,
+                      modestbranding: 1,
+                      rel: 0,
+                    },
+                  }}
+                  onEnd={handleVideoEnd}
+                  className="absolute inset-0 w-full h-full"
+                  iframeClassName="w-full h-full"
+                />
+              </ErrorBoundary>
             </motion.div>
             
             <div className="w-full mt-6 text-left">
