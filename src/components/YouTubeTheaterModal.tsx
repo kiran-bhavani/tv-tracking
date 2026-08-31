@@ -86,10 +86,10 @@ export default function YouTubeTheaterModal({ searchQuery = "", onClose, onAutoT
             <div className="w-12 h-12 border-4 border-[var(--md-sys-color-primary)] border-t-transparent rounded-full animate-spin mb-4" />
             <p className="text-white font-bold">Searching YouTube for {searchQuery}...</p>
           </div>
-        ) : activeVideo ? (
+        ) : (activeVideo || playlistId) ? (
           <div className="w-full max-w-6xl w-full flex flex-col items-center">
             <motion.div 
-              key={activeVideo.id}
+              key={activeVideo?.id || playlistId}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               className="w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 relative"

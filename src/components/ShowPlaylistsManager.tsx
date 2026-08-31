@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useStore, ShowPlaylist } from '@/store/useStore';
 import { Plus, Trash2, Play, CheckCircle } from 'lucide-react';
+import YouTubeTheaterModal from './YouTubeTheaterModal';
 
 export default function ShowPlaylistsManager({ showId }: { showId: number }) {
   const rawPlaylists = useStore((state) => state.showPlaylists[showId]);
@@ -13,6 +14,8 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
   const [isAdding, setIsAdding] = useState(false);
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
+  const [activePlaylist, setActivePlaylist] = useState<ShowPlaylist | null>(null);
+  const updatePlaylistProgress = useStore((state) => state.updatePlaylistProgress);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,12 +71,30 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
                   <CheckCircle className="w-3 h-3 text-emerald-500" /> Resumes at Video {playlist.lastWatchedIndex + 1}
                 </p>
               </div>
-              <button onClick={() => removeShowPlaylist(showId, playlist.id)} className="w-8 h-8 flex items-center justify-center text-red-500/70 hover:bg-red-500/10 rounded-full transition-colors">
+              <div className="flex items-center gap-2">
+                <button onClick={() => removeShowPlaylist(showId, playlist.id)} className="w-8 h-8 flex items-center justify-center text-red-500/70 hover:bg-red-500/10 rounded-full transition-colors">
                 <Trash2 className="w-4 h-4" />
               </button>
+              <button onClick={() => setActivePlaylist(playlist)} className="w-8 h-8 flex items-center justify-center bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full transition-transform active:scale-95 ml-2">
+                <Play className="w-4 h-4 fill-current" />
+              </button>
+              </div>
             </div>
           ))}
         </div>
+      )}
+      
+      {activePlaylist && (
+        <YouTubeTheaterModal
+          playlistId={activePlaylist.playlistId}
+          startPlaylistIndex={activePlaylist.lastWatchedIndex}
+          onClose={() => setActivePlaylist(null)}
+          onAutoTrack={(newIndex) => {
+             if (newIndex !== undefined) {
+               updatePlaylistProgress(showId, activePlaylist.id, newIndex);
+             }
+          }}
+        />
       )}
     </div>
   );
