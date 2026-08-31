@@ -10,6 +10,7 @@ const withPWA = withPWAInit({
 
 const nextConfig: NextConfig = {
   turbopack: {},
+  serverExternalPackages: ['yt-search', 'cheerio'],
   images: {
     unoptimized: true,
     remotePatterns: [

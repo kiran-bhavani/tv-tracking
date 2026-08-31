@@ -85,7 +85,7 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
         // If TVmaze fails, try OMDb
         const omdb = await fetchOmdbEpisodeDetails(showName, seasonNumber, episode.episode_number);
         if (isMounted && omdb) {
-          setOmdbData(omdb);
+          setOmdbData(omdb as any);
         }
       };
       
