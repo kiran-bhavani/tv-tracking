@@ -48,6 +48,13 @@ export interface AppNotification {
   iconColor?: string;
 }
 
+export interface ShowPlaylist {
+  id: string;
+  name: string;
+  playlistId: string;
+  lastWatchedIndex: number;
+}
+
 interface AppState {
   watchlist: Record<number, WatchlistShow>;
   watchedEpisodes: Record<number, WatchedEpisode[]>; // showId -> array of episode objects
@@ -58,6 +65,11 @@ interface AppState {
   showsSortMode: 'default' | 'alpha' | 'progress';
   setShowsSortMode: (mode: 'default' | 'alpha' | 'progress') => void;
   showsActiveTab: 'watchlist' | 'upcoming';
+
+  showPlaylists: Record<number, ShowPlaylist[]>; // showId -> playlists
+  addShowPlaylist: (showId: number, playlist: ShowPlaylist) => void;
+  removeShowPlaylist: (showId: number, playlistId: string) => void;
+  updatePlaylistProgress: (showId: number, playlistId: string, index: number) => void;
   setShowsActiveTab: (tab: 'watchlist' | 'upcoming') => void;
   moviesSortMode: 'default' | 'alpha' | 'unwatched_first';
   setMoviesSortMode: (mode: 'default' | 'alpha' | 'unwatched_first') => void;
@@ -108,6 +120,7 @@ export const useStore = create<AppState>()(
     (set) => ({
       watchlist: {},
       watchedEpisodes: {},
+      showPlaylists: {},
       customLists: [],
       movieReviews: {},
       viewMode: 'card',
@@ -325,7 +338,7 @@ export const useStore = create<AppState>()(
         )
       })),
 
-      setStoreData: (watchlist, watchedEpisodes, customLists = [], movieReviews = {}) => set({ 
+      addShowPlaylist: (showId, playlist) => { set((state) => ({ showPlaylists: { ...state.showPlaylists, [showId]: [...(state.showPlaylists[showId] || []), playlist] } })); }, removeShowPlaylist: (showId, playlistId) => { set((state) => ({ showPlaylists: { ...state.showPlaylists, [showId]: (state.showPlaylists[showId] || []).filter(p => p.id !== playlistId) } })); }, updatePlaylistProgress: (showId, playlistId, index) => { set((state) => ({ showPlaylists: { ...state.showPlaylists, [showId]: (state.showPlaylists[showId] || []).map(p => p.id === playlistId ? { ...p, lastWatchedIndex: index } : p) } })); }, setStoreData: (watchlist, watchedEpisodes, customLists = [], movieReviews = {}) => set({ 
         watchlist, 
         watchedEpisodes, 
         customLists,

@@ -85,7 +85,7 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
         // If TVmaze fails, try OMDb
         const omdb = await fetchOmdbEpisodeDetails(showName, seasonNumber, episode.episode_number);
         if (isMounted && omdb) {
-          setOmdbData(omdb);
+          setOmdbData(omdb as any);
         }
       };
       
@@ -325,6 +325,20 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
                 season={seasonNumber} 
                 episode={episode.episode_number} 
               />
+
+              {/* Watch on YouTube Button */}
+              <div className="mt-6 mb-2">
+                <button
+                  onClick={() => setShowTheater(true)}
+                  className="w-full flex items-center justify-center gap-2 bg-[#E50914] text-white font-bold py-3.5 px-4 rounded-[var(--radius-lg)] shadow-md shadow-red-500/10 hover:bg-red-600 active:scale-95 transition-all"
+                >
+                  <span className="material-symbols-rounded text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>play_arrow</span>
+                  Watch Auto-Tracked on YouTube
+                </button>
+                <p className="text-center text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-2 font-medium uppercase tracking-wider">
+                  Searches YouTube for Full Episodes & Dubs
+                </p>
+              </div>
             </div>
 
             {/* Episode Emotion Polls & Character MVP Voting */}
@@ -385,6 +399,18 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
           </div>
         </motion.div>
       </AnimatePresence>
+      {/* Theater Mode Modal */}
+      {showTheater && (
+        <YouTubeTheaterModal
+          searchQuery={`${showName} Season ${seasonNumber} Episode ${episode.episode_number} Full Episode`}
+          onClose={() => setShowTheater(false)}
+          onAutoTrack={() => {
+            if (!isWatched) {
+              handleToggle();
+            }
+          }}
+        />
+      )}
     </motion.div>
   );
 }

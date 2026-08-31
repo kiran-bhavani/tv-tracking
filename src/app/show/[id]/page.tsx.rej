@@ -1,0 +1,9 @@
+@@ -207,6 +208,8 @@
+         </div>
+       </motion.div>
+ 
++      <ShowPlaylistsManager showId={showIdNum} />
++
+       <OverviewText initialText={finalOverview} language={show.original_language} type="show" title={show.name} />
+ 
+       {/* Trivia & Iconic Quotes */}

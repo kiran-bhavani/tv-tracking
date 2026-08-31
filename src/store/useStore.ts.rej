@@ -1,0 +1,36 @@
+@@ -233,6 +246,35 @@
+           }
+         });
+       },
++      
++      addShowPlaylist: (showId, playlist) => {
++        set((state) => {
++          const current = state.showPlaylists[showId] || [];
++          return {
++            showPlaylists: { ...state.showPlaylists, [showId]: [...current, playlist] }
++          };
++        });
++      },
++      removeShowPlaylist: (showId, playlistId) => {
++        set((state) => {
++          const current = state.showPlaylists[showId] || [];
++          return {
++            showPlaylists: { ...state.showPlaylists, [showId]: current.filter(p => p.id !== playlistId) }
++          };
++        });
++      },
++      updatePlaylistProgress: (showId, playlistId, index) => {
++        set((state) => {
++          const current = state.showPlaylists[showId] || [];
++          return {
++            showPlaylists: {
++              ...state.showPlaylists,
++              [showId]: current.map(p => p.id === playlistId ? { ...p, lastWatchedIndex: index } : p)
++            }
++          };
++        });
++      },
++
+       setStoreData: (watchlist, watchedEpisodes, customLists, movieReviews) => set((state) => ({ 
+         ...state, 
+         watchlist, 

@@ -14,6 +14,7 @@ import ShowCard from '@/components/ShowCard';
 import SaveToListButton from '@/components/SaveToListButton';
 import OverviewText from '@/components/OverviewText';
 import MediaGallery from '@/components/MediaGallery';
+import ShowPlaylistsManager from '@/components/ShowPlaylistsManager';
 import WatchProviders from '@/components/WatchProviders';
 import NextEpisodeCard from '@/components/NextEpisodeCard';
 import ShowrunnerCard from '@/components/ShowrunnerCard';
@@ -204,6 +205,10 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
       {/* Where to Watch */}
       <WatchProviders providersData={show["watch/providers"]} />
+
+
+
+      <ShowPlaylistsManager showId={show.id} />
 
       {/* Overview */}
       <OverviewText initialText={finalOverview} language={show.original_language} type="show" title={show.name} />
