@@ -1,9 +1,10 @@
 // Server-side Trakt API helper
 // This file should ONLY be imported in Server Components or Server Actions
 
-const TRAKT_CLIENT_ID = process.env.TRAKT_CLIENT_ID;
+
 
 export async function fetchTraktDetails(tmdbId: string | number, type: 'movie' | 'show' | 'episode', season?: number, episode?: number) {
+  const TRAKT_CLIENT_ID = process.env.TRAKT_CLIENT_ID;
   if (!TRAKT_CLIENT_ID) {
     console.warn("TRAKT_CLIENT_ID is not configured");
     return null;

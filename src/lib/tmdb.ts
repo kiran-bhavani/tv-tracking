@@ -1,23 +1,26 @@
 "use server";
 
-const TMDB_API_TOKEN = process.env.TMDB_API_TOKEN;
 const BASE_URL = 'https://api.themoviedb.org/3';
-
-const fetchOptions = {
-  method: 'GET',
-  headers: {
-    accept: 'application/json',
-    Authorization: `Bearer ${TMDB_API_TOKEN}`,
-  },
-  next: { revalidate: 86400 } // Cache on Vercel server for 24 hours to minimize function invocations
-};
 
 /**
  * Internal helper: fetch from TMDB and return parsed JSON.
  * Throws on non-ok responses for consistent error handling.
  */
 async function fetchTMDB(path: string) {
-  const res = await fetch(`${BASE_URL}${path}`, fetchOptions);
+  const token = process.env.TMDB_API_TOKEN;
+  if (!token) {
+    console.warn("Missing TMDB_API_TOKEN in environment variables");
+  }
+  
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    next: { revalidate: 86400 } // Cache on Vercel server for 24 hours to minimize function invocations
+  });
+  
   if (!res.ok) throw new Error(`TMDB fetch failed for ${path}: ${res.status}`);
   return res.json();
 }

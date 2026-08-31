@@ -2,7 +2,7 @@
 
 // OMDB API key is stored in an environment variable (server-side only).
 // Add OMDB_API_KEY to your .env.local file.
-const OMDB_API_KEY = process.env.OMDB_API_KEY;
+
 
 export interface OmdbEpisodeData {
   overview: string | null;
@@ -10,6 +10,7 @@ export interface OmdbEpisodeData {
 }
 
 export async function fetchOmdbEpisodeDetails(showName: string, seasonNumber: number, episodeNumber: number): Promise<OmdbEpisodeData | null> {
+  const OMDB_API_KEY = process.env.OMDB_API_KEY;
   if (!OMDB_API_KEY) {
     console.warn("OMDB_API_KEY is not set. Skipping OMDB fetch.");
     return null;
@@ -39,6 +40,7 @@ export async function fetchOmdbEpisodeDetails(showName: string, seasonNumber: nu
 }
 
 export async function fetchOmdbDetails(title: string, type: 'movie' | 'tv'): Promise<OmdbEpisodeData | null> {
+  const OMDB_API_KEY = process.env.OMDB_API_KEY;
   if (!OMDB_API_KEY) {
     console.warn("OMDB_API_KEY is not set. Skipping OMDB fetch.");
     return null;
