@@ -5,7 +5,8 @@ import { useStore, ShowPlaylist } from '@/store/useStore';
 import { Plus, Trash2, Play, CheckCircle } from 'lucide-react';
 
 export default function ShowPlaylistsManager({ showId }: { showId: number }) {
-  const playlists = useStore((state) => state.showPlaylists[showId] || []);
+  const rawPlaylists = useStore((state) => state.showPlaylists[showId]);
+  const playlists = rawPlaylists || [];
   const addShowPlaylist = useStore((state) => state.addShowPlaylist);
   const removeShowPlaylist = useStore((state) => state.removeShowPlaylist);
   

@@ -56,7 +56,8 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
   const watchlist = useStore((state) => state.watchlist);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
   const rateEpisode = useStore((state) => state.rateEpisode);
-  const showPlaylists = useStore((state) => state.showPlaylists[showId] || []);
+  const rawShowPlaylists = useStore((state) => state.showPlaylists[showId]);
+  const showPlaylists = rawShowPlaylists || [];
   const updatePlaylistProgress = useStore((state) => state.updatePlaylistProgress);
 
   const showName = watchlist[showId]?.name || 'Unknown Show';
