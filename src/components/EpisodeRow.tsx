@@ -87,7 +87,7 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
               src={getImageUrl(episode.still_path, 'w500')} 
               alt={episode.name} 
               fill 
-              className="object-cover transition-transform duration-500 group-hover:scale-105" 
+              className="object-cover transition-transform duration-[var(--motion-duration-long2)] group-hover:scale-105" 
             />
           </div>
         ) : null}

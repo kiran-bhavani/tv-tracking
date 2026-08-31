@@ -43,7 +43,7 @@
   --color-surface-container-high: var(--md-sys-color-surface-container-high);
   --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
 
-  /* Tailwind Standard Fallbacks */
+  /* Material Fallbacks */
   --color-border: var(--md-sys-color-outline-variant);
   --color-input: var(--md-sys-color-outline-variant);
   --color-ring: var(--md-sys-color-primary);
@@ -56,6 +56,31 @@
   --radius-xl: 28px;
   --radius-2xl: 32px; /* M3 Expressive Extra Large */
   --radius-full: 9999px;
+
+  /* Material 3 Motion Physics */
+  --motion-duration-short1: 50ms;
+  --motion-duration-short2: 100ms;
+  --motion-duration-short3: 150ms;
+  --motion-duration-short4: 200ms;
+  --motion-duration-medium1: 250ms;
+  --motion-duration-medium2: 300ms;
+  --motion-duration-medium3: 350ms;
+  --motion-duration-medium4: 400ms;
+  --motion-duration-long1: 450ms;
+  --motion-duration-long2: 500ms;
+  --motion-duration-long3: 550ms;
+  --motion-duration-long4: 600ms;
+  --motion-duration-extra-long1: 700ms;
+  --motion-duration-extra-long2: 800ms;
+  --motion-duration-extra-long3: 900ms;
+  --motion-duration-extra-long4: 1000ms;
+  
+  --motion-easing-emphasized: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  --motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0.0, 0.8, 0.15);
+  --motion-easing-standard: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  --motion-easing-standard-decelerate: cubic-bezier(0.0, 0.0, 0.0, 1.0);
+  --motion-easing-standard-accelerate: cubic-bezier(0.3, 0.0, 1.0, 1.0);
 
   /* Font */
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -117,37 +142,38 @@
 }
 
 :root {
-  /* M3 Expressive Cinematic Crimson Theme */
-  --md-sys-color-primary: #ffb4ab;
-  --md-sys-color-on-primary: #561e1a;
-  --md-sys-color-primary-container: #73332e;
+  /* M3 Sleek Dark (Netflix/HBO Max inspired) */
+  --md-sys-color-primary: #E50914;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #83050C;
   --md-sys-color-on-primary-container: #ffdad5;
-  --md-sys-color-secondary: #e7bdb7;
-  --md-sys-color-on-secondary: #442926;
-  --md-sys-color-secondary-container: #5d3f3b;
-  --md-sys-color-on-secondary-container: #ffd9d3;
-  --md-sys-color-tertiary: #dfc38c;
-  --md-sys-color-on-tertiary: #3e2e04;
-  --md-sys-color-tertiary-container: #574419;
-  --md-sys-color-on-tertiary-container: #fcdfa6;
+  --md-sys-color-secondary: #ffffff;
+  --md-sys-color-on-secondary: #000000;
+  --md-sys-color-secondary-container: #2A2A2A;
+  --md-sys-color-on-secondary-container: #e5e5e5;
+  --md-sys-color-tertiary: #a3a3a3;
+  --md-sys-color-on-tertiary: #000000;
+  --md-sys-color-tertiary-container: #333333;
+  --md-sys-color-on-tertiary-container: #d4d4d4;
   --md-sys-color-error: #ffb4ab;
   --md-sys-color-on-error: #690005;
   --md-sys-color-error-container: #93000a;
   --md-sys-color-on-error-container: #ffdad6;
-  --md-sys-color-background: #1a1110;
-  --md-sys-color-on-background: #f1dfdc;
-  --md-sys-color-surface: #1a1110;
-  --md-sys-color-on-surface: #f1dfdc;
-  --md-sys-color-surface-variant: #3a2e2d;
-  --md-sys-color-on-surface-variant: #d8c2bf;
-  --md-sys-color-outline: #a08c8a;
-  --md-sys-color-outline-variant: rgba(255, 255, 255, 0.05);
   
-  --md-sys-color-surface-container-lowest: #140c0b;
-  --md-sys-color-surface-container-low: #1c1514;
-  --md-sys-color-surface-container: #211918;
-  --md-sys-color-surface-container-high: #2b2221;
-  --md-sys-color-surface-container-highest: #362d2b;
+  --md-sys-color-background: #0B0B0C;
+  --md-sys-color-on-background: #ffffff;
+  --md-sys-color-surface: #0B0B0C;
+  --md-sys-color-on-surface: #ffffff;
+  --md-sys-color-surface-variant: #18181A;
+  --md-sys-color-on-surface-variant: #A3A3A3;
+  --md-sys-color-outline: #333333;
+  --md-sys-color-outline-variant: rgba(255, 255, 255, 0.1);
+  
+  --md-sys-color-surface-container-lowest: #000000;
+  --md-sys-color-surface-container-low: #121212;
+  --md-sys-color-surface-container: #181818;
+  --md-sys-color-surface-container-high: #242424;
+  --md-sys-color-surface-container-highest: #333333;
 }
 
 /* ── Base Resets ──────────────────────────────────────────────────────────────── */

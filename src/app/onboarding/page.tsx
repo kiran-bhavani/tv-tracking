@@ -152,11 +152,11 @@ export default function OnboardingPage() {
   const canFinish = selectedShows.size >= 3;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-background text-[var(--md-sys-color-on-surface)] flex flex-col overflow-hidden">
 
       {/* ── Ambient Background Glow ─────────────────── */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-accent/20 blur-[120px]" />
+        <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[var(--md-sys-color-primary)]/20 blur-[120px]" />
         <div className="absolute top-1/2 -right-40 w-80 h-80 rounded-full bg-purple-600/10 blur-[100px]" />
         <div className="absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-blue-600/10 blur-[100px]" />
       </div>
@@ -165,10 +165,10 @@ export default function OnboardingPage() {
       <div className="relative z-10 px-6 pt-12 pb-4">
         {/* Logo */}
         <div className="flex items-center gap-2 mb-8">
-          <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center shadow-lg shadow-accent/30">
-            <Tv className="w-4 h-4 text-white" />
+          <div className="w-8 h-8 rounded-xl bg-[var(--md-sys-color-primary)] flex items-center justify-center shadow-lg shadow-[var(--md-sys-color-primary)]/30">
+            <Tv className="w-4 h-4 text-[var(--md-sys-color-on-surface)]" />
           </div>
-          <span className="text-sm font-black text-foreground tracking-tight">TV Time</span>
+          <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] tracking-tight">TV Time</span>
         </div>
 
         {/* Step indicator */}
@@ -178,21 +178,21 @@ export default function OnboardingPage() {
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               onClick={() => goTo(step - 1)}
-              className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-muted/80 transition-colors flex-shrink-0"
+              className="w-8 h-8 rounded-full bg-[var(--md-sys-color-surface-container-highest)] flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-colors flex-shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </motion.button>
           )}
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold text-accent uppercase tracking-widest">
+              <span className="text-xs font-bold text-[var(--md-sys-color-primary)] uppercase tracking-widest">
                 Step {step} of 3
               </span>
             </div>
-            <h1 className="text-2xl font-black text-foreground leading-tight">
+            <h1 className="text-2xl font-black text-[var(--md-sys-color-on-surface)] leading-tight">
               {STEP_META[step - 1].title}
             </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mt-0.5">
               {STEP_META[step - 1].subtitle}
             </p>
           </div>
@@ -201,9 +201,9 @@ export default function OnboardingPage() {
         {/* Progress bar */}
         <div className="flex gap-1.5 mt-4">
           {[1, 2, 3].map(n => (
-            <div key={n} className="flex-1 h-1 rounded-full overflow-hidden bg-muted">
+            <div key={n} className="flex-1 h-1 rounded-full overflow-hidden bg-[var(--md-sys-color-surface-container-highest)]">
               <motion.div
-                className="h-full bg-accent rounded-full"
+                className="h-full bg-[var(--md-sys-color-primary)] rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: step >= n ? '100%' : '0%' }}
                 transition={{ duration: 0.4, ease: 'easeOut' }}
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
             >
               {/* Avatar grid */}
               <div>
-                <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3 block">
+                <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-3 block">
                   Choose Avatar
                 </label>
                 <div className="grid grid-cols-6 gap-3">
@@ -247,8 +247,8 @@ export default function OnboardingPage() {
                     >
                       <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
                       {photoURL === av.url && (
-                        <div className="absolute inset-0 bg-accent/20 flex items-center justify-center">
-                          <Check className="w-4 h-4 text-white drop-shadow" strokeWidth={3} />
+                        <div className="absolute inset-0 bg-[var(--md-sys-color-primary)]/20 flex items-center justify-center">
+                          <Check className="w-4 h-4 text-[var(--md-sys-color-on-surface)] drop-shadow" strokeWidth={3} />
                         </div>
                       )}
                     </button>
@@ -257,41 +257,41 @@ export default function OnboardingPage() {
               </div>
 
               {/* Selected avatar preview */}
-              <div className="flex items-center gap-4 p-4 bg-card border border-border/50 rounded-2xl">
+              <div className="flex items-center gap-4 p-4 bg-[var(--md-sys-color-surface-container)] border border-border/50 rounded-2xl">
                 <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-accent flex-shrink-0">
                   <img src={photoURL} alt="Selected avatar" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs text-muted-foreground font-medium mb-1">Your profile preview</p>
-                  <p className="font-black text-foreground text-lg leading-tight">{name || 'Your Name'}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium mb-1">Your profile preview</p>
+                  <p className="font-black text-[var(--md-sys-color-on-surface)] text-lg leading-tight">{name || 'Your Name'}</p>
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-0.5">{user?.email}</p>
                 </div>
               </div>
 
               {/* Form */}
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1.5 block">
-                    Display Name <span className="text-accent">*</span>
+                  <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-1.5 block">
+                    Display Name <span className="text-[var(--md-sys-color-primary)]">*</span>
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    className="w-full bg-card border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent transition-colors text-sm font-medium"
+                    className="w-full bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors text-sm font-medium"
                     placeholder="E.g. Alex Chen"
                     autoComplete="name"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1.5 block">
-                    Date of Birth <span className="text-muted-foreground text-[10px] normal-case font-normal">(optional)</span>
+                  <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-1.5 block">
+                    Date of Birth <span className="text-[var(--md-sys-color-on-surface-variant)] text-[10px] normal-case font-normal">(optional)</span>
                   </label>
                   <input
                     type="date"
                     value={dob}
                     onChange={e => setDob(e.target.value)}
-                    className="w-full bg-card border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent transition-colors text-sm [color-scheme:dark]"
+                    className="w-full bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors text-sm [color-scheme:dark]"
                   />
                 </div>
               </div>
@@ -313,8 +313,8 @@ export default function OnboardingPage() {
               {/* Languages */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <Globe className="w-4 h-4 text-accent" />
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                  <Globe className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
+                  <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">
                     Preferred Languages
                   </label>
                 </div>
@@ -325,8 +325,8 @@ export default function OnboardingPage() {
                       onClick={() => toggleLanguage(lang)}
                       className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 ${
                         selectedLanguages.has(lang)
-                          ? 'bg-accent text-white shadow-lg shadow-accent/20 scale-105'
-                          : 'bg-card border border-border text-muted-foreground hover:border-accent/50 hover:text-foreground'
+                          ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-lg shadow-[var(--md-sys-color-primary)]/20 scale-105'
+                          : 'bg-[var(--md-sys-color-surface-container)] border border-border text-[var(--md-sys-color-on-surface-variant)] hover:border-[var(--md-sys-color-primary)]/50 hover:text-[var(--md-sys-color-on-surface)]'
                       }`}
                     >
                       {lang}
@@ -339,15 +339,15 @@ export default function OnboardingPage() {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4 text-accent" />
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                    <Star className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
+                    <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">
                       Favorite Genres
                     </label>
                   </div>
                   <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                     selectedGenres.size >= 2
-                      ? 'text-accent bg-accent/10'
-                      : 'text-muted-foreground bg-muted'
+                      ? 'text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10'
+                      : 'text-[var(--md-sys-color-on-surface-variant)] bg-[var(--md-sys-color-surface-container-highest)]'
                   }`}>
                     {selectedGenres.size} selected {selectedGenres.size >= 2 ? '✓' : '(pick 2+)'}
                   </span>
@@ -359,8 +359,8 @@ export default function OnboardingPage() {
                       onClick={() => toggleGenre(genre)}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 ${
                         selectedGenres.has(genre)
-                          ? 'bg-accent text-white shadow-lg shadow-accent/20 scale-105'
-                          : 'bg-card border border-border text-muted-foreground hover:border-accent/50 hover:text-foreground'
+                          ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-lg shadow-[var(--md-sys-color-primary)]/20 scale-105'
+                          : 'bg-[var(--md-sys-color-surface-container)] border border-border text-[var(--md-sys-color-on-surface-variant)] hover:border-[var(--md-sys-color-primary)]/50 hover:text-[var(--md-sys-color-on-surface)]'
                       }`}
                     >
                       <span>{emoji}</span>
@@ -386,13 +386,13 @@ export default function OnboardingPage() {
               {/* Counter badge */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-accent" />
-                  <p className="text-sm text-muted-foreground font-medium">
+                  <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
+                  <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] font-medium">
                     Tap a show to add it to your watchlist
                   </p>
                 </div>
                 <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black transition-colors ${
-                  canFinish ? 'bg-accent/20 text-accent' : 'bg-muted text-muted-foreground'
+                  canFinish ? 'bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)]' : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]'
                 }`}>
                   <Tv className="w-3 h-3" />
                   {selectedShows.size}/3
@@ -402,8 +402,8 @@ export default function OnboardingPage() {
               {loadingShows ? (
                 <div className="flex justify-center items-center py-24">
                   <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="w-8 h-8 animate-spin text-accent" />
-                    <p className="text-sm text-muted-foreground">Loading popular shows…</p>
+                    <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
+                    <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading popular shows…</p>
                   </div>
                 </div>
               ) : (
@@ -433,7 +433,7 @@ export default function OnboardingPage() {
                         />
                         {/* Show name overlay */}
                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2">
-                          <p className="text-[10px] text-white font-bold leading-tight line-clamp-2">
+                          <p className="text-[10px] text-[var(--md-sys-color-on-surface)] font-bold leading-tight line-clamp-2">
                             {show.name || show.title}
                           </p>
                         </div>
@@ -444,10 +444,10 @@ export default function OnboardingPage() {
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
-                              className="absolute inset-0 bg-accent/30 flex items-start justify-end p-2"
+                              className="absolute inset-0 bg-[var(--md-sys-color-primary)]/30 flex items-start justify-end p-2"
                             >
-                              <div className="w-6 h-6 rounded-full bg-accent flex items-center justify-center shadow-lg">
-                                <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+                              <div className="w-6 h-6 rounded-full bg-[var(--md-sys-color-primary)] flex items-center justify-center shadow-lg">
+                                <Check className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface)]" strokeWidth={3} />
                               </div>
                             </motion.div>
                           )}
@@ -470,7 +470,7 @@ export default function OnboardingPage() {
             whileTap={{ scale: 0.97 }}
             onClick={() => goTo(step + 1)}
             disabled={step === 1 ? !canProceedStep1 : !canProceedStep2}
-            className="w-full py-4 rounded-2xl font-black text-base bg-accent text-white shadow-2xl shadow-accent/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-accent/90"
+            className="w-full py-4 rounded-2xl font-black text-base bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--md-sys-color-primary)]/90"
           >
             Continue
             <ArrowRight className="w-5 h-5" />
@@ -478,7 +478,7 @@ export default function OnboardingPage() {
         ) : (
           <>
             {!canFinish && (
-              <p className="text-center text-xs text-muted-foreground mb-2 font-medium">
+              <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)] mb-2 font-medium">
                 Select {3 - selectedShows.size} more show{3 - selectedShows.size !== 1 ? 's' : ''} to continue
               </p>
             )}
@@ -486,7 +486,7 @@ export default function OnboardingPage() {
               whileTap={{ scale: 0.97 }}
               disabled={!canFinish || saving}
               onClick={handleFinish}
-              className="w-full py-4 rounded-2xl font-black text-base shadow-2xl shadow-accent/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-accent text-white hover:bg-accent/90"
+              className="w-full py-4 rounded-2xl font-black text-base shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:bg-[var(--md-sys-color-primary)]/90"
             >
               {saving ? (
                 <>

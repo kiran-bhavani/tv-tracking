@@ -89,10 +89,10 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col justify-center px-6">
       <div className="w-full max-w-sm mx-auto flex flex-col items-center">
-        <div className="w-16 h-16 bg-accent rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-accent/20">
-          <Tv className="w-8 h-8 text-accent-foreground" />
+        <div className="w-16 h-16 bg-[var(--md-sys-color-primary)] rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[var(--md-sys-color-primary)]/20">
+          <Tv className="w-8 h-8 text-[var(--md-sys-color-primary)]-foreground" />
         </div>
-        <h1 className="text-3xl font-black text-foreground mb-8">
+        <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-8">
           {pendingLink ? 'Link Accounts' : 'Welcome Back'}
         </h1>
         
@@ -107,7 +107,7 @@ export default function LoginPage() {
             <input
               type="email"
               placeholder="Email"
-              className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50"
+              className="w-full bg-[var(--md-sys-color-surface-container-highest)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -118,7 +118,7 @@ export default function LoginPage() {
             <input
               type="password"
               placeholder="Password"
-              className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent transition-all"
+              className="w-full bg-[var(--md-sys-color-surface-container-highest)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-accent transition-all"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -127,7 +127,7 @@ export default function LoginPage() {
           
           {!pendingLink && (
             <div className="flex justify-end w-full">
-              <Link href="/forgot-password" className="text-xs font-bold text-accent hover:opacity-80 transition-opacity">
+              <Link href="/forgot-password" className="text-xs font-bold text-[var(--md-sys-color-primary)] hover:opacity-80 transition-opacity">
                 Forgot Password?
               </Link>
             </div>
@@ -136,7 +136,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-accent text-accent-foreground font-bold rounded-xl py-3 flex items-center justify-center transition-all hover:bg-accent/90 shadow-lg shadow-accent/20"
+            className="w-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground font-bold rounded-xl py-3 flex items-center justify-center transition-all hover:bg-[var(--md-sys-color-primary)]/90 shadow-lg shadow-[var(--md-sys-color-primary)]/20"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (pendingLink ? 'Verify & Link Account' : 'Log In')}
           </button>
@@ -146,14 +146,14 @@ export default function LoginPage() {
           <>
             <div className="w-full flex items-center gap-4 my-6">
               <div className="flex-1 h-px bg-border"></div>
-              <span className="text-xs font-bold text-muted-foreground uppercase">or</span>
+              <span className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase">or</span>
               <div className="flex-1 h-px bg-border"></div>
             </div>
 
             <button
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full bg-card border border-border text-foreground font-bold rounded-xl py-3 flex items-center justify-center gap-3 hover:bg-muted/50 transition-colors"
+              className="w-full bg-[var(--md-sys-color-surface-container)] border border-border text-[var(--md-sys-color-on-surface)] font-bold rounded-xl py-3 flex items-center justify-center gap-3 hover:bg-[var(--md-sys-color-surface-container-highest)]/50 transition-colors"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22.56 12.25C22.56 11.47 22.49 10.72 22.36 10H12V14.26H17.92C17.66 15.63 16.88 16.81 15.69 17.6V20.36H19.26C21.35 18.44 22.56 15.6 22.56 12.25Z" fill="#4285F4"/>
@@ -164,9 +164,9 @@ export default function LoginPage() {
               Continue with Google
             </button>
 
-            <p className="text-muted-foreground mt-8 text-sm">
+            <p className="text-[var(--md-sys-color-on-surface-variant)] mt-8 text-sm">
               Don&apos;t have an account?{' '}
-              <Link href="/register" className="text-accent font-bold">
+              <Link href="/register" className="text-[var(--md-sys-color-primary)] font-bold">
                 Sign up
               </Link>
             </p>
@@ -180,7 +180,7 @@ export default function LoginPage() {
               setError('');
               setPassword('');
             }}
-            className="mt-6 text-sm font-bold text-muted-foreground hover:text-foreground"
+            className="mt-6 text-sm font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
           >
             Cancel Linking
           </button>

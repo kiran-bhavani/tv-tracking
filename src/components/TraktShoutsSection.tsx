@@ -45,7 +45,7 @@ export default function TraktShoutsSection({ type, title, id, season, episode }:
 
   if (loading) {
     return (
-      <div className="py-6 text-center text-xs text-muted-foreground animate-pulse font-medium">
+      <div className="py-6 text-center text-xs text-[var(--md-sys-color-on-surface-variant)] animate-pulse font-medium">
         Loading community shouts from Trakt, Serializd & Simkl...
       </div>
     );
@@ -56,10 +56,10 @@ export default function TraktShoutsSection({ type, title, id, season, episode }:
   return (
     <div className="flex flex-col gap-4 my-6">
       <div className="flex items-center justify-between">
-        <h4 className="font-bold text-foreground text-sm flex items-center gap-1.5">
-          <MessageSquare className="w-4 h-4 text-accent" /> Community Shouts & Reviews
+        <h4 className="font-bold text-[var(--md-sys-color-on-surface)] text-sm flex items-center gap-1.5">
+          <MessageSquare className="w-4 h-4 text-[var(--md-sys-color-primary)]" /> Community Shouts & Reviews
         </h4>
-        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">
+        <span className="text-[10px] font-black text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
           Trakt • Serializd • Simkl
         </span>
       </div>
@@ -69,10 +69,10 @@ export default function TraktShoutsSection({ type, title, id, season, episode }:
           const isSpoilerHidden = comment.isSpoiler && !revealedSpoilers[comment.id];
 
           return (
-            <div key={comment.id} className="bg-card border border-border/80 rounded-2xl p-4 shadow-sm flex flex-col gap-2.5">
+            <div key={comment.id} className="bg-[var(--md-sys-color-surface-container)] border border-border/80 rounded-2xl p-4 shadow-sm flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full overflow-hidden bg-accent/20 border border-accent/30 relative flex items-center justify-center font-black text-xs text-accent">
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[var(--md-sys-color-primary)]/20 border border-[var(--md-sys-color-primary)]/30 relative flex items-center justify-center font-black text-xs text-[var(--md-sys-color-primary)]">
                     {comment.avatar ? (
                       <img src={comment.avatar} alt={comment.author} className="w-full h-full object-cover" />
                     ) : (
@@ -80,8 +80,8 @@ export default function TraktShoutsSection({ type, title, id, season, episode }:
                     )}
                   </div>
                   <div className="flex flex-col">
-                    <span className="font-bold text-foreground text-xs">{comment.author}</span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="font-bold text-[var(--md-sys-color-on-surface)] text-xs">{comment.author}</span>
+                    <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
                       {new Date(comment.createdAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -99,7 +99,7 @@ export default function TraktShoutsSection({ type, title, id, season, episode }:
 
               {/* Comment Content with Spoiler Blur */}
               <div className="relative">
-                <p className={`text-xs text-foreground leading-relaxed ${isSpoilerHidden ? 'blur-sm select-none' : ''}`}>
+                <p className={`text-xs text-[var(--md-sys-color-on-surface)] leading-relaxed ${isSpoilerHidden ? 'blur-sm select-none' : ''}`}>
                   {comment.comment}
                 </p>
 
@@ -122,9 +122,9 @@ export default function TraktShoutsSection({ type, title, id, season, episode }:
               </div>
 
               {/* Bottom Likes & Links */}
-              <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                 <span className="flex items-center gap-1">
-                  <ThumbsUp className="w-3 h-3 text-accent" /> {comment.likes} upvotes
+                  <ThumbsUp className="w-3 h-3 text-[var(--md-sys-color-primary)]" /> {comment.likes} upvotes
                 </span>
 
                 {comment.serializdUrl && (

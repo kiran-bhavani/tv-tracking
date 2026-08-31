@@ -21,12 +21,12 @@ export default function ShowProgress({ showId, totalEpisodes }: { showId: number
   return (
     <div className="mt-4 px-4">
       <div className="flex justify-between items-end mb-1 text-sm font-bold">
-        <span className="text-foreground">Progress</span>
-        <span className="text-accent">{totalWatched} <span className="text-muted-foreground font-normal">/ {totalEpisodes}</span></span>
+        <span className="text-[var(--md-sys-color-on-surface)]">Progress</span>
+        <span className="text-[var(--md-sys-color-primary)]">{totalWatched} <span className="text-[var(--md-sys-color-on-surface-variant)] font-normal">/ {totalEpisodes}</span></span>
       </div>
-      <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+      <div className="w-full h-2 bg-[var(--md-sys-color-surface-container-highest)] rounded-full overflow-hidden">
         <div 
-          className="bg-accent h-full transition-all duration-500"
+          className="bg-[var(--md-sys-color-primary)] h-full transition-all duration-[var(--motion-duration-long2)]"
           style={{ width: `${progressPercent}%` }}
         />
       </div>

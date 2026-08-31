@@ -15,7 +15,7 @@ export default function SaveToListButton({ showId }: SaveToListButtonProps) {
     <>
       <button 
         onClick={() => setIsModalOpen(true)}
-        className="w-14 h-14 flex-shrink-0 bg-muted text-foreground rounded-2xl flex items-center justify-center font-bold text-sm shadow-lg hover:bg-muted/80 transition-all active:scale-95 border border-border relative group"
+        className="w-14 h-14 flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] rounded-2xl flex items-center justify-center font-bold text-sm shadow-lg hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-all active:scale-95 border border-border relative group"
         aria-label="Save to Custom List"
         title="Save to Custom List"
       >

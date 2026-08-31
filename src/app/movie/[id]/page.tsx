@@ -75,22 +75,22 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-[var(--background)]/40 text-accent-foreground/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-[var(--background)]/40 text-[var(--md-sys-color-primary)]-foreground/30" />
         
-        <BackButton className="absolute top-safe-pt mt-4 left-4 p-2 bg-muted rounded-full backdrop-blur-sm text-foreground hover:bg-muted/80 transition-colors" />
+        <BackButton className="absolute top-safe-pt mt-4 left-4 p-2 bg-[var(--md-sys-color-surface-container-highest)] rounded-full backdrop-blur-sm text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-colors" />
       </div>
 
       <div className="px-4 -mt-20 relative z-10 flex gap-4">
         {/* Poster */}
-        <div className="w-28 h-40 flex-shrink-0 rounded-lg overflow-hidden border border-border shadow-2xl relative bg-card">
+        <div className="w-28 h-40 flex-shrink-0 rounded-lg overflow-hidden border border-border shadow-2xl relative bg-[var(--md-sys-color-surface-container)]">
           <Image src={posterUrl} alt={movie.title} fill className="object-cover" priority />
         </div>
         
         {/* Title and Info */}
         <div className="pt-8 flex flex-col justify-end pb-2 min-w-0">
-          <h1 className="text-2xl font-black text-foreground leading-tight truncate">{movie.title}</h1>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-muted-foreground">
-            <span className="flex items-center gap-1 text-accent">
+          <h1 className="text-2xl font-black text-[var(--md-sys-color-on-surface)] leading-tight truncate">{movie.title}</h1>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)]">
+            <span className="flex items-center gap-1 text-[var(--md-sys-color-primary)]">
               <Star className="w-4 h-4 fill-current" />
               {movie.vote_average.toFixed(1)}
               {imdbRating && ` • IMDb ${imdbRating}`}
@@ -98,7 +98,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
             {movieRating && (
               <>
                 <span>•</span>
-                <span className="text-[10px] font-black border border-border px-1.5 py-0.5 rounded text-foreground">
+                <span className="text-[10px] font-black border border-border px-1.5 py-0.5 rounded text-[var(--md-sys-color-on-surface)]">
                   {movieRating}
                 </span>
               </>
@@ -122,7 +122,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
             <Link
               key={genre.id}
               href={`/discover?genre=${genre.id}`}
-              className="text-[11px] font-bold text-muted-foreground bg-muted/60 hover:bg-accent/20 hover:text-accent border border-border/50 px-3 py-1 rounded-full transition-colors"
+              className="text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] bg-[var(--md-sys-color-surface-container-highest)]/60 hover:bg-[var(--md-sys-color-primary)]/20 hover:text-[var(--md-sys-color-primary)] border border-border/50 px-3 py-1 rounded-full transition-colors"
             >
               {genre.name}
             </Link>
@@ -195,7 +195,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
               <Link href={`/person/${actor.id}`} key={actor.id} className="flex-shrink-0 w-28 snap-start group">
                 <div className="w-full aspect-[2/3] rounded-[var(--radius-xl)] overflow-hidden relative mb-2 bg-[var(--md-sys-color-surface-container-high)] shadow-sm">
                   {actor.profile_path ? (
-                    <Image src={getImageUrl(actor.profile_path, 'w500')} alt={actor.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <Image src={getImageUrl(actor.profile_path, 'w500')} alt={actor.name} fill className="object-cover transition-transform duration-[var(--motion-duration-long2)] group-hover:scale-105" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
                       <span className="material-symbols-rounded text-[32px]">person</span>
@@ -216,7 +216,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
       {/* Similar Movies */}
       {similarMovies.length > 0 && (
         <div className="mt-8">
-          <h3 className="text-lg font-bold text-foreground px-4 mb-3">Similar Movies</h3>
+          <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] px-4 mb-3">Similar Movies</h3>
           <div className="flex overflow-x-auto gap-4 px-4 pb-4 snap-x snap-mandatory hide-scrollbar">
             {similarMovies.slice(0, 10).map((similarMovie: any) => (
               <ShowCard key={similarMovie.id} show={{...similarMovie, media_type: 'movie'}} />

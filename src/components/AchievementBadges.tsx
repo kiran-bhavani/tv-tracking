@@ -86,29 +86,29 @@ export default function AchievementBadges() {
     <div className="flex flex-col gap-6">
       
       {/* Total Binge Stats Banner */}
-      <div className="bg-gradient-to-r from-accent/20 via-accent/10 to-transparent border border-accent/30 rounded-2xl p-5 shadow-lg flex items-center justify-between">
+      <div className="bg-gradient-to-r from-accent/20 via-accent/10 to-transparent border border-[var(--md-sys-color-primary)]/30 rounded-2xl p-5 shadow-lg flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-accent text-accent-foreground flex items-center justify-center font-black shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground flex items-center justify-center font-black shadow-md">
             <Clock className="w-6 h-6" />
           </div>
           <div className="flex flex-col">
-            <span className="text-[10px] font-black text-accent uppercase tracking-widest">Total Binge Time</span>
-            <span className="text-xl font-black text-foreground">
+            <span className="text-[10px] font-black text-[var(--md-sys-color-primary)] uppercase tracking-widest">Total Binge Time</span>
+            <span className="text-xl font-black text-[var(--md-sys-color-on-surface)]">
               {days > 0 ? `${days}d ${hours}h` : `${hours} hours`}
             </span>
           </div>
         </div>
 
         <div className="flex flex-col items-end">
-          <span className="text-xs font-bold text-foreground">{totalWatchedEpisodesCount} Episodes</span>
-          <span className="text-xs font-medium text-muted-foreground">{watchedMovieIds.length} Movies</span>
+          <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">{totalWatchedEpisodesCount} Episodes</span>
+          <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">{watchedMovieIds.length} Movies</span>
         </div>
       </div>
 
       {/* Badges Grid */}
       <div className="flex flex-col gap-3">
-        <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-accent" /> Achievement Badges
+        <h4 className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" /> Achievement Badges
         </h4>
 
         <div className="grid grid-cols-2 gap-3">
@@ -119,17 +119,17 @@ export default function AchievementBadges() {
                 key={badge.id}
                 className={`p-3.5 rounded-2xl border flex items-center gap-3 transition-all ${
                   badge.unlocked
-                    ? 'bg-card border-border/80 shadow-sm'
-                    : 'bg-muted/20 border-border/40 opacity-50 grayscale'
+                    ? 'bg-[var(--md-sys-color-surface-container)] border-border/80 shadow-sm'
+                    : 'bg-[var(--md-sys-color-surface-container-highest)]/20 border-border/40 opacity-50 grayscale'
                 }`}
               >
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center border flex-shrink-0 ${badge.color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-bold text-foreground truncate">{badge.title}</span>
-                  <span className="text-[10px] text-muted-foreground truncate">{badge.description}</span>
-                  <span className="text-[9px] font-black text-accent mt-0.5">{badge.progress}</span>
+                  <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)] truncate">{badge.title}</span>
+                  <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] truncate">{badge.description}</span>
+                  <span className="text-[9px] font-black text-[var(--md-sys-color-primary)] mt-0.5">{badge.progress}</span>
                 </div>
               </div>
             );

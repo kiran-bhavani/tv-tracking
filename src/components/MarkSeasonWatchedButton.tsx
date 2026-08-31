@@ -54,8 +54,8 @@ export default function MarkSeasonWatchedButton({ showId, showName, seasonNumber
       disabled={loading}
       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all border shadow-sm ${
         isSeasonComplete
-          ? 'bg-accent text-accent-foreground border-accent'
-          : 'bg-accent/15 text-accent border-accent/30 hover:bg-accent/25'
+          ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground border-[var(--md-sys-color-primary)]'
+          : 'bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)]/30 hover:bg-[var(--md-sys-color-primary)]/25'
       }`}
     >
       {isSeasonComplete ? (

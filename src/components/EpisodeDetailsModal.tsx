@@ -365,7 +365,7 @@ export default function EpisodeDetailsModal({ showId, allEpisodes, initialEpisod
                     <Link href={`/person/${star.id}`} key={star.id} className="flex-shrink-0 w-28 snap-start group">
                       <div className="w-full aspect-[2/3] rounded-[var(--radius-xl)] bg-[var(--md-sys-color-surface-container-high)] overflow-hidden relative mb-2 shadow-sm">
                         {star.profile_path ? (
-                          <Image src={getImageUrl(star.profile_path, 'w185')} alt={star.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                          <Image src={getImageUrl(star.profile_path, 'w185')} alt={star.name} fill className="object-cover transition-transform duration-[var(--motion-duration-long2)] group-hover:scale-105" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
                             <span className="material-symbols-rounded text-[32px]">person</span>

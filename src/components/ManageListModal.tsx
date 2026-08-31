@@ -42,19 +42,19 @@ function ConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
-        className="relative w-full max-w-sm bg-card border border-white/10 rounded-3xl p-6 shadow-2xl">
+        className="relative w-full max-w-sm bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-3xl p-6 shadow-2xl">
         <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center mb-4 mx-auto">
           <Trash2 className="w-7 h-7 text-red-500" />
         </div>
         <h3 className="text-xl font-black text-center mb-2">Delete List?</h3>
-        <p className="text-sm text-muted-foreground text-center mb-6 leading-relaxed">
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] text-center mb-6 leading-relaxed">
           Are you sure you want to completely delete this list? This action cannot be undone.
         </p>
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 py-3 bg-muted font-bold rounded-xl text-sm hover:bg-muted/80 transition-colors">
+          <button onClick={onCancel} className="flex-1 py-3 bg-[var(--md-sys-color-surface-container-highest)] font-bold rounded-xl text-sm hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-colors">
             Cancel
           </button>
-          <button onClick={onConfirm} className="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl text-sm hover:bg-red-600 transition-colors">
+          <button onClick={onConfirm} className="flex-1 py-3 bg-red-500 text-[var(--md-sys-color-on-surface)] font-bold rounded-xl text-sm hover:bg-red-600 transition-colors">
             Delete
           </button>
         </div>
@@ -230,15 +230,15 @@ export default function ManageListModal({ list, onClose, onShare }: ManageListMo
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-xl bg-card border-t border-border sm:border sm:rounded-3xl shadow-2xl flex flex-col h-[90vh] sm:h-[85vh] overflow-hidden"
+          className="relative w-full max-w-xl bg-[var(--md-sys-color-surface-container)] border-t border-border sm:border sm:rounded-3xl shadow-2xl flex flex-col h-[90vh] sm:h-[85vh] overflow-hidden"
         >
           {/* Header */}
           <div className="flex justify-between items-center p-5 border-b border-border/50 bg-background/50 backdrop-blur-md sticky top-0 z-20">
-            <h3 className="font-black text-xl text-foreground">
+            <h3 className="font-black text-xl text-[var(--md-sys-color-on-surface)]">
               {isCreateMode ? 'Create New List' : 'Edit List'}
             </h3>
             <div className="flex gap-3">
-              <button onClick={onClose} className="p-2 bg-muted rounded-full text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={onClose} className="p-2 bg-[var(--md-sys-color-surface-container-highest)] rounded-full text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -249,54 +249,54 @@ export default function ManageListModal({ list, onClose, onShare }: ManageListMo
             {/* Edit Details */}
             <div className="space-y-4 mb-8">
             <div>
-              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">List Name</label>
+              <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider block mb-1.5">List Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="e.g., Favorite Movies of 2026"
-                className="w-full bg-muted/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent transition-colors"
+                className="w-full bg-[var(--md-sys-color-surface-container-highest)]/50 border border-[var(--md-sys-color-outline-variant)] rounded-xl px-4 py-3 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] outline-none focus:border-[var(--md-sys-color-primary)] transition-colors"
               />
             </div>
 
             <div>
-              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">Description (Optional)</label>
+              <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider block mb-1.5">Description (Optional)</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Add some context about this list..."
                 rows={2}
-                className="w-full bg-muted/50 border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent transition-colors resize-none"
+                className="w-full bg-[var(--md-sys-color-surface-container-highest)]/50 border border-[var(--md-sys-color-outline-variant)] rounded-xl px-4 py-3 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] outline-none focus:border-[var(--md-sys-color-primary)] transition-colors resize-none"
               />
             </div>
 
-            <label className="flex items-center justify-between p-3 bg-muted/30 rounded-xl border border-white/10 cursor-pointer group select-none">
+            <label className="flex items-center justify-between p-3 bg-[var(--md-sys-color-surface-container-highest)]/30 rounded-xl border border-[var(--md-sys-color-outline-variant)] cursor-pointer group select-none">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-foreground">Ranked List (Show #1, #2, #3 badges)</span>
+                <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">Ranked List (Show #1, #2, #3 badges)</span>
               </div>
               <input
                 type="checkbox"
                 checked={isRanked}
                 onChange={e => setIsRanked(e.target.checked)}
-                className="w-4 h-4 rounded border-white/20 accent-accent"
+                className="w-4 h-4 rounded border-[var(--md-sys-color-outline-variant)] accent-accent"
               />
             </label>
             </div>
 
             {/* Live Search */}
             <div className="mb-8 relative z-10">
-              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">Add Shows or Movies</label>
+              <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider mb-2 block">Add Shows or Movies</label>
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--md-sys-color-on-surface-variant)]" />
                 <input 
                   type="text" 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-background border border-border rounded-xl pl-10 pr-4 py-3 text-sm text-foreground focus:outline-none focus:border-accent transition-colors shadow-inner"
+                  className="w-full bg-background border border-border rounded-xl pl-10 pr-4 py-3 text-sm text-[var(--md-sys-color-on-surface)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors shadow-inner"
                   placeholder="Search for a title to add..."
                 />
                 {isSearching && (
-                  <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground animate-spin" />
+                  <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--md-sys-color-on-surface-variant)] animate-spin" />
                 )}
               </div>
 
@@ -307,28 +307,28 @@ export default function ManageListModal({ list, onClose, onShare }: ManageListMo
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl shadow-2xl overflow-hidden z-20"
+                    className="absolute top-full left-0 right-0 mt-2 bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl shadow-2xl overflow-hidden z-20"
                   >
                     {searchResults.map((item) => {
                       const title = item.name || item.title;
                       const isAdded = showsData.some(s => s.id === item.id);
                       
                       return (
-                        <div key={item.id} className="flex items-center gap-3 p-3 hover:bg-muted transition-colors border-b border-border/50 last:border-0">
+                        <div key={item.id} className="flex items-center gap-3 p-3 hover:bg-[var(--md-sys-color-surface-container-highest)] transition-colors border-b border-border/50 last:border-0">
                           <img 
                             src={`https://image.tmdb.org/t/p/w92${item.poster_path}`} 
                             alt={title}
-                            className="w-10 h-14 object-cover rounded-md bg-muted"
+                            className="w-10 h-14 object-cover rounded-md bg-[var(--md-sys-color-surface-container-highest)]"
                           />
                           <div className="flex-1 overflow-hidden">
-                            <h4 className="font-bold text-sm text-foreground truncate">{title}</h4>
-                            <p className="text-xs text-muted-foreground uppercase">{item.media_type}</p>
+                            <h4 className="font-bold text-sm text-[var(--md-sys-color-on-surface)] truncate">{title}</h4>
+                            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] uppercase">{item.media_type}</p>
                           </div>
                           <button 
                             onClick={() => handleAddSearchResult(item)}
                             disabled={isAdded}
                             className={`p-2 rounded-full flex items-center justify-center transition-colors ${
-                              isAdded ? 'bg-muted text-muted-foreground cursor-not-allowed' : 'bg-accent/20 text-accent hover:bg-accent hover:text-accent-foreground'
+                              isAdded ? 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)] cursor-not-allowed' : 'bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-primary)]-foreground'
                             }`}
                           >
                             {isAdded ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -344,15 +344,15 @@ export default function ManageListModal({ list, onClose, onShare }: ManageListMo
             {/* List Grid */}
             <div>
               <div className="flex justify-between items-center mb-4">
-                <h4 className="font-bold text-foreground">Items in List ({showsData.length})</h4>
+                <h4 className="font-bold text-[var(--md-sys-color-on-surface)]">Items in List ({showsData.length})</h4>
               </div>
               
               {loadingInitial ? (
                 <div className="flex justify-center items-center py-10">
-                  <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                  <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-on-surface-variant)]" />
                 </div>
               ) : showsData.length === 0 ? (
-                <div className="text-center py-10 bg-muted/30 rounded-xl border border-dashed border-border text-sm text-muted-foreground">
+                <div className="text-center py-10 bg-[var(--md-sys-color-surface-container-highest)]/30 rounded-xl border border-dashed border-border text-sm text-[var(--md-sys-color-on-surface-variant)]">
                   Your list is empty. Search above to add items!
                 </div>
               ) : (
@@ -373,7 +373,7 @@ export default function ManageListModal({ list, onClose, onShare }: ManageListMo
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center backdrop-blur-[2px]">
                         <button 
                           onClick={() => handleRemoveItem(show.id)}
-                          className="w-12 h-12 rounded-full bg-red-500 text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
+                          className="w-12 h-12 rounded-full bg-red-500 text-[var(--md-sys-color-on-surface)] flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
                           title="Remove from list"
                         >
                           <Trash2 className="w-5 h-5" />
@@ -399,7 +399,7 @@ export default function ManageListModal({ list, onClose, onShare }: ManageListMo
             
             <button 
               onClick={handleSave}
-              className={`px-8 py-3 bg-accent text-accent-foreground rounded-full font-black text-sm shadow-lg hover:shadow-xl hover:bg-accent/90 transition-all ${isCreateMode ? 'w-full' : 'ml-auto'}`}
+              className={`px-8 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground rounded-full font-black text-sm shadow-lg hover:shadow-xl hover:bg-[var(--md-sys-color-primary)]/90 transition-all ${isCreateMode ? 'w-full' : 'ml-auto'}`}
             >
               <div className="flex items-center gap-2 justify-center">
                 <Save className="w-4 h-4" /> 

@@ -62,52 +62,52 @@ export default function WatchTogetherModal({ targetUserUid, targetUserName, onCl
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="w-full max-w-lg bg-card border border-border rounded-3xl p-6 shadow-2xl relative flex flex-col gap-5 overflow-hidden max-h-[85vh] overflow-y-auto hide-scrollbar"
+        className="w-full max-w-lg bg-[var(--md-sys-color-surface-container)] border border-border rounded-3xl p-6 shadow-2xl relative flex flex-col gap-5 overflow-hidden max-h-[85vh] overflow-y-auto hide-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-muted-foreground hover:text-foreground transition-colors p-1 z-10"
+          className="absolute top-5 right-5 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors p-1 z-10"
         >
           <X className="w-6 h-6" />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-accent/20 text-accent flex items-center justify-center border border-accent/30 shadow-inner">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] flex items-center justify-center border border-[var(--md-sys-color-primary)]/30 shadow-inner">
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-xl font-black text-foreground">Watch Together Matchmaker</h3>
-            <p className="text-xs text-muted-foreground font-medium">Matching watchlists with {targetUserName}</p>
+            <h3 className="text-xl font-black text-[var(--md-sys-color-on-surface)]">Watch Together Matchmaker</h3>
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium">Matching watchlists with {targetUserName}</p>
           </div>
         </div>
 
         {loading ? (
           <div className="py-12 flex items-center justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-accent" />
+            <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
           </div>
         ) : (
           <div className="flex flex-col gap-5">
             {/* Match Score Banner */}
-            <div className="bg-gradient-to-r from-accent/20 via-accent/10 to-transparent border border-accent/30 rounded-2xl p-4 flex items-center justify-between">
+            <div className="bg-gradient-to-r from-accent/20 via-accent/10 to-transparent border border-[var(--md-sys-color-primary)]/30 rounded-2xl p-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-accent animate-pulse" />
-                <span className="text-sm font-bold text-foreground">Watchlist Synergy</span>
+                <Sparkles className="w-5 h-5 text-[var(--md-sys-color-primary)] animate-pulse" />
+                <span className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">Watchlist Synergy</span>
               </div>
-              <span className="text-xl font-black text-accent bg-accent/15 px-3 py-1 rounded-full border border-accent/20">
+              <span className="text-xl font-black text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15 px-3 py-1 rounded-full border border-[var(--md-sys-color-primary)]/20">
                 {matchScore}% Match!
               </span>
             </div>
 
             {/* Mutual Titles List */}
             <div className="flex flex-col gap-3">
-              <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
                 Titles You BOTH Want To Watch ({mutualItems.length})
               </h4>
 
               {mutualItems.length === 0 ? (
-                <div className="text-center py-8 bg-muted/20 border border-dashed border-border/60 rounded-2xl p-4">
-                  <p className="text-xs text-muted-foreground font-medium">
+                <div className="text-center py-8 bg-[var(--md-sys-color-surface-container-highest)]/20 border border-dashed border-border/60 rounded-2xl p-4">
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium">
                     No mutual titles found on both watchlists yet. Try adding some popular movies or shows!
                   </p>
                 </div>

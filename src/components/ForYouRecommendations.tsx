@@ -106,7 +106,7 @@ export default function ForYouRecommendations({ type }: ForYouRecommendationsPro
 
   return (
     <section className="mt-6 mb-4">
-      <h2 className="text-base font-black text-foreground px-1 mb-3 tracking-tight">
+      <h2 className="text-base font-black text-[var(--md-sys-color-on-surface)] px-1 mb-3 tracking-tight">
         Recommended For You
       </h2>
       <div className="flex overflow-x-auto gap-3 pb-2 hide-scrollbar -mx-1 px-1">

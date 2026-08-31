@@ -29,7 +29,7 @@ export default function ShowCard({ show, featured = false }: ShowCardProps) {
   return (
     <Link 
       href={linkPath} 
-      className="block flex-shrink-0 relative rounded-[var(--radius-lg)] overflow-hidden w-40 h-64 sm:w-44 sm:h-72 snap-center bg-[var(--md-sys-color-surface-container-low)] shadow-md hover:shadow-lg transition-shadow group border border-[var(--md-sys-color-outline-variant)]/30"
+      className="block flex-shrink-0 relative rounded-[var(--radius-lg)] overflow-hidden w-[140px] sm:w-[160px] aspect-[2/3] snap-center bg-[var(--md-sys-color-surface-container-low)] shadow-md hover:shadow-lg transition-shadow group border border-[var(--md-sys-color-outline-variant)]/30"
     >
       <Image
         src={imageUrl}

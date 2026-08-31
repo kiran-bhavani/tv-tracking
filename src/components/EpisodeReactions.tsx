@@ -123,8 +123,8 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
       
       {/* Section 1: Emotion Poll */}
       <div className="flex flex-col gap-3">
-        <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-accent" /> How did this episode make you feel?
+        <h4 className="font-bold text-[var(--md-sys-color-on-surface)] text-sm flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" /> How did this episode make you feel?
         </h4>
 
         <div className="grid grid-cols-5 gap-2">
@@ -140,14 +140,14 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
                 disabled={!user}
                 className={`flex flex-col items-center gap-1 p-2.5 rounded-2xl border transition-all relative overflow-hidden group ${
                   isSelected
-                    ? 'bg-accent/20 border-accent text-foreground scale-105 shadow-md'
-                    : 'bg-muted/30 border-border/60 hover:bg-muted text-muted-foreground'
+                    ? 'bg-[var(--md-sys-color-primary)]/20 border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-surface)] scale-105 shadow-md'
+                    : 'bg-[var(--md-sys-color-surface-container-highest)]/30 border-border/60 hover:bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]'
                 }`}
               >
                 <span className="text-2xl group-hover:scale-125 transition-transform">{item.emoji}</span>
                 <span className="text-[10px] font-bold truncate max-w-full">{item.label}</span>
                 {totalEmotionVotes > 0 && (
-                  <span className="text-[9px] font-black text-accent">{percent}%</span>
+                  <span className="text-[9px] font-black text-[var(--md-sys-color-primary)]">{percent}%</span>
                 )}
               </button>
             );
@@ -159,7 +159,7 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
       {cast && cast.length > 0 && (
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
+            <h4 className="font-bold text-[var(--md-sys-color-on-surface)] text-sm flex items-center gap-2">
               <Crown className="w-4 h-4 text-amber-400" /> Vote Episode MVP Character
             </h4>
             {winningCharId && (
@@ -181,8 +181,8 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
                   onClick={() => handleVoteCharacter(actor.id)}
                   className={`flex-shrink-0 w-20 snap-start flex flex-col items-center cursor-pointer group relative p-1.5 rounded-2xl border transition-all ${
                     isVoted
-                      ? 'bg-accent/20 border-accent scale-105 shadow-lg'
-                      : 'bg-muted/20 border-border/40 hover:bg-muted/50'
+                      ? 'bg-[var(--md-sys-color-primary)]/20 border-[var(--md-sys-color-primary)] scale-105 shadow-lg'
+                      : 'bg-[var(--md-sys-color-surface-container-highest)]/20 border-border/40 hover:bg-[var(--md-sys-color-surface-container-highest)]/50'
                   }`}
                 >
                   {/* Crown for winner */}
@@ -192,23 +192,23 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
                     </div>
                   )}
 
-                  <div className="w-14 h-14 rounded-full overflow-hidden relative mb-1.5 bg-muted border border-border group-hover:border-accent transition-colors">
+                  <div className="w-14 h-14 rounded-full overflow-hidden relative mb-1.5 bg-[var(--md-sys-color-surface-container-highest)] border border-border group-hover:border-[var(--md-sys-color-primary)] transition-colors">
                     {actor.profile_path ? (
                       <Image src={getImageUrl(actor.profile_path, 'w185')} alt={actor.name} fill className="object-cover" />
                     ) : (
-                      <User className="w-6 h-6 text-muted-foreground m-4" />
+                      <User className="w-6 h-6 text-[var(--md-sys-color-on-surface-variant)] m-4" />
                     )}
                   </div>
 
-                  <span className="text-[10px] font-bold text-foreground text-center truncate max-w-full leading-tight">
+                  <span className="text-[10px] font-bold text-[var(--md-sys-color-on-surface)] text-center truncate max-w-full leading-tight">
                     {actor.character || actor.name}
                   </span>
-                  <span className="text-[9px] text-muted-foreground text-center truncate max-w-full">
+                  <span className="text-[9px] text-[var(--md-sys-color-on-surface-variant)] text-center truncate max-w-full">
                     {actor.name}
                   </span>
 
                   {votes > 0 && (
-                    <span className="text-[9px] font-black text-accent mt-1">
+                    <span className="text-[9px] font-black text-[var(--md-sys-color-primary)] mt-1">
                       {votes} {votes === 1 ? 'vote' : 'votes'}
                     </span>
                   )}

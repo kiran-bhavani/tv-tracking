@@ -142,7 +142,7 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
 
               {/* Chevron */}
               <div className="text-[var(--md-sys-color-on-surface-variant)] flex items-center justify-center">
-                <span className="material-symbols-rounded text-[24px] transition-transform duration-300" style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>expand_more</span>
+                <span className="material-symbols-rounded text-[24px] transition-transform duration-[var(--motion-duration-medium2)]" style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>expand_more</span>
               </div>
             </div>
 
@@ -158,12 +158,12 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                   <div className="flex flex-col border-t border-border">
                     {isLoading && !seasonDetails ? (
                       <div className="flex justify-center py-6">
-                        <Loader2 className="w-6 h-6 animate-spin text-accent" />
+                        <Loader2 className="w-6 h-6 animate-spin text-[var(--md-sys-color-primary)]" />
                       </div>
                     ) : seasonDetails ? (
                       <>
                         {seasonDetails.overview && (
-                          <div className="px-4 pt-5 text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                          <div className="px-4 pt-5 text-sm text-[var(--md-sys-color-on-surface-variant)] leading-relaxed whitespace-pre-wrap">
                             {seasonDetails.overview}
                           </div>
                         )}
@@ -180,12 +180,12 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                               />
                             ))
                           ) : (
-                            <p className="text-center text-sm text-muted-foreground py-4">No episodes available.</p>
+                            <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)] py-4">No episodes available.</p>
                           )}
                         </div>
                       </>
                     ) : (
-                      <p className="text-center text-sm text-muted-foreground py-4">Failed to load season data.</p>
+                      <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)] py-4">Failed to load season data.</p>
                     )}
                   </div>
                 </motion.div>

@@ -60,7 +60,7 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <TopNav title="Profile" />
-        <div className="flex justify-center mt-20 text-muted-foreground">Loading...</div>
+        <div className="flex justify-center mt-20 text-[var(--md-sys-color-on-surface-variant)]">Loading...</div>
       </div>
     );
   }
@@ -297,23 +297,23 @@ export default function ProfilePage() {
                 whileHover={{ scale: 1.02 }}
                 className="group bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-5 shadow-sm hover:bg-[var(--md-sys-color-surface-container-high)] transition-all relative overflow-hidden"
               >
-                <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--md-sys-color-primary)]/5 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
                 
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex-1 mb-6">
-                    <h4 className="font-bold text-foreground text-lg mb-1">{list.name}</h4>
-                    <p className="text-sm text-muted-foreground line-clamp-2">{list.description}</p>
+                    <h4 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg mb-1">{list.name}</h4>
+                    <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] line-clamp-2">{list.description}</p>
                   </div>
                   
                   <div className="flex items-center justify-between mt-auto">
-                    <span className="text-xs font-bold text-accent bg-accent/10 px-3 py-1 rounded-full">
+                    <span className="text-xs font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10 px-3 py-1 rounded-full">
                       {list.shows.length} {list.shows.length === 1 ? 'item' : 'items'}
                     </span>
                     
                     <div className="flex gap-2">
                       <button 
                         onClick={() => setManagingList(list)}
-                        className="p-2 bg-muted hover:bg-muted/80 text-foreground rounded-full transition-colors flex items-center justify-center"
+                        className="p-2 bg-[var(--md-sys-color-surface-container-highest)] hover:bg-[var(--md-sys-color-surface-container-highest)]/80 text-[var(--md-sys-color-on-surface)] rounded-full transition-colors flex items-center justify-center"
                         title="Manage List"
                       >
                         <Edit3 className="w-4 h-4" />
@@ -322,10 +322,10 @@ export default function ProfilePage() {
                       <button 
                         onClick={() => handleShareList(list)}
                         disabled={sharingId === list.id}
-                        className="px-4 py-2 bg-accent text-accent-foreground text-xs font-bold rounded-full transition-all flex items-center gap-2 hover:bg-accent/90 disabled:opacity-70"
+                        className="px-4 py-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground text-xs font-bold rounded-full transition-all flex items-center gap-2 hover:bg-[var(--md-sys-color-primary)]/90 disabled:opacity-70"
                       >
                         {sharingId === list.id ? (
-                          <div className="w-4 h-4 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full animate-spin" />
+                          <div className="w-4 h-4 border-2 border-[var(--md-sys-color-primary)]-foreground/30 border-t-accent-foreground rounded-full animate-spin" />
                         ) : (
                           <Share className="w-4 h-4" />
                         )}
@@ -343,10 +343,10 @@ export default function ProfilePage() {
       <div className="px-4 py-8 flex flex-col items-center">
         {!user && (
           <>
-            <p className="text-sm text-muted-foreground mb-4 text-center">
+            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mb-4 text-center">
               Sign in to save your stats to the cloud and never lose your watchlist.
             </p>
-            <Link href="/login" className="px-8 py-3 bg-accent text-accent-foreground rounded-full font-bold shadow-lg block text-center">
+            <Link href="/login" className="px-8 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground rounded-full font-bold shadow-lg block text-center">
               Sign In
             </Link>
           </>

@@ -98,41 +98,41 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
       >
         <button
           onClick={onClose}
-          className="absolute -top-12 right-0 text-white/80 hover:text-white transition-colors p-2"
+          className="absolute -top-12 right-0 text-[var(--md-sys-color-on-surface)]/80 hover:text-[var(--md-sys-color-on-surface)] transition-colors p-2"
         >
           <X className="w-6 h-6" />
         </button>
 
         {/* 9:16 Aspect Ratio Wrapped Graphic Card */}
-        <div className="w-full aspect-[9/16] rounded-3xl overflow-hidden relative border border-accent/40 shadow-2xl flex flex-col justify-between p-6 select-none bg-gradient-to-br from-purple-950 via-background to-black">
+        <div className="w-full aspect-[9/16] rounded-3xl overflow-hidden relative border border-[var(--md-sys-color-primary)]/40 shadow-2xl flex flex-col justify-between p-6 select-none bg-gradient-to-br from-purple-950 via-background to-black">
           
           {/* Header */}
           <div className="flex items-center justify-between z-10">
-            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-              <Sparkles className="w-4 h-4 text-accent" />
-              <span className="text-xs font-black text-white tracking-wider">TV TIME WRAPPED</span>
+            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-[var(--md-sys-color-outline-variant)]">
+              <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
+              <span className="text-xs font-black text-[var(--md-sys-color-on-surface)] tracking-wider">TV TIME WRAPPED</span>
             </div>
-            <span className="text-[10px] font-bold text-accent bg-accent/20 border border-accent/30 px-2.5 py-1 rounded-full uppercase">
+            <span className="text-[10px] font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/20 border border-[var(--md-sys-color-primary)]/30 px-2.5 py-1 rounded-full uppercase">
               2026 Edition
             </span>
           </div>
 
           {/* Core Stats Overview */}
           <div className="z-10 flex flex-col items-center text-center gap-2 my-auto">
-            <span className="text-xs font-bold text-accent uppercase tracking-widest">
+            <span className="text-xs font-bold text-[var(--md-sys-color-primary)] uppercase tracking-widest">
               {userName}&apos;s Total Binge Time
             </span>
-            <h2 className="text-4xl font-black text-white leading-none drop-shadow-xl">
+            <h2 className="text-4xl font-black text-[var(--md-sys-color-on-surface)] leading-none drop-shadow-xl">
               {days > 0 ? `${days} Days, ${hours} Hours` : `${hours} Hours`}
             </h2>
 
-            <div className="flex gap-4 mt-2 bg-black/50 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10 text-xs font-bold">
-              <span className="text-white flex items-center gap-1">
-                <Tv className="w-3.5 h-3.5 text-accent" /> {totalEpisodesCount} Episodes
+            <div className="flex gap-4 mt-2 bg-black/50 backdrop-blur-md px-4 py-2 rounded-2xl border border-[var(--md-sys-color-outline-variant)] text-xs font-bold">
+              <span className="text-[var(--md-sys-color-on-surface)] flex items-center gap-1">
+                <Tv className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" /> {totalEpisodesCount} Episodes
               </span>
-              <span className="text-white/40">•</span>
-              <span className="text-white flex items-center gap-1">
-                <Film className="w-3.5 h-3.5 text-accent" /> {watchedMovieIds.length} Movies
+              <span className="text-[var(--md-sys-color-on-surface)]/40">•</span>
+              <span className="text-[var(--md-sys-color-on-surface)] flex items-center gap-1">
+                <Film className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" /> {watchedMovieIds.length} Movies
               </span>
             </div>
           </div>
@@ -140,13 +140,13 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
           {/* Top 4 Shows Poster Grid */}
           {topShows.length > 0 && (
             <div className="z-10 flex flex-col gap-2">
-              <span className="text-[10px] font-black text-white/70 uppercase tracking-widest text-center">
+              <span className="text-[10px] font-black text-[var(--md-sys-color-on-surface)]/70 uppercase tracking-widest text-center">
                 Top Binge Shows
               </span>
               <div className="grid grid-cols-4 gap-2">
                 {topShows.map(({ show, watchedCount }) => (
                   <div key={show.id} className="flex flex-col items-center gap-1">
-                    <div className="w-full aspect-[2/3] relative rounded-xl overflow-hidden border border-white/20 shadow-md bg-muted">
+                    <div className="w-full aspect-[2/3] relative rounded-xl overflow-hidden border border-[var(--md-sys-color-outline-variant)] shadow-md bg-[var(--md-sys-color-surface-container-highest)]">
                       <Image
                         src={getImageUrl(show.poster_path, 'w185')}
                         alt={show.name}
@@ -154,7 +154,7 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
                         className="object-cover"
                       />
                     </div>
-                    <span className="text-[9px] font-bold text-white truncate max-w-full">
+                    <span className="text-[9px] font-bold text-[var(--md-sys-color-on-surface)] truncate max-w-full">
                       {show.name}
                     </span>
                   </div>
@@ -164,8 +164,8 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
           )}
 
           {/* Bottom Branding */}
-          <div className="z-10 flex items-center justify-center bg-black/60 backdrop-blur-md border border-white/10 rounded-2xl py-2.5 px-4 text-center mt-3">
-            <span className="text-[11px] font-bold text-white/80">
+          <div className="z-10 flex items-center justify-center bg-black/60 backdrop-blur-md border border-[var(--md-sys-color-outline-variant)] rounded-2xl py-2.5 px-4 text-center mt-3">
+            <span className="text-[11px] font-bold text-[var(--md-sys-color-on-surface)]/80">
               Track your stats on tv-tracking.vercel.app
             </span>
           </div>
@@ -174,7 +174,7 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
         {/* Share Button */}
         <button
           onClick={handleShare}
-          className="w-full bg-accent text-accent-foreground font-bold text-sm py-3 rounded-2xl shadow-xl hover:bg-accent/90 transition-all flex items-center justify-center gap-2"
+          className="w-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground font-bold text-sm py-3 rounded-2xl shadow-xl hover:bg-[var(--md-sys-color-primary)]/90 transition-all flex items-center justify-center gap-2"
         >
           <Share2 className="w-4 h-4" />
           {copied ? 'Link Copied!' : 'Share Wrapped Story'}

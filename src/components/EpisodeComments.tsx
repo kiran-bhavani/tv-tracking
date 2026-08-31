@@ -45,7 +45,7 @@ function CommentItem({ comment }: { comment: any }) {
           )}
         </div>
         
-        <div className={`relative transition-all duration-300 ${!revealed ? 'cursor-pointer group' : ''}`} onClick={() => !revealed && setRevealed(true)}>
+        <div className={`relative transition-all duration-[var(--motion-duration-medium2)] ${!revealed ? 'cursor-pointer group' : ''}`} onClick={() => !revealed && setRevealed(true)}>
           <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
             {comment.text && (
               <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed bg-[var(--md-sys-color-surface-container)] p-3 rounded-[var(--radius-lg)] rounded-tl-none inline-block border border-[var(--md-sys-color-outline-variant)]/50 break-words max-w-full">

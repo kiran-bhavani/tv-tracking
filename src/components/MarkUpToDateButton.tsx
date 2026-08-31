@@ -36,19 +36,19 @@ function ConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
-        className="relative w-full max-w-sm bg-card border border-white/10 rounded-3xl p-6 shadow-2xl">
-        <div className="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center mb-4 mx-auto">
-          <CheckCircle2 className="w-7 h-7 text-accent" />
+        className="relative w-full max-w-sm bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-3xl p-6 shadow-2xl">
+        <div className="w-14 h-14 rounded-2xl bg-[var(--md-sys-color-primary)]/10 flex items-center justify-center mb-4 mx-auto">
+          <CheckCircle2 className="w-7 h-7 text-[var(--md-sys-color-primary)]" />
         </div>
         <h3 className="text-xl font-black text-center mb-2">Mark Up To Date?</h3>
-        <p className="text-sm text-muted-foreground text-center mb-6 leading-relaxed">
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] text-center mb-6 leading-relaxed">
           Are you sure you want to mark ALL episodes of this show as watched? This will update your progress.
         </p>
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 py-3 bg-muted font-bold rounded-xl text-sm hover:bg-muted/80 transition-colors">
+          <button onClick={onCancel} className="flex-1 py-3 bg-[var(--md-sys-color-surface-container-highest)] font-bold rounded-xl text-sm hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-colors">
             Cancel
           </button>
-          <button onClick={onConfirm} className="flex-1 py-3 bg-accent text-white font-bold rounded-xl text-sm hover:bg-accent/90 transition-colors">
+          <button onClick={onConfirm} className="flex-1 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold rounded-xl text-sm hover:bg-[var(--md-sys-color-primary)]/90 transition-colors">
             Confirm
           </button>
         </div>
@@ -101,11 +101,11 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
       <button
         onClick={() => setShowConfirm(true)}
         disabled={isLoading}
-        className="w-14 h-14 flex-shrink-0 flex items-center justify-center bg-muted border border-border rounded-2xl shadow-lg hover:bg-muted/80 transition-all active:scale-95"
+        className="w-14 h-14 flex-shrink-0 flex items-center justify-center bg-[var(--md-sys-color-surface-container-highest)] border border-border rounded-2xl shadow-lg hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-all active:scale-95"
         aria-label="Mark all episodes up to date"
         title="Mark All Episodes Up to Date"
       >
-        {isLoading ? <Loader2 className="w-6 h-6 animate-spin text-accent" /> : <CheckCheck className="w-6 h-6 text-accent" />}
+        {isLoading ? <Loader2 className="w-6 h-6 animate-spin text-[var(--md-sys-color-primary)]" /> : <CheckCheck className="w-6 h-6 text-[var(--md-sys-color-primary)]" />}
       </button>
 
       <AnimatePresence>

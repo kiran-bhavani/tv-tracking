@@ -41,14 +41,14 @@ export default function MdlBadges({ title, originalLanguage }: MdlBadgesProps) {
 
         {/* Native Title */}
         {mdlData?.nativeTitle && (
-          <div className="px-3 py-1 bg-card border border-border/80 text-foreground/80 rounded-full text-xs font-bold">
+          <div className="px-3 py-1 bg-[var(--md-sys-color-surface-container)] border border-border/80 text-[var(--md-sys-color-on-surface)]/80 rounded-full text-xs font-bold">
             {mdlData.nativeTitle}
           </div>
         )}
 
         {/* Subtitles Badge */}
         {subData && (
-          <div className="flex items-center gap-1.5 px-3 py-1 bg-accent/15 border border-accent/30 text-accent rounded-full text-xs font-bold shadow-sm">
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 text-[var(--md-sys-color-primary)] rounded-full text-xs font-bold shadow-sm">
             <MessageSquare className="w-3.5 h-3.5" />
             <span>Subs: {subData.availableLanguages.slice(0, 3).join(', ')}{subData.availableLanguages.length > 3 ? ` +${subData.availableLanguages.length - 3}` : ''}</span>
           </div>
@@ -58,13 +58,13 @@ export default function MdlBadges({ title, originalLanguage }: MdlBadgesProps) {
       {/* Tropes / Tags Pills */}
       {mdlData?.tags && mdlData.tags.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mr-1 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-accent" /> Tropes:
+          <span className="text-[10px] font-black uppercase text-[var(--md-sys-color-on-surface-variant)] tracking-wider mr-1 flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[var(--md-sys-color-primary)]" /> Tropes:
           </span>
           {mdlData.tags.map((tag) => (
             <span
               key={tag}
-              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-muted/60 border border-border text-muted-foreground hover:text-foreground transition-colors"
+              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--md-sys-color-surface-container-highest)]/60 border border-border text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors"
             >
               {tag}
             </span>

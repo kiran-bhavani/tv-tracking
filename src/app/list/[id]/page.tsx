@@ -62,7 +62,7 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-accent" />
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
       </div>
     );
   }
@@ -72,7 +72,7 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
       <div className="min-h-screen bg-background">
         <TopNav title="List Not Found" />
         <div className="flex flex-col items-center justify-center mt-32 px-6 text-center">
-          <p className="text-muted-foreground">{error}</p>
+          <p className="text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
         </div>
       </div>
     );
@@ -83,13 +83,13 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
       <TopNav title="Shared List" />
 
       {/* Header */}
-      <div className="px-6 pt-8 pb-6 border-b border-border bg-card/30">
+      <div className="px-6 pt-8 pb-6 border-b border-border bg-[var(--md-sys-color-surface-container)]/30">
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-2"
         >
-          <h1 className="text-3xl font-black text-foreground">
+          <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)]">
             {listData.name}
           </h1>
           {listData.isRanked && (
@@ -104,7 +104,7 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-muted-foreground mt-2"
+            className="text-[var(--md-sys-color-on-surface-variant)] mt-2"
           >
             {listData.description}
           </motion.p>
@@ -116,13 +116,13 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
           transition={{ delay: 0.2 }}
           className="flex items-center justify-between mt-6"
         >
-          <div className="text-sm font-bold text-accent">
+          <div className="text-sm font-bold text-[var(--md-sys-color-primary)]">
             Curated by {listData.authorName || 'a TV Time User'}
           </div>
           
           <button 
             onClick={handleShare}
-            className="flex items-center gap-2 px-4 py-2 bg-accent/20 text-accent rounded-full text-sm font-bold hover:bg-accent/30 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-sm font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
           >
             <Share2 className="w-4 h-4" />
             {copied ? 'Copied!' : 'Share'}
@@ -133,7 +133,7 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
       {/* Grid */}
       <div className="p-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 mt-4">
         {shows.length === 0 ? (
-          <div className="col-span-full text-center text-muted-foreground py-10">
+          <div className="col-span-full text-center text-[var(--md-sys-color-on-surface-variant)] py-10">
             This list is empty.
           </div>
         ) : (
@@ -156,8 +156,8 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
                       : idx === 1 
                       ? 'bg-slate-300 text-black border-white' 
                       : idx === 2 
-                      ? 'bg-amber-700 text-white border-amber-500' 
-                      : 'bg-black/80 text-white border-white/20'
+                      ? 'bg-amber-700 text-[var(--md-sys-color-on-surface)] border-amber-500' 
+                      : 'bg-black/80 text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)]'
                   }`}
                 >
                   #{idx + 1}

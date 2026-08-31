@@ -45,7 +45,7 @@ export default function RegionalTrending({ isMovie }: { isMovie: boolean }) {
   return (
     <section>
       <div className="px-4 mb-3 flex justify-between items-end">
-        <h2 className="text-xl font-bold text-foreground">
+        <h2 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">
           Trending in {getCountryName(countryCode)}
         </h2>
       </div>

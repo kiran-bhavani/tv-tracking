@@ -52,19 +52,19 @@ export default function OverviewText({
 
   return (
     <div className="px-4 mt-8">
-      <h3 className="text-lg font-bold text-foreground mb-2 flex items-center gap-2">
+      <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] mb-2 flex items-center gap-2">
         Overview
-        {generatedSource === 'ai' && <span className="text-[10px] bg-accent/20 text-accent px-1.5 py-0.5 rounded flex items-center gap-1"><Sparkles className="w-3 h-3"/> AI Generated</span>}
+        {generatedSource === 'ai' && <span className="text-[10px] bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] px-1.5 py-0.5 rounded flex items-center gap-1"><Sparkles className="w-3 h-3"/> AI Generated</span>}
         {generatedSource === 'wikipedia' && <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded flex items-center gap-1"><BookOpen className="w-3 h-3"/> Wikipedia</span>}
       </h3>
       
       {needsGeneration ? (
-        <div className="bg-muted/30 border border-border rounded-xl p-4 flex flex-col items-center text-center gap-3 mt-2">
-          <p className="text-sm text-muted-foreground">No description available for this title.</p>
+        <div className="bg-[var(--md-sys-color-surface-container-highest)]/30 border border-border rounded-xl p-4 flex flex-col items-center text-center gap-3 mt-2">
+          <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">No description available for this title.</p>
           <button 
             onClick={handleGenerate}
             disabled={generating}
-            className="bg-accent text-background font-bold text-sm px-4 py-2 rounded-full flex items-center gap-2 hover:bg-accent/90 transition-colors disabled:opacity-50"
+            className="bg-[var(--md-sys-color-primary)] text-background font-bold text-sm px-4 py-2 rounded-full flex items-center gap-2 hover:bg-[var(--md-sys-color-primary)]/90 transition-colors disabled:opacity-50"
           >
             {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {generating ? "Searching the web & AI..." : "Generate Overview"}
@@ -72,7 +72,7 @@ export default function OverviewText({
         </div>
       ) : (
         <>
-          <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
+          <p className="text-[var(--md-sys-color-on-surface-variant)] text-sm leading-relaxed whitespace-pre-wrap">
             {text || "No overview available."}
           </p>
           {showTranslate && (

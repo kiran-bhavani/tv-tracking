@@ -149,7 +149,7 @@ export default function MoviesWatchlistPage() {
           {/* Premium Roulette Action Button */}
           <button
             onClick={() => setShowRoulette(true)}
-            className="w-9 h-9 rounded-full bg-accent/20 border border-accent/40 text-accent flex items-center justify-center transition-all active:scale-95 shadow-sm shadow-accent/10 hover:bg-accent hover:text-black flex-shrink-0"
+            className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary)]/20 border border-[var(--md-sys-color-primary)]/40 text-[var(--md-sys-color-primary)] flex items-center justify-center transition-all active:scale-95 shadow-sm shadow-[var(--md-sys-color-primary)]/10 hover:bg-[var(--md-sys-color-primary)] hover:text-black flex-shrink-0"
             title="Spin Movie Roulette"
             aria-label="Spin Movie Roulette"
           >
@@ -160,26 +160,26 @@ export default function MoviesWatchlistPage() {
       
       <div className="px-4 py-4 flex flex-col gap-4">
         {!mounted ? (
-          <div className="text-center text-muted-foreground py-10">Loading...</div>
+          <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-10">Loading...</div>
         ) : (
           <>
             {(() => {
               const currentList = activeTab === 'watchlist' ? activeMovies : finishedMovies;
               if (currentList.length === 0) {
                 return (
-                  <div className="ios-glass rounded-3xl p-8 my-6 text-center flex flex-col items-center gap-3 border border-white/10 shadow-2xl">
-                    <div className="w-16 h-16 rounded-full bg-accent/15 border border-accent/30 flex items-center justify-center text-accent mb-1 shadow-lg shadow-accent/10">
+                  <div className="ios-glass rounded-3xl p-8 my-6 text-center flex flex-col items-center gap-3 border border-[var(--md-sys-color-outline-variant)] shadow-2xl">
+                    <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1 shadow-lg shadow-[var(--md-sys-color-primary)]/10">
                       <Film className="w-8 h-8" />
                     </div>
-                    <h3 className="text-xl font-black text-white">
+                    <h3 className="text-xl font-black text-[var(--md-sys-color-on-surface)]">
                       {activeTab === 'watchlist' ? 'No Active Movies!' : 'No Watched Movies Yet!'}
                     </h3>
-                    <p className="text-sm text-zinc-400 max-w-xs leading-relaxed">
+                    <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] max-w-xs leading-relaxed">
                       {activeTab === 'watchlist'
                         ? 'Start building your movie watchlist to keep track of films you want to watch.'
                         : 'Mark movies as watched to save them in your completed history.'}
                     </p>
-                    <Link href="/discover?type=movie" className="mt-3 px-6 py-3 bg-accent text-accent-foreground rounded-full font-black text-sm transition-all shadow-lg shadow-accent/20 hover:bg-accent/90 active:scale-95">
+                    <Link href="/discover?type=movie" className="mt-3 px-6 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground rounded-full font-black text-sm transition-all shadow-lg shadow-[var(--md-sys-color-primary)]/20 hover:bg-[var(--md-sys-color-primary)]/90 active:scale-95">
                       + Discover Movies
                     </Link>
                   </div>
@@ -190,9 +190,9 @@ export default function MoviesWatchlistPage() {
                 /* Poster Grid View */
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
                   {currentList.map(show => (
-                    <div key={show.id} className="group relative flex flex-col rounded-xl overflow-hidden bg-card border border-border shadow-md">
-                      <Link href={`/movie/${show.id}`} className="aspect-[2/3] relative w-full bg-muted overflow-hidden">
-                        <Image src={getImageUrl(show.poster_path)} alt={show.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <div key={show.id} className="group relative flex flex-col rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container)] border border-border shadow-md">
+                      <Link href={`/movie/${show.id}`} className="aspect-[2/3] relative w-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden">
+                        <Image src={getImageUrl(show.poster_path)} alt={show.name} fill className="object-cover group-hover:scale-105 transition-transform duration-[var(--motion-duration-medium2)]" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                         
                         <button
@@ -203,7 +203,7 @@ export default function MoviesWatchlistPage() {
                           title={isMovieWatched(show.id) ? "Mark as unwatched" : "Mark movie as watched"}
                           className={`absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-all ${
                             isMovieWatched(show.id)
-                              ? 'bg-accent/20 border border-accent/40 text-accent hover:bg-accent hover:text-black'
+                              ? 'bg-[var(--md-sys-color-primary)]/20 border border-[var(--md-sys-color-primary)]/40 text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-black'
                               : 'bg-emerald-500 text-black shadow-emerald-500/30 opacity-95 hover:scale-110 active:scale-95'
                           }`}
                         >
@@ -212,7 +212,7 @@ export default function MoviesWatchlistPage() {
                       </Link>
 
                       <div className="p-2 flex flex-col justify-between flex-1">
-                        <Link href={`/movie/${show.id}`} className="font-bold text-foreground text-xs leading-tight line-clamp-1 group-hover:text-accent transition-colors">
+                        <Link href={`/movie/${show.id}`} className="font-bold text-[var(--md-sys-color-on-surface)] text-xs leading-tight line-clamp-1 group-hover:text-[var(--md-sys-color-primary)] transition-colors">
                           {show.name}
                         </Link>
                       </div>
@@ -229,18 +229,18 @@ export default function MoviesWatchlistPage() {
                       initial={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9, x: -100 }}
                       transition={{ duration: 0.3 }}
-                      className="bg-card/40 backdrop-blur-md rounded-2xl overflow-hidden flex shadow-xl border border-white/5 group"
+                      className="bg-[var(--md-sys-color-surface-container)]/40 backdrop-blur-md rounded-2xl overflow-hidden flex shadow-xl border border-[var(--md-sys-color-outline-variant)] group"
                     >
-                      <Link href={`/movie/${show.id}`} className="w-28 relative flex-shrink-0 bg-muted">
-                        <Image src={getImageUrl(show.poster_path)} alt={show.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <Link href={`/movie/${show.id}`} className="w-28 relative flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)]">
+                        <Image src={getImageUrl(show.poster_path)} alt={show.name} fill className="object-cover group-hover:scale-105 transition-transform duration-[var(--motion-duration-long2)]" />
                       </Link>
                       
                       <div className="flex-1 flex flex-col min-w-0">
                         <div className="p-4 flex gap-3 h-full">
                           <Link href={`/movie/${show.id}`} className="flex-1 min-w-0 flex flex-col justify-center">
-                            <h3 className="font-bold text-white text-base leading-tight truncate group-hover:text-accent transition-colors">{show.name}</h3>
-                            <p className="text-[11px] tracking-wide uppercase text-accent font-semibold mt-1.5">Movie</p>
-                            <p className="text-xs text-white/50 font-medium truncate mt-0.5">
+                            <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-base leading-tight truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors">{show.name}</h3>
+                            <p className="text-[11px] tracking-wide uppercase text-[var(--md-sys-color-primary)] font-semibold mt-1.5">Movie</p>
+                            <p className="text-xs text-[var(--md-sys-color-on-surface)]/50 font-medium truncate mt-0.5">
                               {isMovieWatched(show.id) ? '✓ Completed' : 'Ready to watch'}
                             </p>
                           </Link>
@@ -252,8 +252,8 @@ export default function MoviesWatchlistPage() {
                               title={isMovieWatched(show.id) ? "Mark as unwatched" : "Mark movie as watched"}
                               className={`w-10 h-10 rounded-full flex justify-center items-center border transition-all active:scale-95 shadow-sm ${
                                 isMovieWatched(show.id)
-                                  ? 'bg-accent/15 border-accent/30 text-accent hover:bg-white/10 hover:text-white'
-                                  : 'bg-muted border-border text-foreground hover:bg-emerald-500/20 hover:border-emerald-500/50 hover:text-emerald-400'
+                                  ? 'bg-[var(--md-sys-color-primary)]/15 border-[var(--md-sys-color-primary)]/30 text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container-highest)] hover:text-[var(--md-sys-color-on-surface)]'
+                                  : 'bg-[var(--md-sys-color-surface-container-highest)] border-border text-[var(--md-sys-color-on-surface)] hover:bg-emerald-500/20 hover:border-emerald-500/50 hover:text-emerald-400'
                               }`}
                             >
                               {isMovieWatched(show.id) ? <Check className="w-5 h-5 stroke-[2.5]" /> : <Plus className="w-5 h-5 stroke-[2.5]" />}
@@ -262,7 +262,7 @@ export default function MoviesWatchlistPage() {
                             <button 
                               onClick={() => removeFromWatchlist(show.id)}
                               title="Remove from watchlist"
-                              className="w-10 h-10 bg-white/5 rounded-full flex justify-center items-center border border-white/10 text-white/50 hover:bg-red-500/80 hover:text-white hover:border-red-500 transition-all"
+                              className="w-10 h-10 bg-[var(--md-sys-color-surface-container-highest)] rounded-full flex justify-center items-center border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]/50 hover:bg-red-500/80 hover:text-[var(--md-sys-color-on-surface)] hover:border-red-500 transition-all"
                             >
                               <X className="w-4 h-4" />
                             </button>

@@ -21,8 +21,8 @@ export default function WatchProviders({ providersData, countryCode: overrideCou
   
   if (!countryData) {
     return (
-      <div className="bg-card border border-white/5 rounded-2xl p-4 shadow-lg text-center text-sm text-muted-foreground mt-4">
-        Not currently available to stream in <span className="font-bold text-foreground">{countryCode}</span>.
+      <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-2xl p-4 shadow-lg text-center text-sm text-[var(--md-sys-color-on-surface-variant)] mt-4">
+        Not currently available to stream in <span className="font-bold text-[var(--md-sys-color-on-surface)]">{countryCode}</span>.
       </div>
     );
   }
@@ -41,7 +41,7 @@ export default function WatchProviders({ providersData, countryCode: overrideCou
 
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{title}</span>
+        <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">{title}</span>
         <div className="flex flex-wrap gap-3">
           {uniqueProviders.map((provider: any) => (
             <div 
@@ -63,15 +63,15 @@ export default function WatchProviders({ providersData, countryCode: overrideCou
   };
 
   return (
-    <div className="bg-muted/50 rounded-2xl p-5 border border-border/50 backdrop-blur-sm mt-6">
+    <div className="bg-[var(--md-sys-color-surface-container-highest)]/50 rounded-2xl p-5 border border-border/50 backdrop-blur-sm mt-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-foreground text-lg">Where to Watch</h3>
+        <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg">Where to Watch</h3>
         {link && (
           <a 
             href={link} 
             target="_blank" 
             rel="noopener noreferrer"
-            className="text-xs text-accent hover:text-accent/80 flex items-center transition-colors font-medium"
+            className="text-xs text-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-primary)]/80 flex items-center transition-colors font-medium"
           >
             Powered by JustWatch <ExternalLink className="w-3 h-3 ml-1" />
           </a>

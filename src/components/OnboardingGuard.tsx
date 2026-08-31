@@ -31,7 +31,7 @@ export default function OnboardingGuard({ children }: { children: React.ReactNod
   if (!isMounted || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-accent" />
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
       </div>
     );
   }
@@ -40,7 +40,7 @@ export default function OnboardingGuard({ children }: { children: React.ReactNod
   if (user && !onboardingComplete && pathname !== '/onboarding') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-accent" />
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
       </div>
     );
   }

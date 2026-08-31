@@ -135,14 +135,14 @@ function ConfirmDeleteModal({ onConfirm, onCancel }: { onConfirm: () => void; on
           <span className="material-symbols-rounded text-[28px] text-[var(--md-sys-color-error)]">delete</span>
         </div>
         <h3 className="text-xl font-medium text-center mb-2 text-[var(--md-sys-color-on-surface)]">Delete Account?</h3>
-        <p className="text-sm text-muted-foreground text-center mb-6 leading-relaxed">
+        <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] text-center mb-6 leading-relaxed">
           This cannot be undone. Your watchlist, episodes, and lists will be permanently erased.
         </p>
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 py-3 bg-muted font-bold rounded-xl text-sm hover:bg-muted/80 transition-colors">
+          <button onClick={onCancel} className="flex-1 py-3 bg-[var(--md-sys-color-surface-container-highest)] font-bold rounded-xl text-sm hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-colors">
             Cancel
           </button>
-          <button onClick={onConfirm} className="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl text-sm hover:bg-red-600 transition-colors">
+          <button onClick={onConfirm} className="flex-1 py-3 bg-red-500 text-[var(--md-sys-color-on-surface)] font-bold rounded-xl text-sm hover:bg-red-600 transition-colors">
             Delete
           </button>
         </div>
@@ -327,7 +327,7 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background pb-32">
       {/* Ambient glow */}
-      <div className="pointer-events-none fixed top-0 right-0 w-64 h-64 rounded-full bg-accent/5 blur-[80px] -mr-20 -mt-20" />
+      <div className="pointer-events-none fixed top-0 right-0 w-64 h-64 rounded-full bg-[var(--md-sys-color-primary)]/5 blur-[80px] -mr-20 -mt-20" />
 
       {/* Toast */}
       <AnimatePresence>
@@ -335,7 +335,7 @@ export default function SettingsPage() {
       </AnimatePresence>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-white/5 px-4 py-3 flex items-center gap-3">
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-center gap-3">
         <button 
           onClick={() => router.back()}
           className="w-12 h-12 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-all active:scale-95"
@@ -528,7 +528,7 @@ export default function SettingsPage() {
         {/* Footer & Attributions */}
         <div className="pt-6 pb-12 flex flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-3 w-full max-w-xs opacity-60 hover:opacity-100 transition-opacity">
-            <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Data Providers</p>
+            <p className="text-[10px] font-bold tracking-widest text-[var(--md-sys-color-on-surface-variant)] uppercase">Data Providers</p>
             <div className="flex items-center justify-center gap-6 w-full">
               {/* TMDB Attribution */}
               <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center">
@@ -538,21 +538,21 @@ export default function SettingsPage() {
               <a href="https://trakt.tv" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center">
                 {/* Fallback to text if the image is missing, but setup for the official dark mode logo */}
                 <div className="flex items-center gap-1.5">
-                  <div className="w-4 h-4 rounded-md bg-[#ED1C24] flex items-center justify-center text-white font-bold text-[10px]">t</div>
-                  <span className="font-bold text-foreground text-sm tracking-tight">trakt.</span>
+                  <div className="w-4 h-4 rounded-md bg-[#ED1C24] flex items-center justify-center text-[var(--md-sys-color-on-surface)] font-bold text-[10px]">t</div>
+                  <span className="font-bold text-[var(--md-sys-color-on-surface)] text-sm tracking-tight">trakt.</span>
                 </div>
               </a>
             </div>
-            <p className="text-[10px] text-muted-foreground/70 text-center leading-tight mt-2 px-4">
+            <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]/70 text-center leading-tight mt-2 px-4">
               This product uses the TMDB API but is not endorsed or certified by TMDB. Premium metadata provided by Trakt.tv and OMDb.
             </p>
           </div>
 
           <div className="text-center">
-            <p className="text-[11px] text-muted-foreground/50 font-medium">
+            <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]/50 font-medium">
               TV Time Tracker · v1.0.0
             </p>
-            <p className="text-[11px] text-muted-foreground/30 mt-0.5">
+            <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]/30 mt-0.5">
               Made with ❤️ using Next.js & Firebase
             </p>
           </div>

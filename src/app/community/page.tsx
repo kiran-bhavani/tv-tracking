@@ -46,7 +46,7 @@ function FeedItem({ comment, index }: { comment: any, index: number }) {
           </Link>
         </div>
         
-        <div className={`relative transition-all duration-300 ${!revealed ? 'cursor-pointer group mt-1' : 'mt-1'}`} onClick={() => !revealed && setRevealed(true)}>
+        <div className={`relative transition-all duration-[var(--motion-duration-medium2)] ${!revealed ? 'cursor-pointer group mt-1' : 'mt-1'}`} onClick={() => !revealed && setRevealed(true)}>
           <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
             {comment.text && (
               <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed break-words">

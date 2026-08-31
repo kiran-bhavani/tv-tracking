@@ -27,7 +27,7 @@ export default function VideoPlayerModal({ videoKey, onClose }: VideoPlayerModal
     >
       <button 
         onClick={onClose}
-        className="absolute top-6 right-6 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors z-50"
+        className="absolute top-6 right-6 w-10 h-10 bg-[var(--md-sys-color-surface-container-highest)] hover:bg-[var(--md-sys-color-surface-container-highest)] rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] transition-colors z-50"
       >
         <X className="w-6 h-6" />
       </button>

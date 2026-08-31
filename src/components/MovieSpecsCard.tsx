@@ -36,11 +36,11 @@ export default function MovieSpecsCard({ movie }: MovieSpecsCardProps) {
 
   return (
     <div className="px-4 mt-6">
-      <div className="bg-muted/40 border border-border/60 rounded-2xl p-5 flex flex-col gap-4 shadow-sm">
+      <div className="bg-[var(--md-sys-color-surface-container-highest)]/40 border border-border/60 rounded-2xl p-5 flex flex-col gap-4 shadow-sm">
         
         {/* Tagline */}
         {movie.tagline && (
-          <p className="text-center italic text-sm text-accent font-medium leading-relaxed px-2 border-b border-border/40 pb-3">
+          <p className="text-center italic text-sm text-[var(--md-sys-color-primary)] font-medium leading-relaxed px-2 border-b border-border/40 pb-3">
             &ldquo;{movie.tagline}&rdquo;
           </p>
         )}
@@ -49,18 +49,18 @@ export default function MovieSpecsCard({ movie }: MovieSpecsCardProps) {
         {hasFinancials && (
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-background/60 rounded-xl p-3 border border-border/40 flex flex-col">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-on-surface-variant)] flex items-center gap-1">
                 <DollarSign className="w-3 h-3 text-emerald-400" /> Budget
               </span>
-              <span className="text-sm font-black text-foreground mt-0.5">{formatCurrency(budget)}</span>
+              <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] mt-0.5">{formatCurrency(budget)}</span>
             </div>
 
             <div className="bg-background/60 rounded-xl p-3 border border-border/40 flex flex-col">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-on-surface-variant)] flex items-center gap-1">
                 <Award className="w-3 h-3 text-amber-400" /> Revenue
               </span>
               <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="text-sm font-black text-foreground">{formatCurrency(revenue)}</span>
+                <span className="text-sm font-black text-[var(--md-sys-color-on-surface)]">{formatCurrency(revenue)}</span>
                 {profitMultiplier && Number(profitMultiplier) > 1 && (
                   <span className="text-[10px] font-bold text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
                     {profitMultiplier}x
@@ -74,7 +74,7 @@ export default function MovieSpecsCard({ movie }: MovieSpecsCardProps) {
         {/* Crew Highlights (Director & Writer) */}
         {hasCrew && (
           <div className="flex flex-col gap-2 pt-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Filmmakers</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-on-surface-variant)]">Filmmakers</span>
             <div className="flex flex-wrap gap-3">
               {directors.map((director: any) => (
                 <Link 
@@ -82,16 +82,16 @@ export default function MovieSpecsCard({ movie }: MovieSpecsCardProps) {
                   href={`/person/${director.id}`}
                   className="flex items-center gap-2.5 bg-background/80 hover:bg-background px-3 py-2 rounded-xl border border-border/50 group transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-full bg-muted overflow-hidden relative flex-shrink-0 border border-border">
+                  <div className="w-8 h-8 rounded-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden relative flex-shrink-0 border border-border">
                     {director.profile_path ? (
                       <Image src={getImageUrl(director.profile_path, 'w185')} alt={director.name} fill className="object-cover" />
                     ) : (
-                      <UserCheck className="w-4 h-4 text-muted-foreground m-2" />
+                      <UserCheck className="w-4 h-4 text-[var(--md-sys-color-on-surface-variant)] m-2" />
                     )}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xs font-bold text-foreground group-hover:text-accent transition-colors">{director.name}</span>
-                    <span className="text-[10px] text-muted-foreground font-medium">Director</span>
+                    <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)] group-hover:text-[var(--md-sys-color-primary)] transition-colors">{director.name}</span>
+                    <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-medium">Director</span>
                   </div>
                 </Link>
               ))}
@@ -102,16 +102,16 @@ export default function MovieSpecsCard({ movie }: MovieSpecsCardProps) {
                   href={`/person/${writer.id}`}
                   className="flex items-center gap-2.5 bg-background/80 hover:bg-background px-3 py-2 rounded-xl border border-border/50 group transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-full bg-muted overflow-hidden relative flex-shrink-0 border border-border">
+                  <div className="w-8 h-8 rounded-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden relative flex-shrink-0 border border-border">
                     {writer.profile_path ? (
                       <Image src={getImageUrl(writer.profile_path, 'w185')} alt={writer.name} fill className="object-cover" />
                     ) : (
-                      <UserCheck className="w-4 h-4 text-muted-foreground m-2" />
+                      <UserCheck className="w-4 h-4 text-[var(--md-sys-color-on-surface-variant)] m-2" />
                     )}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xs font-bold text-foreground group-hover:text-accent transition-colors">{writer.name}</span>
-                    <span className="text-[10px] text-muted-foreground font-medium">Writer</span>
+                    <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)] group-hover:text-[var(--md-sys-color-primary)] transition-colors">{writer.name}</span>
+                    <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-medium">Writer</span>
                   </div>
                 </Link>
               ))}

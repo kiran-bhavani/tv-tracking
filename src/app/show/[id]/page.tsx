@@ -91,7 +91,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
       <div className="px-4 -mt-20 relative z-10 flex gap-4">
         {/* Poster */}
-        <div className="w-28 h-40 flex-shrink-0 rounded-lg overflow-hidden border border-border shadow-2xl relative bg-muted">
+        <div className="w-28 h-40 flex-shrink-0 rounded-lg overflow-hidden border border-border shadow-2xl relative bg-[var(--md-sys-color-surface-container-highest)]">
           <Image src={posterUrl} alt={show.name} fill className="object-cover" priority />
         </div>
         
@@ -104,17 +104,17 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                   <Image src={getImageUrl(primaryNetwork.logo_path, 'w92')} alt={primaryNetwork.name} fill className="object-contain object-left" />
                 </div>
               ) : (
-                <span className="text-[10px] uppercase font-black text-accent bg-accent/10 px-2 py-0.5 rounded border border-accent/20">
+                <span className="text-[10px] uppercase font-black text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10 px-2 py-0.5 rounded border border-[var(--md-sys-color-primary)]/20">
                   {primaryNetwork.name}
                 </span>
               )}
             </div>
           )}
 
-          <h1 className="text-2xl font-black text-foreground leading-tight truncate">{show.name}</h1>
+          <h1 className="text-2xl font-black text-[var(--md-sys-color-on-surface)] leading-tight truncate">{show.name}</h1>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-muted-foreground">
-            <span className="flex items-center gap-1 text-accent">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)]">
+            <span className="flex items-center gap-1 text-[var(--md-sys-color-primary)]">
               <Star className="w-4 h-4 fill-current" />
               {show.vote_average.toFixed(1)}
               {imdbRating && ` • IMDb ${imdbRating}`}
@@ -122,7 +122,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
             {tvRating && (
               <>
                 <span>•</span>
-                <span className="text-[10px] font-black border border-border px-1.5 py-0.5 rounded text-foreground">
+                <span className="text-[10px] font-black border border-border px-1.5 py-0.5 rounded text-[var(--md-sys-color-on-surface)]">
                   {tvRating}
                 </span>
               </>
@@ -137,8 +137,8 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
           {/* Binge Duration Badge */}
           {bingeDuration && (
-            <div className="mt-1 text-[11px] font-medium text-muted-foreground">
-              🕒 Binge time: <span className="text-foreground font-bold">{bingeDuration}</span> ({show.number_of_episodes} eps)
+            <div className="mt-1 text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              🕒 Binge time: <span className="text-[var(--md-sys-color-on-surface)] font-bold">{bingeDuration}</span> ({show.number_of_episodes} eps)
             </div>
           )}
         </div>
@@ -151,7 +151,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
             <Link
               key={genre.id}
               href={`/discover?genre=${genre.id}`}
-              className="text-[11px] font-bold text-muted-foreground bg-muted/60 hover:bg-accent/20 hover:text-accent border border-border/50 px-3 py-1 rounded-full transition-colors"
+              className="text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] bg-[var(--md-sys-color-surface-container-highest)]/60 hover:bg-[var(--md-sys-color-primary)]/20 hover:text-[var(--md-sys-color-primary)] border border-border/50 px-3 py-1 rounded-full transition-colors"
             >
               {genre.name}
             </Link>
@@ -226,7 +226,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
               <Link href={`/person/${actor.id}`} key={actor.id} className="flex-shrink-0 w-28 snap-start group">
                 <div className="w-full aspect-[2/3] rounded-[var(--radius-xl)] overflow-hidden relative mb-2 bg-[var(--md-sys-color-surface-container-high)] shadow-sm">
                   {actor.profile_path ? (
-                    <Image src={getImageUrl(actor.profile_path, 'w500')} alt={actor.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <Image src={getImageUrl(actor.profile_path, 'w500')} alt={actor.name} fill className="object-cover transition-transform duration-[var(--motion-duration-long2)] group-hover:scale-105" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
                       <span className="material-symbols-rounded text-[32px]">person</span>
@@ -243,7 +243,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
       {/* Seasons Accordion */}
       <div className="px-4 mt-8">
-        <h3 className="text-lg font-bold text-foreground mb-3">Seasons</h3>
+        <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] mb-3">Seasons</h3>
         <SeasonAccordion showId={show.id} seasons={show.seasons} />
       </div>
 
@@ -253,7 +253,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
       {/* Similar Shows */}
       {similarShows.length > 0 && (
         <div className="mt-8">
-          <h3 className="text-lg font-bold text-foreground px-4 mb-3">Similar Shows</h3>
+          <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] px-4 mb-3">Similar Shows</h3>
           <div className="flex overflow-x-auto gap-4 px-4 pb-4 snap-x snap-mandatory hide-scrollbar">
             {similarShows.slice(0, 10).map((similarShow: any) => (
               <ShowCard key={similarShow.id} show={similarShow} />

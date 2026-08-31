@@ -77,10 +77,10 @@ export default function TrendingTrailersCarousel() {
   return (
     <div className="flex flex-col gap-3 my-4">
       <div className="px-4 flex items-center justify-between">
-        <h3 className="font-bold text-foreground text-base flex items-center gap-1.5">
-          <Film className="w-4 h-4 text-accent" /> Trending Trailers & Clips
+        <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-base flex items-center gap-1.5">
+          <Film className="w-4 h-4 text-[var(--md-sys-color-primary)]" /> Trending Trailers & Clips
         </h3>
-        <span className="text-[10px] font-black text-accent uppercase tracking-wider bg-accent/15 px-2 py-0.5 rounded-full border border-accent/20">
+        <span className="text-[10px] font-black text-[var(--md-sys-color-primary)] uppercase tracking-wider bg-[var(--md-sys-color-primary)]/15 px-2 py-0.5 rounded-full border border-[var(--md-sys-color-primary)]/20">
           HD Videos
         </span>
       </div>
@@ -90,17 +90,17 @@ export default function TrendingTrailersCarousel() {
           <div
             key={`${item.media_type}_${item.id}`}
             onClick={() => setSelectedVideo({ key: item.videoKey, title: item.title })}
-            className="flex-shrink-0 w-64 h-36 relative rounded-2xl overflow-hidden bg-muted border border-border/80 shadow-lg cursor-pointer group snap-start"
+            className="flex-shrink-0 w-64 h-36 relative rounded-2xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] border border-border/80 shadow-lg cursor-pointer group snap-start"
           >
             {item.backdrop_path ? (
               <Image
                 src={getImageUrl(item.backdrop_path, 'w500')}
                 alt={item.title}
                 fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                className="object-cover group-hover:scale-105 transition-transform duration-[var(--motion-duration-long2)]"
               />
             ) : (
-              <div className="w-full h-full bg-muted flex items-center justify-center text-xs text-muted-foreground">
+              <div className="w-full h-full bg-[var(--md-sys-color-surface-container-highest)] flex items-center justify-center text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {item.title}
               </div>
             )}
@@ -108,17 +108,17 @@ export default function TrendingTrailersCarousel() {
 
             {/* Play Button Overlay */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-accent/90 text-accent-foreground flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-primary)]/90 text-[var(--md-sys-color-primary)]-foreground flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
                 <Play className="w-6 h-6 fill-current ml-0.5" />
               </div>
             </div>
 
             {/* Video Details */}
             <div className="absolute bottom-3 left-3 right-3 flex flex-col">
-              <span className="text-[10px] font-black text-accent uppercase tracking-wider">
+              <span className="text-[10px] font-black text-[var(--md-sys-color-primary)] uppercase tracking-wider">
                 {item.type}
               </span>
-              <span className="font-bold text-white text-sm truncate">
+              <span className="font-bold text-[var(--md-sys-color-on-surface)] text-sm truncate">
                 {item.title}
               </span>
             </div>

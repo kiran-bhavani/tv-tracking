@@ -68,12 +68,12 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
     return (
       <div className="flex flex-col gap-3">
         {[1,2,3].map(i => (
-          <div key={i} className="bg-card/40 rounded-xl overflow-hidden flex border border-border/30 animate-pulse">
-            <div className="w-24 h-24 bg-muted flex-shrink-0" />
+          <div key={i} className="bg-[var(--md-sys-color-surface-container)]/40 rounded-xl overflow-hidden flex border border-border/30 animate-pulse">
+            <div className="w-24 h-24 bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0" />
             <div className="flex-1 p-4 space-y-2">
-              <div className="h-4 bg-muted rounded w-2/3" />
-              <div className="h-3 bg-muted rounded w-1/2" />
-              <div className="h-3 bg-muted rounded w-1/3 mt-4" />
+              <div className="h-4 bg-[var(--md-sys-color-surface-container-highest)] rounded w-2/3" />
+              <div className="h-3 bg-[var(--md-sys-color-surface-container-highest)] rounded w-1/2" />
+              <div className="h-3 bg-[var(--md-sys-color-surface-container-highest)] rounded w-1/3 mt-4" />
             </div>
           </div>
         ))}
@@ -83,12 +83,12 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
 
   if (upcoming.length === 0) {
     return (
-      <div className="text-center text-muted-foreground py-16 flex flex-col items-center gap-4">
-        <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mb-2">
-          <CalendarIcon className="w-8 h-8 text-muted-foreground opacity-50" />
+      <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-16 flex flex-col items-center gap-4">
+        <div className="w-20 h-20 bg-[var(--md-sys-color-surface-container-highest)] rounded-full flex items-center justify-center mb-2">
+          <CalendarIcon className="w-8 h-8 text-[var(--md-sys-color-on-surface-variant)] opacity-50" />
         </div>
-        <h3 className="text-lg font-bold text-foreground">No New Releases</h3>
-        <p className="text-sm px-8 text-muted-foreground">
+        <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">No New Releases</h3>
+        <p className="text-sm px-8 text-[var(--md-sys-color-on-surface-variant)]">
           None of your tracked shows have new episodes scheduled.
         </p>
       </div>
@@ -106,33 +106,33 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
           <Link
             key={item.showId}
             href={`/show/${item.showId}`}
-            className="bg-card/40 backdrop-blur-sm rounded-xl overflow-hidden flex shadow-lg border border-white/5 group hover:border-accent/30 transition-colors"
+            className="bg-[var(--md-sys-color-surface-container)]/40 backdrop-blur-sm rounded-xl overflow-hidden flex shadow-lg border border-[var(--md-sys-color-outline-variant)] group hover:border-[var(--md-sys-color-primary)]/30 transition-colors"
           >
-            <div className="w-24 relative flex-shrink-0 bg-muted">
+            <div className="w-24 relative flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)]">
               {item.poster_path ? (
                 <Image src={getImageUrl(item.poster_path)} alt={item.showName} fill className="object-cover" sizes="96px" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <Tv className="w-6 h-6 text-muted-foreground opacity-30" />
+                  <Tv className="w-6 h-6 text-[var(--md-sys-color-on-surface-variant)] opacity-30" />
                 </div>
               )}
             </div>
 
             <div className="flex-1 p-4 flex flex-col justify-center relative overflow-hidden">
-              <h3 className="font-bold text-foreground text-base truncate pr-6">{item.showName}</h3>
-              <p className="text-sm font-semibold text-accent mt-1">
+              <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-base truncate pr-6">{item.showName}</h3>
+              <p className="text-sm font-semibold text-[var(--md-sys-color-primary)] mt-1">
                 S{String(episode.season_number).padStart(2, '0')} E{String(episode.episode_number).padStart(2, '0')}
-                <span className="text-muted-foreground font-normal ml-1 truncate">— {episode.name}</span>
+                <span className="text-[var(--md-sys-color-on-surface-variant)] font-normal ml-1 truncate">— {episode.name}</span>
               </p>
 
               <div className="flex items-center gap-2 mt-2 text-xs font-bold">
                 {isAiringToday ? (
-                  <span className="px-2 py-1 bg-accent/20 text-accent rounded-md flex items-center gap-1">
+                  <span className="px-2 py-1 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-md flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     Airing Today!
                   </span>
                 ) : (
-                  <span className="text-muted-foreground flex items-center gap-1">
+                  <span className="text-[var(--md-sys-color-on-surface-variant)] flex items-center gap-1">
                     <CalendarIcon className="w-3 h-3" />
                     {format(airDate, 'MMM d, yyyy')}
                     <span className="opacity-50 ml-1">({formatDistanceToNow(airDate, { addSuffix: true })})</span>
@@ -140,7 +140,7 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
                 )}
               </div>
 
-              <ChevronRight className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+              <ChevronRight className="w-4 h-4 text-[var(--md-sys-color-on-surface-variant)] absolute right-3 top-1/2 -translate-y-1/2 group-hover:text-[var(--md-sys-color-primary)] group-hover:translate-x-0.5 transition-all" />
             </div>
           </Link>
         );

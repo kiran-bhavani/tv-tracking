@@ -46,13 +46,13 @@ export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }
 
   return (
     <div className="px-4 mb-4">
-      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Watch Providers ({countryCode})</p>
+      <p className="text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider mb-2">Watch Providers ({countryCode})</p>
       <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
         {displayList.map(p => (
           <Link
             key={p.provider_id}
             href={`/search?provider=${p.provider_id}&type=${isMovie ? 'movie' : 'tv'}`}
-            className="px-3.5 py-1.5 bg-card hover:bg-accent/15 border border-border hover:border-accent/30 text-xs font-bold text-foreground rounded-full flex-shrink-0 transition-colors"
+            className="px-3.5 py-1.5 bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-primary)]/15 border border-border hover:border-[var(--md-sys-color-primary)]/30 text-xs font-bold text-[var(--md-sys-color-on-surface)] rounded-full flex-shrink-0 transition-colors"
           >
             {p.provider_name}
           </Link>
