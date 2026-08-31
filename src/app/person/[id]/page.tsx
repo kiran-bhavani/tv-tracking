@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { getPersonDetails } from '@/lib/tmdb';
 import { getImageUrl } from '@/lib/utils';
+import DynamicThemeProvider from '@/components/DynamicThemeProvider';
 import ShowCard from '@/components/ShowCard';
 
 export default async function PersonDetailsPage({ params }: { params: Promise<{ id: string }> }) {
