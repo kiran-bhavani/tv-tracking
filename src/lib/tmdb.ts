@@ -72,7 +72,7 @@ export async function getShowDetails(seriesId: string | number) {
 }
 
 export async function getSeasonDetails(seriesId: string | number, seasonNumber: string | number) {
-  return fetchTMDB(`/tv/${seriesId}/season/${seasonNumber}?append_to_response=videos,images,translations&include_image_language=en,null`);
+  return fetchTMDB(`/tv/${seriesId}/season/${seasonNumber}`);
 }
 
 export async function getShowRecommendations(seriesId: string | number) {
