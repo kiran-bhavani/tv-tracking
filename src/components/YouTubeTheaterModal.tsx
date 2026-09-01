@@ -24,6 +24,9 @@ export default function YouTubeTheaterModal({ searchQuery = "", onClose, onAutoT
   const [currentQuery, setCurrentQuery] = useState(searchQuery);
   const [searchInput, setSearchInput] = useState(searchQuery);
   const [currentPlaylistIndex, setCurrentPlaylistIndex] = useState(startPlaylistIndex);
+  const [playlistVideos, setPlaylistVideos] = useState<any[]>([]);
+  const [playerInstance, setPlayerInstance] = useState<any>(null);
+  const [fetchingPlaylist, setFetchingPlaylist] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -101,11 +104,39 @@ export default function YouTubeTheaterModal({ searchQuery = "", onClose, onAutoT
                     width: '100%',
                     height: '100%',
                     playerVars: {
-                      autoplay: 1,
+                      autoplay: playlistId ? 0 : 1,
                       modestbranding: 1,
                       rel: 0,
                       ...(playlistId ? { listType: "playlist", list: playlistId, index: currentPlaylistIndex } : {}),
                     },
+                  }}
+                  onReady={(e) => {
+                    setPlayerInstance(e.target);
+                    if (playlistId) {
+                       const pollPlaylist = async (retries = 10) => {
+                          const ids = e.target.getPlaylist();
+                          if (ids && ids.length > 0) {
+                             setFetchingPlaylist(true);
+                             const limitedIds = ids.slice(0, 50);
+                             const details = await Promise.all(
+                                limitedIds.map(async (id: string, index: number) => {
+                                   try {
+                                      const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`);
+                                      const data = await res.json();
+                                      return { id, title: data.title || `Video ${index + 1}`, thumbnail: data.thumbnail_url, author: data.author_name, index };
+                                   } catch {
+                                      return { id, title: `Video ${index + 1}`, index };
+                                   }
+                                })
+                             );
+                             setPlaylistVideos(details);
+                             setFetchingPlaylist(false);
+                          } else if (retries > 0) {
+                             setTimeout(() => pollPlaylist(retries - 1), 500);
+                          }
+                       };
+                       pollPlaylist();
+                    }
                   }}
                   onEnd={handleVideoEnd}
                   onStateChange={async (e) => {
@@ -137,7 +168,40 @@ export default function YouTubeTheaterModal({ searchQuery = "", onClose, onAutoT
       </div>
 
       {/* Sidebar Playlist */}
-      {!playlistId && (
+      {playlistId ? (
+      <div className="w-80 lg:w-96 bg-[var(--md-sys-color-surface-container-low)] border-l border-white/10 flex flex-col h-full overflow-hidden shrink-0 hidden md:flex">
+        <div className="p-4 border-b border-white/10">
+          <h3 className="font-bold text-white text-lg">Playlist Videos</h3>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {fetchingPlaylist ? (
+            <p className="text-white/50 text-sm animate-pulse">Loading playlist details...</p>
+          ) : playlistVideos.map((video) => (
+            <button
+              key={video.id}
+              onClick={() => {
+                if (playerInstance) playerInstance.playVideoAt(video.index);
+                setCurrentPlaylistIndex(video.index);
+              }}
+              className={`w-full flex gap-3 text-left group ${currentPlaylistIndex === video.index ? 'opacity-100 bg-white/5 p-2 rounded-lg -m-2' : 'opacity-60 hover:opacity-100'} transition-all`}
+            >
+              <div className="relative w-32 aspect-video rounded-md overflow-hidden bg-black shrink-0">
+                {video.thumbnail && <Image src={video.thumbnail} alt={video.title} fill className="object-cover" />}
+                {currentPlaylistIndex === video.index && (
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                    <Play className="w-6 h-6 text-[var(--md-sys-color-primary)] fill-current" />
+                  </div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-white text-sm font-bold line-clamp-2 leading-tight group-hover:text-[var(--md-sys-color-primary)] transition-colors">{video.title}</h4>
+                <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] mt-1 truncate">{video.author}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+      ) : (
       <div className="w-80 lg:w-96 bg-[var(--md-sys-color-surface-container-low)] border-l border-white/10 flex flex-col h-full overflow-hidden shrink-0 hidden md:flex">
         <div className="p-4 border-b border-white/10">
           <h3 className="font-bold text-white text-lg mb-3">Refine Search</h3>
