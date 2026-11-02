@@ -20,15 +20,41 @@ interface SeasonAccordionProps {
 export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProps) {
   const [expandedSeason, setExpandedSeason] = useState<number | null>(null);
   const [seasonDataCache, setSeasonDataCache] = useState<Record<number, any>>({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [loadingSeason, setLoadingSeason] = useState<number | null>(null);
+  const [seasonErrors, setSeasonErrors] = useState<Record<number, boolean>>({});
   const [selectedEpisodeIndex, setSelectedEpisodeIndex] = useState<number | null>(null);
   
   const markSeasonAsWatched = useStore((state) => state.markSeasonAsWatched);
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
 
-  // Filter out season 0 (Specials) if preferred, or keep it. TV Time usually shows it at the bottom.
-  const validSeasons = seasons.filter(s => s.season_number > 0).sort((a, b) => b.season_number - a.season_number); // Show newest first? TV Time usually shows oldest first.
-  const sortedSeasons = validSeasons.sort((a, b) => a.season_number - b.season_number);
+  // Separate regular seasons and specials (Season 0)
+  const regularSeasons = (seasons || [])
+    .filter(s => s && s.season_number > 0)
+    .sort((a, b) => a.season_number - b.season_number);
+  const specialSeasons = (seasons || []).filter(s => s && s.season_number === 0);
+  const sortedSeasons = [...regularSeasons, ...specialSeasons];
+
+  const fetchSeason = async (seasonNumber: number) => {
+    const cacheKey = `season_${showId}_${seasonNumber}`;
+    setLoadingSeason(seasonNumber);
+    setSeasonErrors(prev => ({ ...prev, [seasonNumber]: false }));
+
+    try {
+      const data = await getSeasonDetails(showId, seasonNumber);
+      if (data && Array.isArray(data.episodes) && data.episodes.length > 0) {
+        setSeasonDataCache(prev => ({ ...prev, [seasonNumber]: data }));
+        cacheManager.set(cacheKey, data);
+      } else {
+        // Still save what we got if valid
+        setSeasonDataCache(prev => ({ ...prev, [seasonNumber]: data }));
+      }
+    } catch (error) {
+      console.error(`Failed to fetch season ${seasonNumber} details:`, error);
+      setSeasonErrors(prev => ({ ...prev, [seasonNumber]: true }));
+    } finally {
+      setLoadingSeason(null);
+    }
+  };
 
   const toggleSeason = async (seasonNumber: number) => {
     if (expandedSeason === seasonNumber) {
@@ -38,24 +64,16 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
 
     setExpandedSeason(seasonNumber);
     
-    // Fetch if not in cache
-    if (!seasonDataCache[seasonNumber]) {
+    // Fetch if not in memory cache
+    const existing = seasonDataCache[seasonNumber];
+    if (!existing || !Array.isArray(existing.episodes)) {
       const cacheKey = `season_${showId}_${seasonNumber}`;
       const cached = cacheManager.get<any>(cacheKey);
       
-      if (cached) {
+      if (cached && Array.isArray(cached.episodes) && cached.episodes.length > 0) {
         setSeasonDataCache(prev => ({ ...prev, [seasonNumber]: cached }));
       } else {
-        setIsLoading(true);
-        try {
-          const data = await getSeasonDetails(showId, seasonNumber);
-          setSeasonDataCache(prev => ({ ...prev, [seasonNumber]: data }));
-          cacheManager.set(cacheKey, data);
-        } catch (error) {
-          console.error("Failed to fetch season details", error);
-        } finally {
-          setIsLoading(false);
-        }
+        await fetchSeason(seasonNumber);
       }
     }
   };
@@ -64,26 +82,33 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
     e.stopPropagation(); // Prevent accordion toggle
     
     // We need the episode IDs to mark them as watched.
-    // If we haven't fetched the season yet, we must fetch it first.
     const runMarkWatched = async () => {
       let episodes = seasonDataCache[seasonNumber]?.episodes;
-      if (!episodes) {
+      if (!episodes || !Array.isArray(episodes)) {
         const cacheKey = `season_${showId}_${seasonNumber}`;
         const cached = cacheManager.get<any>(cacheKey);
         
         let data;
-        if (cached) {
+        if (cached && Array.isArray(cached.episodes)) {
           data = cached;
         } else {
-          data = await getSeasonDetails(showId, seasonNumber);
-          cacheManager.set(cacheKey, data);
+          try {
+            data = await getSeasonDetails(showId, seasonNumber);
+            if (data && Array.isArray(data.episodes)) {
+              cacheManager.set(cacheKey, data);
+            }
+          } catch {
+            data = null;
+          }
         }
         
-        setSeasonDataCache(prev => ({ ...prev, [seasonNumber]: data }));
-        episodes = data.episodes;
+        if (data && Array.isArray(data.episodes)) {
+          setSeasonDataCache(prev => ({ ...prev, [seasonNumber]: data }));
+          episodes = data.episodes;
+        }
       }
       
-      if (episodes) {
+      if (episodes && Array.isArray(episodes)) {
         const watchedPayload: WatchedEpisode[] = episodes.map((ep: any) => ({
           id: ep.id,
           season: seasonNumber,
@@ -156,9 +181,10 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                   className="overflow-hidden bg-background"
                 >
                   <div className="flex flex-col border-t border-border">
-                    {isLoading && !seasonDetails ? (
-                      <div className="flex justify-center py-6">
+                    {loadingSeason === season.season_number && !seasonDetails ? (
+                      <div className="flex flex-col items-center justify-center py-8 gap-2">
                         <Loader2 className="w-6 h-6 animate-spin text-[var(--md-sys-color-primary)]" />
+                        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Loading episodes...</p>
                       </div>
                     ) : seasonDetails ? (
                       <>
@@ -185,7 +211,18 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                         </div>
                       </>
                     ) : (
-                      <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)] py-4">Failed to load season data.</p>
+                      <div className="flex flex-col items-center justify-center py-6 gap-3">
+                        <p className="text-center text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                          {seasonErrors[season.season_number] ? "Unable to load episodes." : "No episode data found."}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => fetchSeason(season.season_number)}
+                          className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:opacity-90 active:scale-95 transition-all shadow-sm"
+                        >
+                          Retry
+                        </button>
+                      </div>
                     )}
                   </div>
                 </motion.div>

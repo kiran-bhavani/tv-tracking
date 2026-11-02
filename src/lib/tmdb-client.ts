@@ -1,28 +1,46 @@
 "use client";
 
-const BASE_URL = 'https://api.themoviedb.org/3';
-
 /**
- * Internal helper: fetch from TMDB and return parsed JSON.
- * Throws on non-ok responses for consistent error handling.
+ * Internal helper: fetch from TMDB with multi-tier fallback:
+ * 1. Direct client fetch via api.tmdb.org (0 Vercel invocations, avoids ISP block on api.themoviedb.org)
+ * 2. Direct client fetch via api.themoviedb.org
+ * 3. Server-side Edge-cached fallback (/api/tmdb) for blocked networks, ISPs, or adblockers
  */
 async function fetchTMDB(path: string) {
   const token = process.env.NEXT_PUBLIC_TMDB_API_TOKEN;
-  if (!token) {
-    console.warn("Missing TMDB_API_TOKEN in environment variables");
+
+  // 1 & 2: Direct browser-to-TMDB calls (Zero Vercel server usage)
+  if (token) {
+    const domains = ['https://api.tmdb.org/3', 'https://api.themoviedb.org/3'];
+    for (const domain of domains) {
+      try {
+        const res = await fetch(`${domain}${path}`, {
+          method: 'GET',
+          headers: {
+            accept: 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (res.ok) {
+          return await res.json();
+        }
+      } catch {
+        // Continue to next domain or server fallback on network/DNS/CORS error
+      }
+    }
   }
-  
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    next: { revalidate: 86400 } // Cache on Vercel server for 24 hours to minimize function invocations
-  });
-  
-  if (!res.ok) throw new Error(`TMDB fetch failed for ${path}: ${res.status}`);
-  return res.json();
+
+  // 3: Edge-cached server proxy fallback (immune to ISP/DNS blocks, uses server TMDB_API_TOKEN)
+  try {
+    const proxyRes = await fetch(`/api/tmdb?path=${encodeURIComponent(path)}`);
+    if (proxyRes.ok) {
+      return await proxyRes.json();
+    }
+  } catch (proxyError) {
+    console.error(`Proxy fetch failed for ${path}:`, proxyError);
+  }
+
+  throw new Error(`TMDB fetch failed for ${path}`);
 }
 
 export async function getTrendingShows(timeWindow: 'day' | 'week' = 'week') {
