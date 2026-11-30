@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import SearchAutoCompleteModal from './SearchAutoCompleteModal';
+import dynamic from 'next/dynamic';
+
+const SearchAutoCompleteModal = dynamic(() => import('./SearchAutoCompleteModal'), { ssr: false });
 
 import { useStore } from '@/store/useStore';
 
@@ -64,7 +66,9 @@ export default function TopNav({ title = "BingePulse" }: { title?: string }) {
         </div>
       </header>
 
-      <SearchAutoCompleteModal isOpen={showSearch} onClose={() => setShowSearch(false)} />
+      {showSearch && (
+        <SearchAutoCompleteModal isOpen={showSearch} onClose={() => setShowSearch(false)} />
+      )}
     </>
   );
 }

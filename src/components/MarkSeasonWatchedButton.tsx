@@ -1,7 +1,8 @@
 "use client";
 
-import { useStore } from '@/store/useStore';
+import { useStore, WatchedEpisode } from '@/store/useStore';
 import { logActivity } from '@/lib/activity';
+import { canonicalEpisodeId, findWatchedEpisode } from '@/lib/utils';
 import { CheckCheck, Check } from 'lucide-react';
 import { useState } from 'react';
 
@@ -12,36 +13,42 @@ interface MarkSeasonWatchedButtonProps {
   totalEpisodes: number;
 }
 
-export default function MarkSeasonWatchedButton({ showId, showName, seasonNumber, totalEpisodes }: MarkSeasonWatchedButtonProps) {
+export default function MarkSeasonWatchedButton({
+  showId,
+  showName,
+  seasonNumber,
+  totalEpisodes,
+}: MarkSeasonWatchedButtonProps) {
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
   const [loading, setLoading] = useState(false);
 
-  const epData = (watchedEpisodes || {})[showId] || [];
-  const watchedList = (Array.isArray(epData) ? epData : []).filter(e => typeof e === 'object' && e !== null);
-  const watchedIds = new Set(watchedList.map((e: any) => e.id));
-
-  // Check if all episodes in this season are watched
-  const seasonEpIds = Array.from({ length: totalEpisodes }, (_, i) => showId * 1000 + (i + 1));
-  const isSeasonComplete = seasonEpIds.every(id => watchedIds.has(id));
+  const showWatched = watchedEpisodes?.[showId];
+  const episodeNumbers = Array.from({ length: totalEpisodes }, (_, i) => i + 1);
+  const isSeasonComplete =
+    episodeNumbers.length > 0 &&
+    episodeNumbers.every((epNum) => Boolean(findWatchedEpisode(showWatched, seasonNumber, epNum)));
 
   const handleToggleSeason = () => {
     setLoading(true);
     const targetState = !isSeasonComplete;
 
-    seasonEpIds.forEach((id, idx) => {
-      const epNum = idx + 1;
-      const isWatched = watchedIds.has(id);
+    episodeNumbers.forEach((epNum) => {
+      const existing = findWatchedEpisode(showWatched, seasonNumber, epNum);
+      const isWatched = Boolean(existing);
 
       if (targetState !== isWatched) {
         if (targetState) {
           logActivity(showId, showName, seasonNumber, epNum, `Season ${seasonNumber} Episode ${epNum}`);
         }
-        toggleEpisodeWatched(showId, {
-          id,
-          season: seasonNumber,
-          episode: epNum
-        });
+        const payload: WatchedEpisode = existing
+          ? { id: existing.id, season: existing.season, episode: existing.episode }
+          : {
+              id: canonicalEpisodeId(seasonNumber, epNum),
+              season: seasonNumber,
+              episode: epNum,
+            };
+        toggleEpisodeWatched(showId, payload);
       }
     });
 
@@ -50,11 +57,12 @@ export default function MarkSeasonWatchedButton({ showId, showName, seasonNumber
 
   return (
     <button
+      type="button"
       onClick={handleToggleSeason}
       disabled={loading}
       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all border shadow-sm ${
         isSeasonComplete
-          ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground border-[var(--md-sys-color-primary)]'
+          ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] border-[var(--md-sys-color-primary)]'
           : 'bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)]/30 hover:bg-[var(--md-sys-color-primary)]/25'
       }`}
     >

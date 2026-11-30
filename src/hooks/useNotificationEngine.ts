@@ -1,76 +1,72 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '@/store/useStore';
-import { fetchWatchlistScheduleAction } from '@/app/actions/tmdb';
+import { getUpcomingEpisodes } from '@/lib/tmdb-client';
+import { findWatchedEpisode, getLocalIsoDate } from '@/lib/utils';
 
 export function useNotificationEngine() {
   const hasRun = useRef(false);
-  
+
   useEffect(() => {
-    if (hasRun.current) return;
+    if (hasRun.current || typeof window === 'undefined') return;
     hasRun.current = true;
-    
-    if (typeof window === 'undefined') return;
 
-    // Throttle checks to once every 4 hours per session to avoid TMDB spam on rapid reloads
-    const lastCheck = sessionStorage.getItem('lastNotificationCheck');
-    const now = Date.now();
-    if (lastCheck && now - parseInt(lastCheck) < 1000 * 60 * 60 * 4) {
-      return;
-    }
-    sessionStorage.setItem('lastNotificationCheck', now.toString());
-
-    const checkUpcoming = async () => {
-      // Use getState to avoid subscribing to all state changes (runs once)
+    const timerId = window.setTimeout(async () => {
       const state = useStore.getState();
-      const watchlist = state.watchlist;
-      const activeTvShows = Object.values(watchlist || {}).filter(show => show && show.type !== 'movie');
-      
+      const activeTvShows = Object.values(state.watchlist || {}).filter(
+        (show) => show && show.type !== 'movie' && state.libraryStatuses?.[`tv:${show.id}`] !== 'dropped' && state.libraryStatuses?.[`tv:${show.id}`] !== 'on_hold'
+      );
+
       if (activeTvShows.length === 0) return;
-      
+
+      const lastCheck = sessionStorage.getItem('lastNotificationCheck');
+      const now = Date.now();
+      if (lastCheck && now - Number(lastCheck) < 1000 * 60 * 60 * 4) {
+        return;
+      }
+
       try {
-        const rawSchedule = await fetchWatchlistScheduleAction(
-          activeTvShows.map(s => ({ id: s.id, name: s.name, type: s.type }))
-        );
-        
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        for (const item of (rawSchedule || [])) {
-          if (!item) continue;
-          
-          const epData = (state.watchedEpisodes || {})[item.showId] || [];
-          const watchedEps = (Array.isArray(epData) ? epData : []).filter(e => typeof e === 'object' && e !== null) as any[];
-          const isWatched = watchedEps.some(e => e.season === item.season && e.episode === item.episode);
-          
+        const rawSchedule = await getUpcomingEpisodes(activeTvShows.map((s) => s.id));
+        sessionStorage.setItem('lastNotificationCheck', String(now));
+
+        const todayDate = new Date();
+        const tomorrowDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + 1);
+        const todayIso = getLocalIsoDate(todayDate);
+        const tomorrowIso = getLocalIsoDate(tomorrowDate);
+
+        for (const item of rawSchedule || []) {
+          const ep = item?.next_episode_to_air;
+          if (!ep?.air_date) continue;
+
+          const airIso = String(ep.air_date).slice(0, 10);
+          if (airIso !== todayIso && airIso !== tomorrowIso) continue;
+
+          const isWatched = Boolean(
+            findWatchedEpisode(state.watchedEpisodes?.[item.showId], item.showId, ep.season_number, ep.episode_number)
+          );
           if (isWatched) continue;
-          
-          const airDate = new Date(item.airDate);
-          const daysOffset = Math.round((airDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-          
-          // Only notify for today (0) or tomorrow (1)
-          if (daysOffset === 0 || daysOffset === 1) {
-            const timeLabel = daysOffset === 0 ? "today" : "tomorrow";
-            const notifId = `upcoming_${item.showId}_s${item.season}e${item.episode}`;
-            
-            state.addNotification({
-              id: notifId,
-              type: 'upcoming',
-              title: `${item.showName} is airing ${timeLabel}!`,
-              message: `Season ${item.season} Episode ${item.episode}${item.episodeName ? ` "${item.episodeName}"` : ''} drops ${timeLabel}.`,
-              timestamp: new Date().toISOString(),
-              read: false,
-              targetUrl: `/show/${item.showId}`,
-              iconBg: 'bg-accent/10',
-              iconColor: 'text-accent'
-            });
-          }
+
+          const timeLabel = airIso === todayIso ? 'today' : 'tomorrow';
+          const notifId = `upcoming_${item.showId}_s${ep.season_number}e${ep.episode_number}`;
+
+          state.addNotification({
+            id: notifId,
+            type: 'upcoming',
+            title: `${item.showName} is airing ${timeLabel}!`,
+            message: `Season ${ep.season_number} Episode ${ep.episode_number}${ep.name ? ` "${ep.name}"` : ''} drops ${timeLabel}.`,
+            timestamp: new Date().toISOString(),
+            read: false,
+            targetUrl: `/show/${item.showId}`,
+            iconBg: 'bg-[var(--md-sys-color-primary-container)]',
+            iconColor: 'text-[var(--md-sys-color-primary)]',
+          });
         }
       } catch (err) {
         console.error("Notification engine failed:", err);
       }
+    }, 2500);
+
+    return () => {
+      window.clearTimeout(timerId);
     };
-    
-    // Small delay so it doesn't block critical main thread work on startup
-    setTimeout(checkUpcoming, 3000);
   }, []);
 }

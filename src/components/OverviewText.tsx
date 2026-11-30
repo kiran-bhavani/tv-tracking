@@ -35,8 +35,12 @@ export default function OverviewText({
     if (!type || !title) return;
     setGenerating(true);
     try {
-      const data = await generateOverviewAction(type, title, season, episode);
-      if (data && data.overview) {
+      const { auth } = await import('@/lib/firebase');
+      const idToken = await auth.currentUser?.getIdToken().catch(() => null);
+      const data = await generateOverviewAction(type, title, season, episode, idToken);
+      if (data?.source === 'auth_required') {
+        setText(data.overview);
+      } else if (data && data.overview) {
         setText(data.overview);
         setGeneratedSource(data.source as 'wikipedia' | 'ai');
       } else {

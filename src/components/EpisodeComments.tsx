@@ -74,14 +74,17 @@ function CommentItem({ comment }: { comment: any }) {
   );
 }
 
+import { useStore, findWatchlistItem } from '@/store/useStore';
+
 interface EpisodeCommentsProps {
   showId: number;
   seasonNumber: number;
   episodeNumber: number;
   showTitle?: string;
+  isAnime?: boolean;
 }
 
-export default function EpisodeComments({ showId, seasonNumber, episodeNumber, showTitle = 'Show' }: EpisodeCommentsProps) {
+export default function EpisodeComments({ showId, seasonNumber, episodeNumber, showTitle = 'Show', isAnime }: EpisodeCommentsProps) {
   const { user } = useAuth();
   const [comments, setComments] = useState<any[]>([]);
   const [newComment, setNewComment] = useState('');
@@ -97,10 +100,16 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
 
     async function loadSocial() {
       try {
+        const wlItem = findWatchlistItem(useStore.getState().watchlist, showId, 'tv');
+        const resolvedIsAnime = Boolean(
+          isAnime ||
+            wlItem?.genres?.some((g) => g.id === 16 || g.name.toLowerCase() === 'animation')
+        );
+
         const [socialData, redditData, malData] = await Promise.all([
           fetchSocialComments('episode', showTitle, showId, seasonNumber, episodeNumber),
           fetchRedditComments(showTitle, seasonNumber, episodeNumber),
-          fetchJikanAnimeReviews(showTitle)
+          resolvedIsAnime ? fetchJikanAnimeReviews(showTitle) : Promise.resolve([])
         ]);
 
         const mappedSocial = socialData.map(s => ({
@@ -169,7 +178,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
     });
 
     return () => unsubscribe();
-  }, [showId, seasonNumber, episodeNumber, showTitle]);
+  }, [showId, seasonNumber, episodeNumber, showTitle, isAnime]);
 
 
   const handleSubmit = async (e: React.FormEvent) => {

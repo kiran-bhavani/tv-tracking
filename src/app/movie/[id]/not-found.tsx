@@ -13,7 +13,7 @@ export default function MovieNotFound() {
       </p>
       <Link
         href="/movies"
-        className="flex items-center gap-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground font-bold px-6 py-3 rounded-xl hover:bg-[var(--md-sys-color-primary)]/90 transition-colors"
+        className="flex items-center gap-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold px-6 py-3 rounded-xl hover:opacity-90 transition-opacity"
       >
         <ArrowLeft className="w-4 h-4" />
         Browse Movies

@@ -6,57 +6,130 @@ import { useStore } from '@/store/useStore';
 import { getLocalWatchProviders } from '@/lib/tmdb-client';
 
 export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }) {
-  const { countryCode } = useStore();
+  const countryCode = useStore((state) => state.countryCode);
+  const myProviders = useStore((state) => state.myProviders || []);
+  const setMyProviders = useStore((state) => state.setMyProviders);
   const [providers, setProviders] = useState<{ provider_name: string; provider_id: number; logo_path: string }[]>([]);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
+    let isMounted = true;
     async function load() {
       try {
         const data = await getLocalWatchProviders(isMovie ? 'movie' : 'tv', countryCode);
-        if (data.results) {
-          // Flatten and extract top 8 unique flatrate/buy/rent providers
+        if (!isMounted || !data?.results) return;
+
+        let candidateProviders: any[] = [];
+        if (Array.isArray(data.results)) {
+          candidateProviders = data.results.toSorted(
+            (a: any, b: any) =>
+              (a.display_priorities?.[countryCode] ?? a.display_priority ?? 999) -
+              (b.display_priorities?.[countryCode] ?? b.display_priority ?? 999)
+          );
+        } else {
           const countryData = data.results[countryCode] || data.results['US'];
           if (countryData) {
-            const allProviders = [
+            candidateProviders = [
               ...(countryData.flatrate || []),
               ...(countryData.buy || []),
-              ...(countryData.rent || [])
+              ...(countryData.rent || []),
             ];
-            const unique = Array.from(new Map(allProviders.map(p => [p.provider_id, p])).values()).slice(0, 8);
-            setProviders(unique as any);
           }
         }
+
+        const unique = Array.from(
+          new Map(candidateProviders.map((p: any) => [p.provider_id, p])).values()
+        ).slice(0, 12);
+
+        setProviders(unique as any);
       } catch (err) {
         console.error("Failed to fetch regional providers", err);
       }
     }
     load();
+    return () => {
+      isMounted = false;
+    };
   }, [isMovie, countryCode]);
 
-  // Fallback to static if none found
   const defaultProviders = [
     { provider_name: 'Netflix', provider_id: 8, logo_path: '' },
-    { provider_name: 'HBO Max', provider_id: 384, logo_path: '' },
+    { provider_name: 'Prime Video', provider_id: 119, logo_path: '' },
     { provider_name: 'Disney+', provider_id: 337, logo_path: '' },
     { provider_name: 'Apple TV+', provider_id: 350, logo_path: '' },
-    { provider_name: 'Prime Video', provider_id: 9, logo_path: '' }
+    { provider_name: 'Max', provider_id: 1899, logo_path: '' },
   ];
 
   const displayList = providers.length > 0 ? providers : defaultProviders;
 
+  const toggleMyProvider = (id: number) => {
+    if (myProviders.includes(id)) {
+      setMyProviders(myProviders.filter((p) => p !== id));
+    } else {
+      setMyProviders([...myProviders, id]);
+    }
+  };
+
   return (
     <div className="px-4 mb-4">
-      <p className="text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider mb-2">Watch Providers ({countryCode})</p>
-      <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-        {displayList.map(p => (
-          <Link
-            key={p.provider_id}
-            href={`/search?provider=${p.provider_id}&type=${isMovie ? 'movie' : 'tv'}`}
-            className="px-3.5 py-1.5 bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-primary)]/15 border border-border hover:border-[var(--md-sys-color-primary)]/30 text-xs font-bold text-[var(--md-sys-color-on-surface)] rounded-full flex-shrink-0 transition-colors"
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <p className="text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
+          Watch Providers ({countryCode})
+        </p>
+        <div className="flex items-center gap-2">
+          {myProviders.length > 0 && !editing && (
+            <Link
+              href={`/search?provider=${encodeURIComponent(myProviders.join('|'))}&providerName=${encodeURIComponent('My Services')}&type=${isMovie ? 'movie' : 'tv'}`}
+              className="text-[11px] font-bold text-[var(--md-sys-color-on-primary)] bg-[var(--md-sys-color-primary)] px-2.5 py-1 rounded-full hover:opacity-90 transition-opacity"
+            >
+              My Services ({myProviders.length})
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            className="text-[11px] font-bold text-[var(--md-sys-color-primary)] hover:underline"
           >
-            {p.provider_name}
-          </Link>
-        ))}
+            {editing ? 'Done' : myProviders.length > 0 ? 'Edit Services' : '+ Pin My Services'}
+          </button>
+        </div>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+        {displayList.map((p) => {
+          const isMine = myProviders.includes(p.provider_id);
+          if (editing) {
+            return (
+              <button
+                key={p.provider_id}
+                type="button"
+                onClick={() => toggleMyProvider(p.provider_id)}
+                className={`px-3.5 py-2 rounded-full text-xs font-bold flex-shrink-0 border transition-colors flex items-center gap-1.5 ${
+                  isMine
+                    ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] border-[var(--md-sys-color-primary)]'
+                    : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)]'
+                }`}
+              >
+                <span>{isMine ? '✓' : '+'}</span>
+                {p.provider_name}
+              </button>
+            );
+          }
+
+          return (
+            <Link
+              key={p.provider_id}
+              href={`/search?provider=${p.provider_id}&providerName=${encodeURIComponent(p.provider_name)}&type=${isMovie ? 'movie' : 'tv'}`}
+              className={`px-3.5 py-2 border text-xs font-bold rounded-full flex-shrink-0 transition-colors ${
+                isMine
+                  ? 'bg-[var(--md-sys-color-primary-container)] border-[var(--md-sys-color-primary)]/40 text-[var(--md-sys-color-on-primary-container)]'
+                  : 'bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-primary)]/15 border-border hover:border-[var(--md-sys-color-primary)]/30 text-[var(--md-sys-color-on-surface)]'
+              }`}
+            >
+              {p.provider_name}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

@@ -22,24 +22,17 @@ export default function OnboardingGuard({ children }: { children: React.ReactNod
     const isOnboardingRoute = pathname === '/onboarding';
 
     if (user && !onboardingComplete && !isOnboardingRoute) {
-      router.push('/onboarding');
+      router.replace('/onboarding');
     } else if (user && onboardingComplete && (isAuthRoute || isOnboardingRoute)) {
-      router.push('/');
+      router.replace('/');
     }
   }, [user, loading, onboardingComplete, pathname, router, isMounted]);
 
-  if (!isMounted || loading) {
+  // Only pause visible route transition once auth has resolved and an authenticated user must onboard.
+  // Never block SSR/guest first paint with a full-screen spinner.
+  if (isMounted && !loading && user && !onboardingComplete && pathname !== '/onboarding') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
-      </div>
-    );
-  }
-
-  // If user needs onboarding and isn't on the onboarding page, block render to prevent flash
-  if (user && !onboardingComplete && pathname !== '/onboarding') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-[var(--md-sys-color-background)]">
         <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
       </div>
     );

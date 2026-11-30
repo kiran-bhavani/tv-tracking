@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { 
-  signInWithEmailAndPassword, 
-  signInWithPopup, 
-  GoogleAuthProvider, 
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
   linkWithCredential,
-  signOut
+  signOut,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Tv, Loader2 } from 'lucide-react';
@@ -19,9 +19,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  
-  // State for Account Linking
-  const [pendingLink, setPendingLink] = useState<{email: string, pendingCred: any} | null>(null);
+
+  const [pendingLink, setPendingLink] = useState<{ email: string; pendingCred: any } | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,31 +29,34 @@ export default function LoginPage() {
 
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      
-      // If we are in the middle of a link flow
+
       if (pendingLink) {
-        try {
-          await linkWithCredential(userCredential.user, pendingLink.pendingCred);
-          // Linked successfully!
-        } catch (linkErr: any) {
-          setError("Failed to link accounts: " + linkErr.message);
+        if (!userCredential.user.emailVerified && userCredential.user.email?.toLowerCase() !== pendingLink.email.toLowerCase()) {
+          await signOut(auth);
+          setError('Email mismatch during account linking.');
           setLoading(false);
           return;
         }
-      } else {
-        // Normal login - check verification
-        if (!userCredential.user.emailVerified) {
-          await signOut(auth);
-          setError('Please verify your email address. Check your inbox or spam folder for the verification link.');
+        try {
+          await linkWithCredential(userCredential.user, pendingLink.pendingCred);
+        } catch (linkErr: any) {
+          setError(`Failed to link accounts: ${linkErr.message}`);
           setLoading(false);
           return;
         }
       }
 
+      if (!userCredential.user.emailVerified) {
+        await signOut(auth);
+        setError('Please verify your email address. Check your inbox or spam folder for the verification link.');
+        setLoading(false);
+        return;
+      }
+
       router.push('/profile');
     } catch (err: any) {
-      if (err.code === 'auth/wrong-password') {
-        setError('Incorrect password.');
+      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        setError('Incorrect email or password.');
       } else {
         setError(err.message || 'Failed to login');
       }
@@ -72,12 +74,12 @@ export default function LoginPage() {
       router.push('/profile');
     } catch (err: any) {
       if (err.code === 'auth/account-exists-with-different-credential') {
-        const collisionEmail = err.customData.email;
+        const collisionEmail = err.customData?.email || '';
         const pendingCred = GoogleAuthProvider.credentialFromError(err);
-        
+
         setEmail(collisionEmail);
         setPendingLink({ email: collisionEmail, pendingCred });
-        setError(`An account already exists with ${collisionEmail}. Please enter your password to link your Google account.`);
+        setError(`An account already exists with ${collisionEmail}. Enter your password to link your Google account.`);
       } else {
         setError(err.message || 'Failed to sign in with Google');
       }
@@ -87,27 +89,36 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center px-6">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6 py-12">
       <div className="w-full max-w-sm mx-auto flex flex-col items-center">
         <div className="w-16 h-16 bg-[var(--md-sys-color-primary)] rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[var(--md-sys-color-primary)]/20">
-          <Tv className="w-8 h-8 text-[var(--md-sys-color-primary)]-foreground" />
+          <Tv className="w-8 h-8 text-[var(--md-sys-color-on-primary)]" />
         </div>
         <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-8">
           {pendingLink ? 'Link Accounts' : 'Welcome Back'}
         </h1>
-        
+
         {error && (
-          <div className="w-full bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-lg text-sm mb-6 font-medium">
+          <div role="alert" className="w-full bg-[var(--md-sys-color-error-container)] border border-[var(--md-sys-color-error)]/40 text-[var(--md-sys-color-on-error-container)] p-3 rounded-xl text-sm mb-6 font-medium">
             {error}
           </div>
         )}
 
         <form onSubmit={handleLogin} className="w-full space-y-4">
           <div>
+            <label htmlFor="login-email" className="block text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mb-1.5">
+              Email address
+            </label>
             <input
+              id="login-email"
+              name="username"
               type="email"
-              placeholder="Email"
-              className="w-full bg-[var(--md-sys-color-surface-container-highest)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-accent transition-all disabled:opacity-50"
+              autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="none"
+              enterKeyHint="next"
+              placeholder="you@example.com"
+              className="w-full min-h-12 bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)] rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] transition-all disabled:opacity-50"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -115,19 +126,26 @@ export default function LoginPage() {
             />
           </div>
           <div>
+            <label htmlFor="login-password" className="block text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mb-1.5">
+              Password
+            </label>
             <input
+              id="login-password"
+              name="password"
               type="password"
-              placeholder="Password"
-              className="w-full bg-[var(--md-sys-color-surface-container-highest)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-accent transition-all"
+              autoComplete="current-password"
+              enterKeyHint="done"
+              placeholder="Enter password"
+              className="w-full min-h-12 bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)] rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] transition-all"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
-          
+
           {!pendingLink && (
             <div className="flex justify-end w-full">
-              <Link href="/forgot-password" className="text-xs font-bold text-[var(--md-sys-color-primary)] hover:opacity-80 transition-opacity">
+              <Link href="/forgot-password" className="text-xs font-bold text-[var(--md-sys-color-primary)] hover:opacity-80 transition-opacity py-1">
                 Forgot Password?
               </Link>
             </div>
@@ -136,7 +154,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground font-bold rounded-xl py-3 flex items-center justify-center transition-all hover:bg-[var(--md-sys-color-primary)]/90 shadow-lg shadow-[var(--md-sys-color-primary)]/20"
+            className="w-full min-h-12 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold rounded-xl py-3 flex items-center justify-center transition-all hover:opacity-90 shadow-lg shadow-[var(--md-sys-color-primary)]/20"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (pendingLink ? 'Verify & Link Account' : 'Log In')}
           </button>
@@ -145,17 +163,18 @@ export default function LoginPage() {
         {!pendingLink && (
           <>
             <div className="w-full flex items-center gap-4 my-6">
-              <div className="flex-1 h-px bg-border"></div>
+              <div className="flex-1 h-px bg-[var(--md-sys-color-outline-variant)]/50"></div>
               <span className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase">or</span>
-              <div className="flex-1 h-px bg-border"></div>
+              <div className="flex-1 h-px bg-[var(--md-sys-color-outline-variant)]/50"></div>
             </div>
 
             <button
+              type="button"
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full bg-[var(--md-sys-color-surface-container)] border border-border text-[var(--md-sys-color-on-surface)] font-bold rounded-xl py-3 flex items-center justify-center gap-3 hover:bg-[var(--md-sys-color-surface-container-highest)]/50 transition-colors"
+              className="w-full min-h-12 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] font-bold rounded-xl py-3 flex items-center justify-center gap-3 hover:bg-[var(--md-sys-color-surface-container-highest)]/50 transition-colors"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M22.56 12.25C22.56 11.47 22.49 10.72 22.36 10H12V14.26H17.92C17.66 15.63 16.88 16.81 15.69 17.6V20.36H19.26C21.35 18.44 22.56 15.6 22.56 12.25Z" fill="#4285F4"/>
                 <path d="M12 23C14.97 23 17.46 22.02 19.26 20.36L15.69 17.6C14.71 18.25 13.46 18.66 12 18.66C9.17001 18.66 6.77001 16.75 5.86001 14.18H2.17001V17.04C3.99001 20.64 7.69001 23 12 23Z" fill="#34A853"/>
                 <path d="M5.86001 14.18C5.63001 13.51 5.5 12.78 5.5 12.02C5.5 11.26 5.63001 10.53 5.86001 9.86001V7.00001H2.17001C1.41001 8.52001 1 10.22 1 12.02C1 13.82 1.41001 15.52 2.17001 17.04L5.86001 14.18Z" fill="#FBBC05"/>
@@ -172,9 +191,10 @@ export default function LoginPage() {
             </p>
           </>
         )}
-        
+
         {pendingLink && (
-          <button 
+          <button
+            type="button"
             onClick={() => {
               setPendingLink(null);
               setError('');

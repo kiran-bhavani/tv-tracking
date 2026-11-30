@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc, onSnapshot, updateDoc, increment } from 'firebase/firestore';
+import { doc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Crown, Heart, User, Sparkles } from 'lucide-react';
@@ -14,7 +14,7 @@ const EMOTIONS = [
   { id: 'hilarious', label: 'Hilarious', emoji: '😂' },
   { id: 'shocked', label: 'Shocked', emoji: '😡' },
   { id: 'boring', label: 'Boring', emoji: '😴' },
-];
+] as const;
 
 interface EpisodeReactionsProps {
   showId: number;
@@ -27,88 +27,153 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
   const { user } = useAuth();
   const docId = `${showId}_${seasonNumber}_${episodeNumber}`;
 
-  // Reaction State
   const [reactionCounts, setReactionCounts] = useState<Record<string, number>>({});
   const [userReaction, setUserReaction] = useState<string | null>(null);
 
-  // Character Vote State
   const [characterVotes, setCharacterVotes] = useState<Record<string, number>>({});
   const [userCharVote, setUserCharVote] = useState<number | null>(null);
 
-  // Firestore Listener for Emotion Polls & Character Votes
+  // Public aggregate listeners
   useEffect(() => {
     const reactionRef = doc(db, 'episodeReactions', docId);
     const unsubReactions = onSnapshot(reactionRef, (snapshot) => {
       if (snapshot.exists()) {
-        const data = snapshot.data();
-        setReactionCounts(data.counts || {});
-        if (user && data.userVotes && data.userVotes[user.uid]) {
-          setUserReaction(data.userVotes[user.uid]);
-        }
+        setReactionCounts(snapshot.data().counts || {});
+      } else {
+        setReactionCounts({});
       }
-    });
+    }, () => {});
 
     const charRef = doc(db, 'characterVotes', docId);
     const unsubChar = onSnapshot(charRef, (snapshot) => {
       if (snapshot.exists()) {
-        const data = snapshot.data();
-        setCharacterVotes(data.votes || {});
-        if (user && data.userVotes && data.userVotes[user.uid]) {
-          setUserCharVote(data.userVotes[user.uid]);
-        }
+        setCharacterVotes(snapshot.data().votes || {});
+      } else {
+        setCharacterVotes({});
       }
-    });
+    }, () => {});
 
     return () => {
       unsubReactions();
       unsubChar();
+    };
+  }, [docId]);
+
+  // Owner-scoped per-user vote listeners (matches strict votes/{uid} security rules)
+  useEffect(() => {
+    if (!user) {
+      setUserReaction(null);
+      setUserCharVote(null);
+      return;
+    }
+
+    const userReactionRef = doc(db, 'episodeReactions', docId, 'votes', user.uid);
+    const unsubUserReaction = onSnapshot(userReactionRef, (snapshot) => {
+      if (snapshot.exists()) {
+        setUserReaction(snapshot.data().emotion || null);
+      } else {
+        setUserReaction(null);
+      }
+    }, () => {});
+
+    const userCharRef = doc(db, 'characterVotes', docId, 'votes', user.uid);
+    const unsubUserChar = onSnapshot(userCharRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const pid = snapshot.data().personId;
+        setUserCharVote(typeof pid === 'number' ? pid : null);
+      } else {
+        setUserCharVote(null);
+      }
+    }, () => {});
+
+    return () => {
+      unsubUserReaction();
+      unsubUserChar();
     };
   }, [docId, user]);
 
   const handleVoteEmotion = async (emotionId: string) => {
     if (!user) return;
     const reactionRef = doc(db, 'episodeReactions', docId);
-    const prevReaction = userReaction;
+    const userVoteRef = doc(db, 'episodeReactions', docId, 'votes', user.uid);
+    const nowIso = new Date().toISOString();
 
     try {
-      setUserReaction(emotionId);
-      const updatePayload: any = {
-        [`counts.${emotionId}`]: increment(1),
-        [`userVotes.${user.uid}`]: emotionId
-      };
-      if (prevReaction && prevReaction !== emotionId) {
-        updatePayload[`counts.${prevReaction}`] = increment(-1);
-      }
-      await setDoc(reactionRef, updatePayload, { merge: true });
+      await runTransaction(db, async (tx) => {
+        const [aggSnap, voteSnap] = await Promise.all([tx.get(reactionRef), tx.get(userVoteRef)]);
+        const oldCounts: Record<string, number> = aggSnap.exists() ? { ...(aggSnap.data().counts || {}) } : {};
+        const prevEmotion: string | null = voteSnap.exists() ? (voteSnap.data().emotion || null) : null;
+
+        if (prevEmotion === emotionId) {
+          // Toggle off existing vote
+          const nextCounts = { ...oldCounts };
+          nextCounts[emotionId] = Math.max(0, (Number(nextCounts[emotionId]) || 0) - 1);
+          tx.set(reactionRef, { counts: nextCounts, updatedAt: nowIso });
+          tx.delete(userVoteRef);
+          setUserReaction(null);
+          return;
+        }
+
+        const nextCounts = { ...oldCounts };
+        nextCounts[emotionId] = (Number(nextCounts[emotionId]) || 0) + 1;
+        if (prevEmotion && prevEmotion !== emotionId) {
+          nextCounts[prevEmotion] = Math.max(0, (Number(nextCounts[prevEmotion]) || 0) - 1);
+        }
+
+        tx.set(reactionRef, { counts: nextCounts, updatedAt: nowIso });
+        if (voteSnap.exists()) {
+          tx.update(userVoteRef, { emotion: emotionId, updatedAt: nowIso });
+        } else {
+          tx.set(userVoteRef, { emotion: emotionId, createdAt: nowIso, updatedAt: nowIso });
+        }
+        setUserReaction(emotionId);
+      });
     } catch (err) {
       console.error("Failed to vote emotion", err);
     }
   };
 
   const handleVoteCharacter = async (personId: number) => {
-    if (!user) return;
+    if (!user || !Number.isInteger(personId) || personId <= 0) return;
     const charRef = doc(db, 'characterVotes', docId);
-    const prevVote = userCharVote;
+    const userVoteRef = doc(db, 'characterVotes', docId, 'votes', user.uid);
+    const nowIso = new Date().toISOString();
 
     try {
-      setUserCharVote(personId);
-      const updatePayload: any = {
-        [`votes.${personId}`]: increment(1),
-        [`userVotes.${user.uid}`]: personId
-      };
-      if (prevVote && prevVote !== personId) {
-        updatePayload[`votes.${prevVote}`] = increment(-1);
-      }
-      await setDoc(charRef, updatePayload, { merge: true });
+      await runTransaction(db, async (tx) => {
+        const [aggSnap, voteSnap] = await Promise.all([tx.get(charRef), tx.get(userVoteRef)]);
+        const oldVotes: Record<string, number> = aggSnap.exists() ? { ...(aggSnap.data().votes || {}) } : {};
+        const prevPersonId: number | null = voteSnap.exists() && typeof voteSnap.data().personId === 'number'
+          ? voteSnap.data().personId
+          : null;
+
+        if (prevPersonId === personId) return;
+
+        const nextVotes = { ...oldVotes };
+        const newKey = String(personId);
+        nextVotes[newKey] = (Number(nextVotes[newKey]) || 0) + 1;
+        if (prevPersonId !== null) {
+          const prevKey = String(prevPersonId);
+          if (prevKey in nextVotes) {
+            nextVotes[prevKey] = Math.max(0, (Number(nextVotes[prevKey]) || 0) - 1);
+          }
+        }
+
+        tx.set(charRef, { votes: nextVotes, updatedAt: nowIso });
+        if (voteSnap.exists()) {
+          tx.update(userVoteRef, { personId, updatedAt: nowIso });
+        } else {
+          tx.set(userVoteRef, { personId, createdAt: nowIso, updatedAt: nowIso });
+        }
+        setUserCharVote(personId);
+      });
     } catch (err) {
       console.error("Failed to vote character", err);
     }
   };
 
-  // Calculate total emotion votes
   const totalEmotionVotes = Object.values(reactionCounts).reduce((a, b) => a + b, 0);
 
-  // Find winning character ID
   let winningCharId: number | null = null;
   let maxCharVotes = 0;
   Object.entries(characterVotes).forEach(([id, votes]) => {
@@ -118,101 +183,116 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
     }
   });
 
+  const displayCast = cast.slice(0, 6);
+
   return (
-    <div className="mt-8 flex flex-col gap-6 border-t border-border pt-6">
-      
-      {/* Section 1: Emotion Poll */}
-      <div className="flex flex-col gap-3">
-        <h4 className="font-bold text-[var(--md-sys-color-on-surface)] text-sm flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" /> How did this episode make you feel?
-        </h4>
+    <div className="mt-6 pt-5 border-t border-border space-y-6">
+      {/* 1. Emotion Reactions */}
+      <div>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-3 flex items-center gap-1.5">
+          <Heart className="w-3.5 h-3.5 text-pink-500 fill-pink-500" /> How did this episode make you feel?
+        </h3>
 
         <div className="grid grid-cols-5 gap-2">
-          {EMOTIONS.map((item) => {
-            const isSelected = userReaction === item.id;
-            const count = reactionCounts[item.id] || 0;
+          {EMOTIONS.map((emotion) => {
+            const count = reactionCounts[emotion.id] || 0;
             const percent = totalEmotionVotes > 0 ? Math.round((count / totalEmotionVotes) * 100) : 0;
+            const isSelected = userReaction === emotion.id;
 
             return (
               <button
-                key={item.id}
-                onClick={() => handleVoteEmotion(item.id)}
+                key={emotion.id}
+                type="button"
+                onClick={() => handleVoteEmotion(emotion.id)}
                 disabled={!user}
-                className={`flex flex-col items-center gap-1 p-2.5 rounded-2xl border transition-all relative overflow-hidden group ${
+                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all relative overflow-hidden group ${
                   isSelected
-                    ? 'bg-[var(--md-sys-color-primary)]/20 border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-surface)] scale-105 shadow-md'
-                    : 'bg-[var(--md-sys-color-surface-container-highest)]/30 border-border/60 hover:bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]'
-                }`}
+                    ? 'bg-[var(--md-sys-color-primary)]/20 border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-surface)] shadow-md'
+                    : 'bg-[var(--md-sys-color-surface-container-highest)]/30 border-border/50 text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)] hover:border-border'
+                } ${!user ? 'opacity-60 cursor-not-allowed' : ''}`}
+                title={!user ? "Login to vote" : emotion.label}
               >
-                <span className="text-2xl group-hover:scale-125 transition-transform">{item.emoji}</span>
-                <span className="text-[10px] font-bold truncate max-w-full">{item.label}</span>
                 {totalEmotionVotes > 0 && (
-                  <span className="text-[9px] font-black text-[var(--md-sys-color-primary)]">{percent}%</span>
+                  <div
+                    className={`absolute bottom-0 left-0 right-0 transition-all duration-500 ${isSelected ? 'bg-[var(--md-sys-color-primary)]/20' : 'bg-white/5'}`}
+                    style={{ height: `${percent}%` }}
+                  />
+                )}
+
+                <span className="text-2xl z-10 transition-transform group-hover:scale-125 mb-1">{emotion.emoji}</span>
+                <span className="text-[10px] font-bold tracking-tight z-10 line-clamp-1">{emotion.label}</span>
+                {totalEmotionVotes > 0 && (
+                  <span className="text-[10px] font-black z-10 text-[var(--md-sys-color-primary)] mt-0.5">{percent}%</span>
                 )}
               </button>
             );
           })}
         </div>
+        {!user && (
+          <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] mt-1.5 text-center">Sign in to add your emotion reaction.</p>
+        )}
       </div>
 
-      {/* Section 2: Character MVP Vote */}
-      {cast && cast.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h4 className="font-bold text-[var(--md-sys-color-on-surface)] text-sm flex items-center gap-2">
-              <Crown className="w-4 h-4 text-amber-400" /> Vote Episode MVP Character
-            </h4>
-            {winningCharId && (
-              <span className="text-[10px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded flex items-center gap-1 border border-amber-400/20">
-                <Crown className="w-3 h-3 fill-current" /> Leader Has {maxCharVotes} {maxCharVotes === 1 ? 'vote' : 'votes'}
+      {/* 2. Favorite Character / Episode MVP */}
+      {displayCast.length > 0 && (
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-3 flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              <Crown className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" /> Episode MVP (Favorite Character)
+            </span>
+            {maxCharVotes > 0 && (
+              <span className="text-[10px] text-yellow-500 flex items-center gap-1 font-bold">
+                <Sparkles className="w-3 h-3" /> Leading Vote
               </span>
             )}
-          </div>
+          </h3>
 
-          <div className="flex overflow-x-auto gap-3 pb-2 snap-x hide-scrollbar">
-            {cast.slice(0, 8).map((actor: any) => {
-              const isVoted = userCharVote === actor.id;
+          <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar snap-x">
+            {displayCast.map((actor) => {
+              const votes = characterVotes[String(actor.id)] || 0;
+              const isSelected = userCharVote === actor.id;
               const isWinner = winningCharId === actor.id && maxCharVotes > 0;
-              const votes = characterVotes[actor.id] || 0;
 
               return (
-                <div
+                <button
                   key={actor.id}
+                  type="button"
                   onClick={() => handleVoteCharacter(actor.id)}
-                  className={`flex-shrink-0 w-20 snap-start flex flex-col items-center cursor-pointer group relative p-1.5 rounded-2xl border transition-all ${
-                    isVoted
-                      ? 'bg-[var(--md-sys-color-primary)]/20 border-[var(--md-sys-color-primary)] scale-105 shadow-lg'
-                      : 'bg-[var(--md-sys-color-surface-container-highest)]/20 border-border/40 hover:bg-[var(--md-sys-color-surface-container-highest)]/50'
-                  }`}
+                  disabled={!user}
+                  className={`flex-shrink-0 w-24 flex flex-col items-center p-2 rounded-xl border text-center transition-all snap-start relative ${
+                    isSelected
+                      ? 'bg-[var(--md-sys-color-primary)]/15 border-[var(--md-sys-color-primary)] shadow-md'
+                      : isWinner
+                      ? 'bg-yellow-500/10 border-yellow-500/40'
+                      : 'bg-[var(--md-sys-color-surface-container-highest)]/30 border-border/50 hover:bg-[var(--md-sys-color-surface-container-highest)]'
+                  } ${!user ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
-                  {/* Crown for winner */}
                   {isWinner && (
-                    <div className="absolute -top-2 z-10 bg-amber-400 text-black p-1 rounded-full shadow-lg border border-amber-200">
-                      <Crown className="w-3.5 h-3.5 fill-current" />
+                    <div className="absolute -top-2 -right-1 bg-yellow-500 text-black p-1 rounded-full shadow-md z-10">
+                      <Crown className="w-3 h-3 fill-current" />
                     </div>
                   )}
 
-                  <div className="w-14 h-14 rounded-full overflow-hidden relative mb-1.5 bg-[var(--md-sys-color-surface-container-highest)] border border-border group-hover:border-[var(--md-sys-color-primary)] transition-colors">
+                  <div className={`relative w-12 h-12 rounded-full overflow-hidden mb-1.5 border-2 ${isSelected ? 'border-[var(--md-sys-color-primary)]' : isWinner ? 'border-yellow-500' : 'border-transparent'} bg-zinc-800 flex items-center justify-center`}>
                     {actor.profile_path ? (
-                      <Image src={getImageUrl(actor.profile_path, 'w185')} alt={actor.name} fill className="object-cover" />
+                      <Image
+                        src={getImageUrl(actor.profile_path, 'w185')}
+                        alt={actor.name}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
                     ) : (
-                      <User className="w-6 h-6 text-[var(--md-sys-color-on-surface-variant)] m-4" />
+                      <User className="w-5 h-5 text-[var(--md-sys-color-on-surface-variant)]" />
                     )}
                   </div>
 
-                  <span className="text-[10px] font-bold text-[var(--md-sys-color-on-surface)] text-center truncate max-w-full leading-tight">
-                    {actor.character || actor.name}
+                  <p className="text-[11px] font-bold text-[var(--md-sys-color-on-surface)] line-clamp-1 leading-tight">{actor.character || actor.name}</p>
+                  <p className="text-[9px] text-[var(--md-sys-color-on-surface-variant)] line-clamp-1 mt-0.5">{actor.name}</p>
+                  <span className={`text-[10px] font-black mt-1.5 px-2 py-0.5 rounded-full ${votes > 0 ? 'bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)]' : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]'}`}>
+                    {votes} {votes === 1 ? 'vote' : 'votes'}
                   </span>
-                  <span className="text-[9px] text-[var(--md-sys-color-on-surface-variant)] text-center truncate max-w-full">
-                    {actor.name}
-                  </span>
-
-                  {votes > 0 && (
-                    <span className="text-[9px] font-black text-[var(--md-sys-color-primary)] mt-1">
-                      {votes} {votes === 1 ? 'vote' : 'votes'}
-                    </span>
-                  )}
-                </div>
+                </button>
               );
             })}
           </div>

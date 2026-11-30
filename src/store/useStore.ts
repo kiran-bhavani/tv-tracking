@@ -1,5 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import {
+  dedupeWatchedEpisodes,
+  EpisodeLike,
+  getMediaKey,
+  isSameEpisode,
+} from '@/lib/utils';
+
+export type MediaType = 'tv' | 'movie';
+export type LibraryStatus = 'watching' | 'caught_up' | 'plan_to_watch' | 'on_hold' | 'dropped' | 'completed';
+export type ThemePreference = 'dark' | 'light' | 'system';
 
 export interface WatchlistShow {
   id: number;
@@ -8,31 +18,45 @@ export interface WatchlistShow {
   backdrop_path: string | null;
   number_of_seasons: number;
   number_of_episodes?: number;
-  type: 'tv' | 'movie'; // for future proofing
+  type: MediaType;
   runtime?: number;
-  genres?: { id: number, name: string }[];
-  updatedAt?: number; // timestamp of last interaction
+  genres?: { id: number; name: string }[];
+  seasons?: { season_number: number; episode_count: number }[];
+  updatedAt?: number;
 }
 
-export interface WatchedEpisode {
+export interface WatchedEpisode extends EpisodeLike {
   id: number;
   season: number;
   episode: number;
-  rating?: number; // 1-10 star rating for the episode
+  rating?: number;
+  note?: string;
+  watchedAt?: string;
+}
+
+export interface WatchedMovieEntry {
+  watchedAt: string;
+  rewatchCount?: number;
 }
 
 export interface MovieReview {
-  rating: number; // 0.5 to 5
+  rating: number;
   review?: string;
-  watchedDate: string; // ISO string
+  watchedDate: string;
   isRewatch?: boolean;
+}
+
+export interface CustomListItem {
+  id: number;
+  mediaType: MediaType;
 }
 
 export interface CustomList {
   id: string;
   name: string;
   description: string;
-  shows: number[]; // Array of show/movie IDs
+  shows: number[]; // Maintained for legacy readers/backups
+  items?: CustomListItem[];
   isRanked?: boolean;
 }
 
@@ -41,7 +65,7 @@ export interface AppNotification {
   type: 'upcoming' | 'system' | 'social';
   title: string;
   message: string;
-  timestamp: string; // ISO string
+  timestamp: string;
   read: boolean;
   targetUrl?: string;
   iconBg?: string;
@@ -53,60 +77,274 @@ export interface ShowPlaylist {
   name: string;
   playlistId: string;
   lastWatchedIndex: number;
+  lastWatchedSeconds?: number;
+  episodesPerVideo?: number;
+}
+
+export function findWatchlistItem(
+  watchlist: Record<string, WatchlistShow> | undefined,
+  id: number,
+  preferredType?: MediaType
+): WatchlistShow | undefined {
+  if (!watchlist) return undefined;
+  if (preferredType) {
+    const typed = watchlist[getMediaKey(id, preferredType)];
+    if (typed) return typed;
+    const legacy = watchlist[String(id)];
+    if (legacy && legacy.type === preferredType) return legacy;
+    return undefined;
+  }
+  return (
+    watchlist[getMediaKey(id, 'tv')] ||
+    watchlist[getMediaKey(id, 'movie')] ||
+    watchlist[String(id)]
+  );
+}
+
+export function normalizeCustomListItems(
+  list: Pick<CustomList, 'shows' | 'items'>,
+  watchlist?: Record<string, WatchlistShow>
+): CustomListItem[] {
+  if (Array.isArray(list.items) && list.items.length > 0) {
+    const seen = new Set<string>();
+    return list.items.filter((item) => {
+      if (!item || typeof item.id !== 'number') return false;
+      const type: MediaType = item.mediaType === 'movie' ? 'movie' : 'tv';
+      const k = getMediaKey(item.id, type);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+  const seen = new Set<number>();
+  return (list.shows || [])
+    .filter((id): id is number => typeof id === 'number' && !seen.has(id) && (seen.add(id), true))
+    .map((id) => {
+      const entry = findWatchlistItem(watchlist, id);
+      return { id, mediaType: entry?.type === 'movie' ? 'movie' : 'tv' };
+    });
+}
+
+export interface StoreSnapshotInput {
+  watchlist?: Record<string, WatchlistShow>;
+  watchedEpisodes?: Record<number | string, WatchedEpisode[]>;
+  watchedMovies?: Record<number | string, WatchedMovieEntry>;
+  customLists?: CustomList[];
+  movieReviews?: Record<number | string, MovieReview>;
+  showPlaylists?: Record<number | string, ShowPlaylist[]>;
+  libraryStatuses?: Record<string, LibraryStatus>;
+  rewatchCounts?: Record<number | string, number>;
+}
+
+export function migrateStoreSnapshot(input: StoreSnapshotInput) {
+  const nextWatchlist: Record<string, WatchlistShow> = {};
+  const nextWatchedMovies: Record<number, WatchedMovieEntry> = {};
+  const nextWatchedEpisodes: Record<number, WatchedEpisode[]> = {};
+
+  // Normalize watchlist entries into typed keys (tv:${id} / movie:${id})
+  Object.values(input.watchlist || {}).forEach((item) => {
+    if (!item || typeof item.id !== 'number') return;
+    const type: MediaType = item.type === 'movie' ? 'movie' : 'tv';
+    nextWatchlist[getMediaKey(item.id, type)] = {
+      ...item,
+      type,
+    };
+  });
+
+  // Preserve explicitly separated watchedMovies
+  Object.entries(input.watchedMovies || {}).forEach(([idStr, entry]) => {
+    const id = Number(idStr);
+    if (!Number.isInteger(id) || id <= 0 || !entry) return;
+    nextWatchedMovies[id] = {
+      watchedAt: entry.watchedAt || new Date().toISOString(),
+      ...(entry.rewatchCount ? { rewatchCount: entry.rewatchCount } : {}),
+    };
+  });
+
+  // Normalize watchedEpisodes & migrate any legacy movie entries out of watchedEpisodes
+  Object.entries(input.watchedEpisodes || {}).forEach(([idStr, rawList]) => {
+    const id = Number(idStr);
+    if (!Number.isInteger(id) || id <= 0) return;
+
+    const tvMatch = nextWatchlist[getMediaKey(id, 'tv')];
+    const movieMatch = nextWatchlist[getMediaKey(id, 'movie')];
+    const validList = Array.isArray(rawList)
+      ? rawList.filter((e): e is WatchedEpisode => typeof e === 'object' && e !== null)
+      : [];
+
+    if (movieMatch && !tvMatch) {
+      if (validList.length > 0 && !nextWatchedMovies[id]) {
+        nextWatchedMovies[id] = {
+          watchedAt: validList[0]?.watchedAt || new Date().toISOString(),
+        };
+      }
+      return;
+    }
+
+    // Also strip movie marker episode objects ({ id: movieId, season: 0, episode: 1 })
+    const tvOnly = validList.filter((e) => !(e.season === 0 && e.id === id && e.episode === 1 && movieMatch));
+    if (tvOnly.length > 0 || tvMatch) {
+      const deduped = dedupeWatchedEpisodes(tvOnly) as WatchedEpisode[];
+      if (deduped.length > 0) {
+        nextWatchedEpisodes[id] = deduped;
+      }
+    }
+  });
+
+  // Ensure every reviewed movie is counted as watched unless intentionally unmarked
+  Object.entries(input.movieReviews || {}).forEach(([idStr, review]) => {
+    const id = Number(idStr);
+    if (Number.isInteger(id) && id > 0 && review && !nextWatchedMovies[id]) {
+      nextWatchedMovies[id] = { watchedAt: review.watchedDate || new Date().toISOString() };
+    }
+  });
+
+  const nextCustomLists: CustomList[] = (input.customLists || []).map((list) => {
+    const items = normalizeCustomListItems(list, nextWatchlist);
+    return {
+      ...list,
+      items,
+      shows: items.map((i) => i.id),
+    };
+  });
+
+  const nextPlaylists: Record<number, ShowPlaylist[]> = {};
+  Object.entries(input.showPlaylists || {}).forEach(([idStr, list]) => {
+    const id = Number(idStr);
+    if (Number.isInteger(id) && id > 0 && Array.isArray(list) && list.length > 0) {
+      nextPlaylists[id] = list;
+    }
+  });
+
+  const nextStatuses: Record<string, LibraryStatus> = {};
+  Object.entries(input.libraryStatuses || {}).forEach(([k, status]) => {
+    if (status) nextStatuses[k] = status;
+  });
+
+  const nextRewatches: Record<number, number> = {};
+  Object.entries(input.rewatchCounts || {}).forEach(([idStr, count]) => {
+    const id = Number(idStr);
+    if (Number.isInteger(id) && typeof count === 'number' && count > 0) {
+      nextRewatches[id] = count;
+    }
+  });
+
+  return {
+    watchlist: nextWatchlist,
+    watchedEpisodes: nextWatchedEpisodes,
+    watchedMovies: nextWatchedMovies,
+    customLists: nextCustomLists,
+    movieReviews: (input.movieReviews || {}) as Record<number, MovieReview>,
+    showPlaylists: nextPlaylists,
+    libraryStatuses: nextStatuses,
+    rewatchCounts: nextRewatches,
+  };
 }
 
 interface AppState {
-  watchlist: Record<number, WatchlistShow>;
-  watchedEpisodes: Record<number, WatchedEpisode[]>; // showId -> array of episode objects
+  watchlist: Record<string, WatchlistShow>;
+  watchedEpisodes: Record<number, WatchedEpisode[]>;
+  watchedMovies: Record<number, WatchedMovieEntry>;
   customLists: CustomList[];
-  movieReviews: Record<number, MovieReview>; // movieId -> MovieReview
+  movieReviews: Record<number, MovieReview>;
+  showPlaylists: Record<number, ShowPlaylist[]>;
+  libraryStatuses: Record<string, LibraryStatus>;
+  rewatchCounts: Record<number, number>;
+
   viewMode: 'card' | 'grid';
   setViewMode: (mode: 'card' | 'grid') => void;
   showsSortMode: 'default' | 'alpha' | 'progress';
   setShowsSortMode: (mode: 'default' | 'alpha' | 'progress') => void;
   showsActiveTab: 'watchlist' | 'upcoming';
-
-  showPlaylists: Record<number, ShowPlaylist[]>; // showId -> playlists
-  addShowPlaylist: (showId: number, playlist: ShowPlaylist) => void;
-  removeShowPlaylist: (showId: number, playlistId: string) => void;
-  updatePlaylistProgress: (showId: number, playlistId: string, index: number) => void;
   setShowsActiveTab: (tab: 'watchlist' | 'upcoming') => void;
   moviesSortMode: 'default' | 'alpha' | 'unwatched_first';
   setMoviesSortMode: (mode: 'default' | 'alpha' | 'unwatched_first') => void;
   moviesActiveTab: 'watchlist' | 'watched';
   setMoviesActiveTab: (tab: 'watchlist' | 'watched') => void;
-  
+
+  themePreference: ThemePreference;
+  setThemePreference: (pref: ThemePreference) => void;
+  hideSpoilers: boolean;
+  setHideSpoilers: (hide: boolean) => void;
+  myProviders: number[];
+  setMyProviders: (providerIds: number[]) => void;
+
   addToWatchlist: (show: WatchlistShow) => void;
-  removeFromWatchlist: (showId: number) => void;
+  removeFromWatchlist: (showId: number, type?: MediaType) => void;
+  setLibraryStatus: (id: number, type: MediaType, status: LibraryStatus) => void;
+
   toggleEpisodeWatched: (showId: number, episode: WatchedEpisode) => void;
-  rateEpisode: (showId: number, episodeId: number, rating: number) => void;
-  markMovieWatched: (movieId: number) => void;
-  markPreviousAsWatched: (showId: number, currentSeason: number, currentEpisode: number, allEpisodes: WatchedEpisode[]) => void;
+  rateEpisode: (showId: number, episodeId: number, rating: number, season?: number, episode?: number) => void;
+  setEpisodeNote: (showId: number, episodeId: number, note: string, season?: number, episode?: number) => void;
+  markMovieWatched: (movieId: number, forceState?: boolean) => void;
+  markPreviousAsWatched: (
+    showId: number,
+    currentSeason: number,
+    currentEpisode: number,
+    allEpisodes: WatchedEpisode[]
+  ) => void;
   markSeasonAsWatched: (showId: number, seasonEpisodes: WatchedEpisode[]) => void;
   markShowAsFinished: (showId: number, allEpisodes: WatchedEpisode[]) => void;
-  
+  startShowRewatch: (showId: number) => void;
+
   saveMovieReview: (movieId: number, reviewData: MovieReview) => void;
   deleteMovieReview: (movieId: number) => void;
-  
-  createList: (name: string, description: string, shows?: number[], isRanked?: boolean) => void;
-  updateList: (listId: string, name: string, description: string, shows?: number[], isRanked?: boolean) => void;
-  deleteList: (listId: string) => void;
-  addToList: (listId: string, showId: number) => void;
-  removeFromList: (listId: string, showId: number) => void;
-  toggleListRanked: (listId: string) => void;
-  
-  setStoreData: (
-    watchlist: Record<number, WatchlistShow>, 
-    watchedEpisodes: Record<number, WatchedEpisode[]>, 
-    customLists?: CustomList[],
-    movieReviews?: Record<number, MovieReview>
+
+  createList: (
+    name: string,
+    description: string,
+    shows?: Array<number | CustomListItem>,
+    isRanked?: boolean
+  ) => string;
+  updateList: (
+    listId: string,
+    name: string,
+    description: string,
+    shows?: Array<number | CustomListItem>,
+    isRanked?: boolean
   ) => void;
+  deleteList: (listId: string) => void;
+  addToList: (listId: string, showId: number, mediaType?: MediaType) => void;
+  removeFromList: (listId: string, showId: number, mediaType?: MediaType) => void;
+  toggleListRanked: (listId: string) => void;
+
+  addShowPlaylist: (showId: number, playlist: ShowPlaylist) => void;
+  removeShowPlaylist: (showId: number, playlistId: string) => void;
+  updatePlaylistProgress: (
+    showId: number,
+    playlistId: string,
+    index: number,
+    seconds?: number
+  ) => void;
+
+  setStoreData: (
+    watchlist: Record<string, WatchlistShow>,
+    watchedEpisodes: Record<number | string, WatchedEpisode[]>,
+    customLists?: CustomList[],
+    movieReviews?: Record<number | string, MovieReview>,
+    extra?: {
+      showPlaylists?: Record<number | string, ShowPlaylist[]>;
+      watchedMovies?: Record<number | string, WatchedMovieEntry>;
+      libraryStatuses?: Record<string, LibraryStatus>;
+      rewatchCounts?: Record<number | string, number>;
+      themePreference?: ThemePreference;
+      hideSpoilers?: boolean;
+      myProviders?: number[];
+    }
+  ) => void;
+  resetStore: () => void;
 
   countryCode: string;
   language: string;
   timezone: string;
   isRegionOverridden: boolean;
-  setRegionPreferences: (countryCode: string, language: string, timezone: string, isOverridden?: boolean) => void;
+  geoLastSyncedAt: number;
+  setRegionPreferences: (
+    countryCode: string,
+    language: string,
+    timezone: string,
+    isOverridden?: boolean
+  ) => void;
 
   notifications: AppNotification[];
   addNotification: (notif: AppNotification) => void;
@@ -115,12 +353,42 @@ interface AppState {
   clearNotifications: () => void;
 }
 
+const toListItems = (
+  entries: Array<number | CustomListItem>,
+  watchlist: Record<string, WatchlistShow>
+): CustomListItem[] => {
+  const seen = new Set<string>();
+  const out: CustomListItem[] = [];
+  for (const entry of entries) {
+    if (typeof entry === 'number') {
+      const found = findWatchlistItem(watchlist, entry);
+      const mediaType: MediaType = found?.type === 'movie' ? 'movie' : 'tv';
+      const key = getMediaKey(entry, mediaType);
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push({ id: entry, mediaType });
+      }
+    } else if (entry && typeof entry.id === 'number') {
+      const mediaType: MediaType = entry.mediaType === 'movie' ? 'movie' : 'tv';
+      const key = getMediaKey(entry.id, mediaType);
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push({ id: entry.id, mediaType });
+      }
+    }
+  }
+  return out;
+};
+
 export const useStore = create<AppState>()(
   persist(
     (set) => ({
       watchlist: {},
       watchedEpisodes: {},
+      watchedMovies: {},
       showPlaylists: {},
+      libraryStatuses: {},
+      rewatchCounts: {},
       customLists: [],
       movieReviews: {},
       viewMode: 'card',
@@ -128,225 +396,460 @@ export const useStore = create<AppState>()(
       showsActiveTab: 'watchlist',
       moviesSortMode: 'default',
       moviesActiveTab: 'watchlist',
+      themePreference: 'dark',
+      hideSpoilers: false,
+      myProviders: [],
       countryCode: 'US',
       language: 'en-US',
       timezone: 'America/New_York',
       isRegionOverridden: false,
+      geoLastSyncedAt: 0,
       notifications: [],
 
-      setRegionPreferences: (countryCode, language, timezone, isOverridden = true) => 
-        set({ countryCode, language, timezone, isRegionOverridden: isOverridden }),
+      setRegionPreferences: (countryCode, language, timezone, isOverridden = true) =>
+        set({
+          countryCode,
+          language,
+          timezone,
+          isRegionOverridden: isOverridden,
+          geoLastSyncedAt: Date.now(),
+        }),
       setViewMode: (mode) => set({ viewMode: mode }),
       setShowsSortMode: (mode) => set({ showsSortMode: mode }),
       setShowsActiveTab: (tab) => set({ showsActiveTab: tab }),
       setMoviesSortMode: (mode) => set({ moviesSortMode: mode }),
       setMoviesActiveTab: (tab) => set({ moviesActiveTab: tab }),
+      setThemePreference: (themePreference) => set({ themePreference }),
+      setHideSpoilers: (hideSpoilers) => set({ hideSpoilers }),
+      setMyProviders: (myProviders) => set({ myProviders }),
 
-      addNotification: (notif) => set((state) => {
-        // Prevent duplicate IDs
-        if (state.notifications.some(n => n.id === notif.id)) return state;
-        return { notifications: [notif, ...state.notifications] };
-      }),
-      markNotificationRead: (id) => set((state) => ({
-        notifications: state.notifications.map(n => n.id === id ? { ...n, read: true } : n)
-      })),
-      markAllNotificationsRead: () => set((state) => ({
-        notifications: state.notifications.map(n => ({ ...n, read: true }))
-      })),
+      addNotification: (notif) =>
+        set((state) => {
+          if (state.notifications.some((n) => n.id === notif.id)) return state;
+          return { notifications: [notif, ...state.notifications].slice(0, 100) };
+        }),
+      markNotificationRead: (id) =>
+        set((state) => ({
+          notifications: state.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
+        })),
+      markAllNotificationsRead: () =>
+        set((state) => ({
+          notifications: state.notifications.map((n) => ({ ...n, read: true })),
+        })),
       clearNotifications: () => set({ notifications: [] }),
 
-      addToWatchlist: (show) => set((state) => ({
-        watchlist: { ...state.watchlist, [show.id]: { ...show, updatedAt: Date.now() } },
-        watchedEpisodes: { ...state.watchedEpisodes, [show.id]: state.watchedEpisodes[show.id] || [] }
-      })),
+      addToWatchlist: (show) =>
+        set((state) => {
+          const type: MediaType = show.type === 'movie' ? 'movie' : 'tv';
+          const key = getMediaKey(show.id, type);
+          return {
+            watchlist: {
+              ...state.watchlist,
+              [key]: { ...show, type, updatedAt: Date.now() },
+            },
+            libraryStatuses: {
+              ...state.libraryStatuses,
+              [key]: state.libraryStatuses[key] || 'watching',
+            },
+          };
+        }),
 
-      removeFromWatchlist: (showId) => set((state) => {
-        const newWatchlist = { ...state.watchlist };
-        delete newWatchlist[showId];
-        return { watchlist: newWatchlist };
-      }),
+      removeFromWatchlist: (showId, type) =>
+        set((state) => {
+          const newWatchlist = { ...state.watchlist };
+          const newStatuses = { ...state.libraryStatuses };
+          if (type) {
+            const key = getMediaKey(showId, type);
+            delete newWatchlist[key];
+            delete newStatuses[key];
+          } else {
+            delete newWatchlist[getMediaKey(showId, 'tv')];
+            delete newWatchlist[getMediaKey(showId, 'movie')];
+            delete newWatchlist[String(showId)];
+            delete newStatuses[getMediaKey(showId, 'tv')];
+            delete newStatuses[getMediaKey(showId, 'movie')];
+          }
+          return { watchlist: newWatchlist, libraryStatuses: newStatuses };
+        }),
 
-      toggleEpisodeWatched: (showId, episode) => set((state) => {
-        // Clean out legacy number arrays if they exist
-        const showEpisodes = (state.watchedEpisodes[showId] || []).filter(e => typeof e === 'object' && e !== null) as WatchedEpisode[];
-        const isWatched = showEpisodes.some(e => e.id === episode.id);
-        
-        return {
-          watchedEpisodes: {
-            ...state.watchedEpisodes,
-            [showId]: isWatched 
-              ? showEpisodes.filter(e => e.id !== episode.id)
-              : [...showEpisodes, episode]
+      setLibraryStatus: (id, type, status) =>
+        set((state) => ({
+          libraryStatuses: {
+            ...state.libraryStatuses,
+            [getMediaKey(id, type)]: status,
           },
-          watchlist: state.watchlist[showId] 
-            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
-            : state.watchlist
-        };
-      }),
+        })),
 
-      rateEpisode: (showId, episodeId, rating) => set((state) => {
-        const showEpisodes = (state.watchedEpisodes[showId] || []).filter(e => typeof e === 'object' && e !== null) as WatchedEpisode[];
-        return {
-          watchedEpisodes: {
-            ...state.watchedEpisodes,
-            [showId]: showEpisodes.map(e => e.id === episodeId ? { ...e, rating } : e)
+      toggleEpisodeWatched: (showId, episode) =>
+        set((state) => {
+          const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          const exists = showEpisodes.some((e) =>
+            isSameEpisode(e, episode.season, episode.episode, episode.id)
+          );
+
+          const updated = exists
+            ? showEpisodes.filter((e) => !isSameEpisode(e, episode.season, episode.episode, episode.id))
+            : dedupeWatchedEpisodes([
+                ...showEpisodes,
+                {
+                  ...episode,
+                  watchedAt: episode.watchedAt || new Date().toISOString(),
+                },
+              ]) as WatchedEpisode[];
+
+          const tvKey = getMediaKey(showId, 'tv');
+          const nextWatchlist = state.watchlist[tvKey]
+            ? {
+                ...state.watchlist,
+                [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
+              }
+            : state.watchlist;
+
+          return {
+            watchedEpisodes: {
+              ...state.watchedEpisodes,
+              [showId]: updated,
+            },
+            watchlist: nextWatchlist,
+          };
+        }),
+
+      rateEpisode: (showId, episodeId, rating, season, episode) =>
+        set((state) => {
+          const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          return {
+            watchedEpisodes: {
+              ...state.watchedEpisodes,
+              [showId]: showEpisodes.map((e) => {
+                const match =
+                  season !== undefined && episode !== undefined
+                    ? isSameEpisode(e, season, episode, episodeId)
+                    : e.id === episodeId;
+                return match ? { ...e, rating: rating > 0 ? rating : undefined } : e;
+              }),
+            },
+          };
+        }),
+
+      setEpisodeNote: (showId, episodeId, note, season, episode) =>
+        set((state) => {
+          const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          const trimmed = note.trim().slice(0, 500);
+          return {
+            watchedEpisodes: {
+              ...state.watchedEpisodes,
+              [showId]: showEpisodes.map((e) => {
+                const match =
+                  season !== undefined && episode !== undefined
+                    ? isSameEpisode(e, season, episode, episodeId)
+                    : e.id === episodeId;
+                return match ? { ...e, note: trimmed || undefined } : e;
+              }),
+            },
+          };
+        }),
+
+      markMovieWatched: (movieId, forceState) =>
+        set((state) => {
+          const currentlyWatched = Boolean(state.watchedMovies[movieId]);
+          const target = forceState !== undefined ? forceState : !currentlyWatched;
+          const nextMovies = { ...state.watchedMovies };
+
+          if (target) {
+            nextMovies[movieId] = nextMovies[movieId] || { watchedAt: new Date().toISOString() };
+          } else {
+            delete nextMovies[movieId];
           }
-        };
-      }),
 
-      markMovieWatched: (movieId) => set((state) => {
-        const existing = (state.watchedEpisodes[movieId] || []).filter(e => typeof e === 'object' && e !== null) as WatchedEpisode[];
-        const isWatched = existing.length > 0;
-        return {
-          watchedEpisodes: {
-            ...state.watchedEpisodes,
-            [movieId]: isWatched ? [] : [{ id: movieId, season: 0, episode: 1 }]
-          }
-        };
-      }),
+          const movieKey = getMediaKey(movieId, 'movie');
+          const nextWatchlist = state.watchlist[movieKey]
+            ? {
+                ...state.watchlist,
+                [movieKey]: { ...state.watchlist[movieKey], updatedAt: Date.now() },
+              }
+            : state.watchlist;
 
-      markPreviousAsWatched: (showId, currentSeason, currentEpisode, allEpisodes) => set((state) => {
-        const showEpisodes = (state.watchedEpisodes[showId] || []).filter(e => typeof e === 'object' && e !== null) as WatchedEpisode[];
-        const existingIds = new Set(showEpisodes.map(e => e.id));
-        
-        const previousEpisodes = allEpisodes.filter(ep => 
-          ep.season < currentSeason || (ep.season === currentSeason && ep.episode <= currentEpisode)
-        );
+          return {
+            watchedMovies: nextMovies,
+            watchlist: nextWatchlist,
+          };
+        }),
 
-        const newWatched = [...showEpisodes];
-        previousEpisodes.forEach(ep => {
-          if (!existingIds.has(ep.id)) {
-            newWatched.push(ep);
-          }
+      markPreviousAsWatched: (showId, currentSeason, currentEpisode, allEpisodes) =>
+        set((state) => {
+          const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          const nowIso = new Date().toISOString();
+          const toAdd = allEpisodes
+            .filter(
+              (ep) =>
+                ep.season < currentSeason ||
+                (ep.season === currentSeason && ep.episode <= currentEpisode)
+            )
+            .map((ep) => ({ ...ep, watchedAt: ep.watchedAt || nowIso }));
+
+          const merged = dedupeWatchedEpisodes([...showEpisodes, ...toAdd]) as WatchedEpisode[];
+          const tvKey = getMediaKey(showId, 'tv');
+          const nextWatchlist = state.watchlist[tvKey]
+            ? {
+                ...state.watchlist,
+                [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
+              }
+            : state.watchlist;
+
+          return {
+            watchedEpisodes: {
+              ...state.watchedEpisodes,
+              [showId]: merged,
+            },
+            watchlist: nextWatchlist,
+          };
+        }),
+
+      markSeasonAsWatched: (showId, seasonEpisodes) =>
+        set((state) => {
+          const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          const nowIso = new Date().toISOString();
+          const merged = dedupeWatchedEpisodes([
+            ...showEpisodes,
+            ...seasonEpisodes.map((ep) => ({ ...ep, watchedAt: ep.watchedAt || nowIso })),
+          ]) as WatchedEpisode[];
+
+          const tvKey = getMediaKey(showId, 'tv');
+          const nextWatchlist = state.watchlist[tvKey]
+            ? {
+                ...state.watchlist,
+                [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
+              }
+            : state.watchlist;
+
+          return {
+            watchedEpisodes: {
+              ...state.watchedEpisodes,
+              [showId]: merged,
+            },
+            watchlist: nextWatchlist,
+          };
+        }),
+
+      markShowAsFinished: (showId, allEpisodes) =>
+        set((state) => {
+          const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          const nowIso = new Date().toISOString();
+          const merged = dedupeWatchedEpisodes([
+            ...showEpisodes,
+            ...allEpisodes.map((ep) => ({ ...ep, watchedAt: ep.watchedAt || nowIso })),
+          ]) as WatchedEpisode[];
+
+          const tvKey = getMediaKey(showId, 'tv');
+          const nextWatchlist = state.watchlist[tvKey]
+            ? {
+                ...state.watchlist,
+                [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
+              }
+            : state.watchlist;
+
+          return {
+            watchedEpisodes: {
+              ...state.watchedEpisodes,
+              [showId]: merged,
+            },
+            watchlist: nextWatchlist,
+          };
+        }),
+
+      startShowRewatch: (showId) =>
+        set((state) => {
+          const tvKey = getMediaKey(showId, 'tv');
+          const prevCount = state.rewatchCounts[showId] || 0;
+          const nextWatched = { ...state.watchedEpisodes };
+          delete nextWatched[showId];
+          return {
+            rewatchCounts: { ...state.rewatchCounts, [showId]: prevCount + 1 },
+            watchedEpisodes: nextWatched,
+            libraryStatuses: { ...state.libraryStatuses, [tvKey]: 'watching' },
+            watchlist: state.watchlist[tvKey]
+              ? { ...state.watchlist, [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() } }
+              : state.watchlist,
+          };
+        }),
+
+      saveMovieReview: (movieId, reviewData) =>
+        set((state) => ({
+          movieReviews: {
+            ...state.movieReviews,
+            [movieId]: reviewData,
+          },
+          watchedMovies: state.watchedMovies[movieId]
+            ? state.watchedMovies
+            : { ...state.watchedMovies, [movieId]: { watchedAt: reviewData.watchedDate || new Date().toISOString() } },
+        })),
+
+      deleteMovieReview: (movieId) =>
+        set((state) => {
+          const newReviews = { ...state.movieReviews };
+          delete newReviews[movieId];
+          return { movieReviews: newReviews };
+        }),
+
+      createList: (name, description, shows = [], isRanked = false) => {
+        const newId = crypto.randomUUID();
+        set((state) => {
+          const items = toListItems(shows, state.watchlist);
+          return {
+            customLists: [
+              ...state.customLists,
+              {
+                id: newId,
+                name,
+                description,
+                items,
+                shows: items.map((i) => i.id),
+                isRanked,
+              },
+            ],
+          };
         });
+        return newId;
+      },
 
-        return {
-          watchedEpisodes: {
-            ...state.watchedEpisodes,
-            [showId]: newWatched
+      updateList: (listId, name, description, shows, isRanked) =>
+        set((state) => ({
+          customLists: state.customLists.map((list) => {
+            if (list.id !== listId) return list;
+            const items = shows !== undefined ? toListItems(shows, state.watchlist) : list.items;
+            return {
+              ...list,
+              name,
+              description,
+              ...(items ? { items, shows: items.map((i) => i.id) } : {}),
+              ...(isRanked !== undefined ? { isRanked } : {}),
+            };
+          }),
+        })),
+
+      deleteList: (listId) =>
+        set((state) => ({
+          customLists: state.customLists.filter((list) => list.id !== listId),
+        })),
+
+      addToList: (listId, showId, mediaType = 'tv') =>
+        set((state) => ({
+          customLists: state.customLists.map((list) => {
+            if (list.id !== listId) return list;
+            const existing = normalizeCustomListItems(list, state.watchlist);
+            if (existing.some((i) => i.id === showId && i.mediaType === mediaType)) return list;
+            const nextItems = [...existing, { id: showId, mediaType }];
+            return {
+              ...list,
+              items: nextItems,
+              shows: nextItems.map((i) => i.id),
+            };
+          }),
+        })),
+
+      removeFromList: (listId, showId, mediaType) =>
+        set((state) => ({
+          customLists: state.customLists.map((list) => {
+            if (list.id !== listId) return list;
+            const existing = normalizeCustomListItems(list, state.watchlist);
+            const nextItems = existing.filter((i) =>
+              mediaType ? !(i.id === showId && i.mediaType === mediaType) : i.id !== showId
+            );
+            return {
+              ...list,
+              items: nextItems,
+              shows: nextItems.map((i) => i.id),
+            };
+          }),
+        })),
+
+      toggleListRanked: (listId) =>
+        set((state) => ({
+          customLists: state.customLists.map((list) =>
+            list.id === listId ? { ...list, isRanked: !list.isRanked } : list
+          ),
+        })),
+
+      addShowPlaylist: (showId, playlist) =>
+        set((state) => ({
+          showPlaylists: {
+            ...state.showPlaylists,
+            [showId]: [...(state.showPlaylists[showId] || []), playlist],
           },
-          watchlist: state.watchlist[showId] 
-            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
-            : state.watchlist
-        };
-      }),
+        })),
 
-      markSeasonAsWatched: (showId, seasonEpisodes) => set((state) => {
-        const showEpisodes = (state.watchedEpisodes[showId] || []).filter(e => typeof e === 'object' && e !== null) as WatchedEpisode[];
-        const existingIds = new Set(showEpisodes.map(e => e.id));
-        
-        const newWatched = [...showEpisodes];
-        seasonEpisodes.forEach(ep => {
-          if (!existingIds.has(ep.id)) {
-            newWatched.push(ep);
-          }
-        });
-
-        return {
-          watchedEpisodes: {
-            ...state.watchedEpisodes,
-            [showId]: newWatched
+      removeShowPlaylist: (showId, playlistId) =>
+        set((state) => ({
+          showPlaylists: {
+            ...state.showPlaylists,
+            [showId]: (state.showPlaylists[showId] || []).filter((p) => p.id !== playlistId),
           },
-          watchlist: state.watchlist[showId] 
-            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
-            : state.watchlist
-        };
-      }),
+        })),
 
-      markShowAsFinished: (showId, allEpisodes) => set((state) => {
-        const showEpisodes = (state.watchedEpisodes[showId] || []).filter(e => typeof e === 'object' && e !== null) as WatchedEpisode[];
-        const existingIds = new Set(showEpisodes.map(e => e.id));
-        
-        const newWatched = [...showEpisodes];
-        allEpisodes.forEach(ep => {
-          if (!existingIds.has(ep.id)) {
-            newWatched.push(ep);
-          }
-        });
-
-        return {
-          watchedEpisodes: {
-            ...state.watchedEpisodes,
-            [showId]: newWatched
+      updatePlaylistProgress: (showId, playlistId, index, seconds) =>
+        set((state) => ({
+          showPlaylists: {
+            ...state.showPlaylists,
+            [showId]: (state.showPlaylists[showId] || []).map((p) =>
+              p.id === playlistId
+                ? {
+                    ...p,
+                    lastWatchedIndex: index,
+                    ...(seconds !== undefined ? { lastWatchedSeconds: seconds } : {}),
+                  }
+                : p
+            ),
           },
-          watchlist: state.watchlist[showId] 
-            ? { ...state.watchlist, [showId]: { ...state.watchlist[showId], updatedAt: Date.now() } }
-            : state.watchlist
-        };
-      }),
+        })),
 
-      saveMovieReview: (movieId, reviewData) => set((state) => ({
-        movieReviews: {
-          ...state.movieReviews,
-          [movieId]: reviewData
-        }
-      })),
+      setStoreData: (watchlist, watchedEpisodes, customLists = [], movieReviews = {}, extra) =>
+        set((state) => {
+          const migrated = migrateStoreSnapshot({
+            watchlist,
+            watchedEpisodes,
+            watchedMovies: extra?.watchedMovies,
+            customLists,
+            movieReviews,
+            showPlaylists: extra?.showPlaylists,
+            libraryStatuses: extra?.libraryStatuses,
+            rewatchCounts: extra?.rewatchCounts,
+          });
+          return {
+            ...migrated,
+            ...(extra?.themePreference ? { themePreference: extra.themePreference } : {}),
+            ...(extra?.hideSpoilers !== undefined ? { hideSpoilers: extra.hideSpoilers } : {}),
+            ...(extra?.myProviders ? { myProviders: extra.myProviders } : {}),
+            notifications: state.notifications,
+          };
+        }),
 
-      deleteMovieReview: (movieId) => set((state) => {
-        const newReviews = { ...state.movieReviews };
-        delete newReviews[movieId];
-        return { movieReviews: newReviews };
-      }),
-
-      createList: (name, description, shows = [], isRanked = false) => set((state) => ({
-        customLists: [...state.customLists, {
-          id: crypto.randomUUID(),
-          name,
-          description,
-          shows,
-          isRanked
-        }]
-      })),
-
-      updateList: (listId, name, description, shows, isRanked) => set((state) => ({
-        customLists: state.customLists.map(list => 
-          list.id === listId ? { 
-            ...list, 
-            name, 
-            description, 
-            ...(shows ? { shows } : {}),
-            ...(isRanked !== undefined ? { isRanked } : {})
-          } : list
-        )
-      })),
-
-      deleteList: (listId) => set((state) => ({
-        customLists: state.customLists.filter(list => list.id !== listId)
-      })),
-
-      addToList: (listId, showId) => set((state) => ({
-        customLists: state.customLists.map(list => {
-          if (list.id === listId && !list.shows.includes(showId)) {
-            return { ...list, shows: [...list.shows, showId] };
-          }
-          return list;
-        })
-      })),
-
-      removeFromList: (listId, showId) => set((state) => ({
-        customLists: state.customLists.map(list => {
-          if (list.id === listId) {
-            return { ...list, shows: list.shows.filter(id => id !== showId) };
-          }
-          return list;
-        })
-      })),
-
-      toggleListRanked: (listId) => set((state) => ({
-        customLists: state.customLists.map(list => 
-          list.id === listId ? { ...list, isRanked: !list.isRanked } : list
-        )
-      })),
-
-      addShowPlaylist: (showId, playlist) => { set((state) => ({ showPlaylists: { ...state.showPlaylists, [showId]: [...(state.showPlaylists[showId] || []), playlist] } })); }, removeShowPlaylist: (showId, playlistId) => { set((state) => ({ showPlaylists: { ...state.showPlaylists, [showId]: (state.showPlaylists[showId] || []).filter(p => p.id !== playlistId) } })); }, updatePlaylistProgress: (showId, playlistId, index) => { set((state) => ({ showPlaylists: { ...state.showPlaylists, [showId]: (state.showPlaylists[showId] || []).map(p => p.id === playlistId ? { ...p, lastWatchedIndex: index } : p) } })); }, setStoreData: (watchlist, watchedEpisodes, customLists = [], movieReviews = {}) => set({ 
-        watchlist, 
-        watchedEpisodes, 
-        customLists,
-        movieReviews
-      })
+      resetStore: () =>
+        set({
+          watchlist: {},
+          watchedEpisodes: {},
+          watchedMovies: {},
+          customLists: [],
+          movieReviews: {},
+          showPlaylists: {},
+          libraryStatuses: {},
+          rewatchCounts: {},
+          notifications: [],
+        }),
     }),
     {
-      name: 'tvtime-storage', // key in local storage
+      name: 'tvtime-storage',
+      version: 2,
+      migrate: (persistedState: any, version: number) => {
+        if (!persistedState || typeof persistedState !== 'object') return persistedState;
+        if (version < 2) {
+          const migrated = migrateStoreSnapshot(persistedState);
+          return {
+            ...persistedState,
+            ...migrated,
+          };
+        }
+        return persistedState;
+      },
     }
   )
 );

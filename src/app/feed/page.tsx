@@ -6,7 +6,6 @@ import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import TopNav from '@/components/TopNav';
 import Link from 'next/link';
-import { Users, User, Tv } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function FeedPage() {
@@ -15,7 +14,13 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Listen to global activity feed
+    if (!user) {
+      setActivities([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
     const q = query(
       collection(db, 'activityFeed'),
       orderBy('timestamp', 'desc'),
@@ -35,7 +40,7 @@ export default function FeedPage() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [user]);
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">

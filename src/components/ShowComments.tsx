@@ -13,6 +13,7 @@ interface ShowCommentsProps {
   id: number;
   type: 'show' | 'movie';
   title: string;
+  isAnime?: boolean;
 }
 
 function CommentCard({ comment }: { comment: any }) {
@@ -62,7 +63,7 @@ function CommentCard({ comment }: { comment: any }) {
   );
 }
 
-export default function ShowComments({ id, type, title }: ShowCommentsProps) {
+export default function ShowComments({ id, type, title, isAnime = false }: ShowCommentsProps) {
   const { user } = useAuth();
   const [comments, setComments] = useState<any[]>([]);
   const [newComment, setNewComment] = useState('');
@@ -78,7 +79,7 @@ export default function ShowComments({ id, type, title }: ShowCommentsProps) {
         const [reddit, trakt, anime, meta] = await Promise.all([
           fetchRedditComments(title),
           fetchSocialComments(type, title, id),
-          fetchJikanAnimeReviews(title),
+          isAnime ? fetchJikanAnimeReviews(title) : Promise.resolve([]),
           fetchMetacriticCriticReviews(title, type, id)
         ]);
 
@@ -147,7 +148,7 @@ export default function ShowComments({ id, type, title }: ShowCommentsProps) {
     });
 
     return () => unsubscribe();
-  }, [id, type, title]);
+  }, [id, type, title, isAnime]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

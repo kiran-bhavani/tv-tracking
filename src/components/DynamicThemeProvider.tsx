@@ -1,66 +1,119 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { FastAverageColor } from 'fast-average-color';
-import { themeFromSourceColor, applyTheme } from '@material/material-color-utilities';
+import { useStore } from '@/store/useStore';
 
-// Fallback baseline colors
-const BASELINE_COLOR = '#6750A4';
+function clearDynamicThemeTokens() {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.style.removeProperty('--bp-aura-color');
+  root.style.removeProperty('--md-sys-color-primary');
+  root.style.removeProperty('--md-sys-color-primary-container');
+  root.style.removeProperty('--md-sys-color-on-primary-container');
+}
 
-export default function DynamicThemeProvider({ imageUrl, children }: { imageUrl?: string, children?: React.ReactNode }) {
-  useEffect(() => {
-    let active = true;
-
-    const resetTheme = () => {
-      document.body.removeAttribute('style'); // Clear inline styles
+function clampLuminanceForTheme(r: number, g: number, b: number, isDark: boolean) {
+  // Ensure extracted accent maintains crisp readability against Obsidian dark or Alabaster light
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (isDark && lum < 0.48) {
+    const boost = 0.56 / Math.max(lum, 0.12);
+    return {
+      r: Math.min(255, Math.round(r * boost + 36)),
+      g: Math.min(255, Math.round(g * boost + 36)),
+      b: Math.min(255, Math.round(b * boost + 36)),
     };
+  }
+  if (!isDark && lum > 0.62) {
+    const scale = 0.45 / lum;
+    return {
+      r: Math.max(20, Math.round(r * scale)),
+      g: Math.max(20, Math.round(g * scale)),
+      b: Math.max(20, Math.round(b * scale)),
+    };
+  }
+  return { r, g, b };
+}
 
+export default function DynamicThemeProvider({
+  imageUrl,
+  children,
+}: {
+  imageUrl?: string;
+  children?: React.ReactNode;
+}) {
+  const themePreference = useStore((state) => state.themePreference || 'dark');
+  const [systemDark, setSystemDark] = useState(true);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemDark(mediaQuery.matches);
+    const handler = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mediaQuery.addEventListener('change', handler);
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
+
+  const isDark = themePreference === 'dark' ? true : themePreference === 'light' ? false : systemDark;
+
+  useEffect(() => {
     if (!imageUrl) {
-      resetTheme();
+      clearDynamicThemeTokens();
       return;
     }
 
+    let active = true;
+    let objectUrl: string | null = null;
     const fac = new FastAverageColor();
-    
-    // We create a temporary Image to avoid CORS issues if possible, 
-    // but TMDB images have CORS headers.
-    const img = new Image();
-    img.crossOrigin = 'Anonymous';
-    img.src = imageUrl;
 
-    img.onload = () => {
-      if (!active) return;
+    async function extractAndApply() {
       try {
+        const res = await fetch(imageUrl!, { mode: 'cors', cache: 'force-cache', signal: AbortSignal.timeout(5000) });
+        if (!res.ok || !active) return;
+        const blob = await res.blob();
+        objectUrl = URL.createObjectURL(blob);
+
+        const img = new Image();
+        img.src = objectUrl;
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('Image decode failed'));
+        });
+
+        if (!active) return;
         const color = fac.getColor(img);
-        const argb = parseInt(color.hex.replace('#', ''), 16) | 0xFF000000;
-        
-        // Generate M3 Theme
-        const theme = themeFromSourceColor(argb);
-        
-        // Apply it to document.body (so it overrides :root globals.css variables)
-        applyTheme(theme, { target: document.body, dark: window.matchMedia('(prefers-color-scheme: dark)').matches });
+        const [rawR, rawG, rawB] = color.value;
+        const { r, g, b } = clampLuminanceForTheme(rawR, rawG, rawB, isDark);
 
-        // Setup a listener for system dark mode changes to re-apply the theme dynamically
-        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        const handler = (e: MediaQueryListEvent) => {
-          if (active) applyTheme(theme, { target: document.body, dark: e.matches });
-        };
-        mediaQuery.addEventListener('change', handler);
-        return () => mediaQuery.removeEventListener('change', handler);
-      } catch (err) {
-        console.error("Failed to generate dynamic theme:", err);
+        const root = document.documentElement;
+        root.style.setProperty('--bp-aura-color', `rgba(${rawR}, ${rawG}, ${rawB}, ${isDark ? '0.28' : '0.18'})`);
+        root.style.setProperty('--md-sys-color-primary', `rgb(${r}, ${g}, ${b})`);
+        root.style.setProperty(
+          '--md-sys-color-primary-container',
+          isDark ? `rgba(${rawR}, ${rawG}, ${rawB}, 0.24)` : `rgba(${rawR}, ${rawG}, ${rawB}, 0.14)`
+        );
+        root.style.setProperty(
+          '--md-sys-color-on-primary-container',
+          isDark ? `rgb(${Math.min(255, r + 50)}, ${Math.min(255, g + 50)}, ${Math.min(255, b + 50)})` : `rgb(${r}, ${g}, ${b})`
+        );
+      } catch {
+        // Silently fall back to Liquid Obsidian Coral defaults
+      } finally {
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+        fac.destroy();
       }
-    };
+    }
 
-    img.onerror = () => {
-      console.error("Failed to load image for dynamic theme:", imageUrl);
-    };
+    extractAndApply();
 
     return () => {
       active = false;
-      resetTheme();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      clearDynamicThemeTokens();
     };
-  }, [imageUrl]);
+  }, [imageUrl, isDark]);
 
   return <>{children}</>;
 }

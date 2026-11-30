@@ -1,55 +1,586 @@
 rules_version = '2';
 
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users
+// Document ID: {userId} (Firebase Auth UID)
+// Access: Strict owner-only read and write (contains private watch history & PII).
+// Fields:
+//   - uid: string (optional, immutable once set, must equal userId)
+//   - displayName: string (optional, max 120 chars)
+//   - photoURL: string | null (optional, empty or http(s) URL, max 2000 chars)
+//   - email: string (optional, valid email or empty, max 320 chars)
+//   - dob: string (optional, max 32 chars) - PII, never exposed publicly
+//   - pushToken: string (optional, max 500 chars) - sensitive token, never exposed publicly
+//   - languages: list (optional, max 50 items)
+//   - likedGenres: list (optional, max 50 items)
+//   - onboardingComplete: bool (optional)
+//   - watchlist: map (optional, max 5000 entries)
+//   - watchedEpisodes: map (optional, max 5000 entries)
+//   - watchedMovies: map (optional, max 5000 entries)
+//   - customLists: list (optional, max 200 items)
+//   - movieReviews: map (optional, max 5000 entries)
+//   - showPlaylists: map (optional, max 2000 entries)
+//   - libraryStatuses: map (optional, max 5000 entries)
+//   - rewatchCounts: map (optional, max 5000 entries)
+//   - themePreference: string (optional, 'dark' | 'light' | 'system')
+//   - hideSpoilers: bool (optional)
+//   - myProviders: list (optional, max 100 items)
+//   - createdAt: timestamp | string | int (optional, immutable once set)
+//   - updatedAt: timestamp | string | int (optional)
+//
+// Collection: public_profiles
+// Document ID: {userId} (Firebase Auth UID)
+// Access: Publicly readable for /user/[uid] and WatchTogetherModal; owner-only write.
+//         Strictly forbids PII fields (pushToken, email, dob, phone, phoneNumber, address).
+// Fields:
+//   - uid: string (optional, immutable once set, must equal userId)
+//   - displayName: string (optional, max 120 chars)
+//   - photoURL: string | null (optional, empty or http(s) URL, max 2000 chars)
+//   - watchlist: map (optional, max 5000 entries)
+//   - movieReviews: map (optional, max 5000 entries)
+//   - watchedMovies: map (optional, max 5000 entries)
+//   - libraryStatuses: map (optional, max 5000 entries)
+//   - likedGenres: list (optional, max 50 items)
+//   - createdAt: timestamp | string | int (optional, immutable once set)
+//   - updatedAt: timestamp | string | int (optional)
+//
+// Collection: activityFeed
+// Document ID: auto-generated {entryId}
+// Access: Authenticated read; creator-only create & delete; updates forbidden.
+// Fields:
+//   - userId: string (required, immutable, must equal request.auth.uid)
+//   - userDisplayName: string (required, 1..120 chars)
+//   - showId: int (required, > 0)
+//   - showName: string (required, 1..300 chars)
+//   - seasonNumber: int (required, 0..500)
+//   - episodeNumber: int (required, 0..50000)
+//   - episodeName: string | null (optional, max 300 chars)
+//   - timestamp: timestamp (required, recent server timestamp)
+//
+// Collection: public_lists
+// Document ID: {listId}
+// Access: Publicly readable for /list/[id] share links; author-only create, update, delete.
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - name: string (required, 1..120 chars)
+//   - description: string | null (optional, max 1000 chars)
+//   - shows: list (optional, max 500 items)
+//   - items: list (optional, max 500 items)
+//   - isRanked: bool (optional)
+//   - authorId: string (required, immutable, must equal request.auth.uid)
+//   - authorName: string (optional, max 120 chars)
+//   - createdAt: timestamp | string (optional, immutable once set)
+//   - updatedAt: timestamp | string (optional)
+//
+// Collection: comments
+// Document ID: auto-generated {commentId}
+// Access: Publicly readable; creator-only create & delete; updates forbidden.
+//         Supports text comments (<= 2000 chars), GIF-only comments, or both.
+// Fields:
+//   - showId: int (required, > 0)
+//   - seasonNumber: int (optional, 0..500)
+//   - episodeNumber: int (optional, 0..50000)
+//   - userId: string (required, immutable, must equal request.auth.uid)
+//   - userDisplayName: string (optional, max 120 chars)
+//   - avatar: string | null (optional, empty or http(s) URL, max 2000 chars)
+//   - showName: string (optional, max 300 chars)
+//   - text: string (optional, max 2000 chars; non-empty required if no mediaUrl)
+//   - mediaUrl: string | null (optional, http(s) URL, max 2000 chars)
+//   - isSpoiler: bool (optional)
+//   - timestamp: timestamp (optional, recent server timestamp)
+//
+// Collection: episodeReactions
+// Document ID: {docId} (e.g. "{showId}_{seasonNumber}_{episodeNumber}")
+// Access: Publicly readable aggregate tallies; authenticated create/update with bounded
+//         deltas (+/-1 per emotion, <= 2 keys affected); delete forbidden; userVotes forbidden.
+// Fields:
+//   - counts: map (required, keys in ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'], int >= 0)
+//   - updatedAt: timestamp | string (optional)
+//
+// Subcollection: episodeReactions/{docId}/votes
+// Document ID: {uid} (Firebase Auth UID)
+// Access: Strict owner-only read, create, update, delete.
+// Fields:
+//   - emotion: string (required, in ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'])
+//   - createdAt: timestamp | string (optional, immutable once set)
+//   - updatedAt: timestamp | string (optional)
+//
+// Collection: characterVotes
+// Document ID: {docId} (e.g. "{showId}_{seasonNumber}_{episodeNumber}")
+// Access: Publicly readable aggregate tallies; authenticated create/update with bounded
+//         map size and diff checks (<= 2 affected keys, no key removals); delete forbidden; userVotes forbidden.
+// Fields:
+//   - votes: map (required, max 200 keys mapping personId strings to int counts)
+//   - updatedAt: timestamp | string (optional)
+//
+// Subcollection: characterVotes/{docId}/votes
+// Document ID: {uid} (Firebase Auth UID)
+// Access: Strict owner-only read, create, update, delete.
+// Fields:
+//   - personId: int (required, > 0)
+//   - createdAt: timestamp | string (optional, immutable once set)
+//   - updatedAt: timestamp | string (optional)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── User Profiles & Watch Data ────────────────────────────────────────────
-    // Only the authenticated owner can read or write their own document.
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update once set
+    function uidNotModified() {
+      return !('uid' in resource.data) ||
+        ('uid' in request.resource.data && request.resource.data.uid == resource.data.uid);
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Preserve an immutable field if it already existed on the stored document
+    function isImmutableFieldPreserved(field) {
+      return !(field in resource.data) ||
+        (field in request.resource.data && request.resource.data[field] == resource.data[field]);
+    }
+
+    // Validate string value and length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen;
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate that a list enforces size limits
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // Validate that a timestamp is recent (within the last 5 minutes)
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // Validate optional timestamp or ISO date string
+    function isValidOptionalTimestampOrIso(data, field) {
+      return !(field in data) ||
+        isRecent(data[field]) ||
+        isValidString(data[field], 1, 64);
+    }
+
+    // Validate optional timestamp, int epoch, or ISO date string
+    function isValidOptionalFlexibleTimestamp(data, field) {
+      return !(field in data) ||
+        data[field] is timestamp ||
+        data[field] is int ||
+        isValidString(data[field], 0, 64);
+    }
+
+    // Safely read an integer value from a map (defaults to 0 if missing)
+    function getMapInt(m, key) {
+      return (key in m && m[key] is int) ? m[key] : 0;
+    }
+
+    // Sum all allowed reaction emotion counts
+    function totalReactionCount(counts) {
+      return getMapInt(counts, 'mind_blown') +
+        getMapInt(counts, 'sad') +
+        getMapInt(counts, 'hilarious') +
+        getMapInt(counts, 'shocked') +
+        getMapInt(counts, 'boring');
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Private User Document Validator
+    function isValidUser(data, userId) {
+      let allowedFields = [
+        'uid', 'displayName', 'photoURL', 'email', 'dob', 'languages',
+        'likedGenres', 'onboardingComplete', 'watchlist', 'watchedEpisodes',
+        'watchedMovies', 'customLists', 'movieReviews', 'showPlaylists',
+        'libraryStatuses', 'rewatchCounts', 'themePreference', 'hideSpoilers',
+        'myProviders', 'pushToken', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
+        (!('displayName' in data) || isValidString(data.displayName, 0, 120)) &&
+        (!('photoURL' in data) || data.photoURL == null || (isValidString(data.photoURL, 0, 2000) && (data.photoURL == '' || isValidUrl(data.photoURL)))) &&
+        (!('email' in data) || (isValidString(data.email, 0, 320) && (data.email == '' || isValidEmail(data.email)))) &&
+        (!('dob' in data) || isValidString(data.dob, 0, 32)) &&
+        (!('languages' in data) || isValidList(data.languages, 50)) &&
+        (!('likedGenres' in data) || isValidList(data.likedGenres, 50)) &&
+        (!('onboardingComplete' in data) || data.onboardingComplete is bool) &&
+        (!('watchlist' in data) || (data.watchlist is map && data.watchlist.size() <= 5000)) &&
+        (!('watchedEpisodes' in data) || (data.watchedEpisodes is map && data.watchedEpisodes.size() <= 5000)) &&
+        (!('watchedMovies' in data) || (data.watchedMovies is map && data.watchedMovies.size() <= 5000)) &&
+        (!('customLists' in data) || isValidList(data.customLists, 200)) &&
+        (!('movieReviews' in data) || (data.movieReviews is map && data.movieReviews.size() <= 5000)) &&
+        (!('showPlaylists' in data) || (data.showPlaylists is map && data.showPlaylists.size() <= 2000)) &&
+        (!('libraryStatuses' in data) || (data.libraryStatuses is map && data.libraryStatuses.size() <= 5000)) &&
+        (!('rewatchCounts' in data) || (data.rewatchCounts is map && data.rewatchCounts.size() <= 5000)) &&
+        (!('themePreference' in data) || (data.themePreference is string && data.themePreference in ['dark', 'light', 'system'])) &&
+        (!('hideSpoilers' in data) || data.hideSpoilers is bool) &&
+        (!('myProviders' in data) || isValidList(data.myProviders, 100)) &&
+        (!('pushToken' in data) || isValidString(data.pushToken, 0, 500)) &&
+        isValidOptionalFlexibleTimestamp(data, 'createdAt') &&
+        isValidOptionalFlexibleTimestamp(data, 'updatedAt');
+    }
+
+    // Public Profile Document Validator (strictly forbids PII)
+    function isValidPublicProfile(data, userId) {
+      let allowedFields = [
+        'uid', 'displayName', 'photoURL', 'watchlist', 'movieReviews',
+        'watchedMovies', 'libraryStatuses', 'likedGenres', 'createdAt', 'updatedAt'
+      ];
+      let forbiddenPiiFields = ['pushToken', 'email', 'dob', 'phone', 'phoneNumber', 'address'];
+      return !data.keys().hasAny(forbiddenPiiFields) &&
+        hasOnlyAllowedFields(allowedFields) &&
+        (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
+        (!('displayName' in data) || isValidString(data.displayName, 0, 120)) &&
+        (!('photoURL' in data) || data.photoURL == null || (isValidString(data.photoURL, 0, 2000) && (data.photoURL == '' || isValidUrl(data.photoURL)))) &&
+        (!('watchlist' in data) || (data.watchlist is map && data.watchlist.size() <= 5000)) &&
+        (!('movieReviews' in data) || (data.movieReviews is map && data.movieReviews.size() <= 5000)) &&
+        (!('watchedMovies' in data) || (data.watchedMovies is map && data.watchedMovies.size() <= 5000)) &&
+        (!('libraryStatuses' in data) || (data.libraryStatuses is map && data.libraryStatuses.size() <= 5000)) &&
+        (!('likedGenres' in data) || isValidList(data.likedGenres, 50)) &&
+        isValidOptionalFlexibleTimestamp(data, 'createdAt') &&
+        isValidOptionalFlexibleTimestamp(data, 'updatedAt');
+    }
+
+    // Activity Feed Entry Validator
+    function isValidActivityEntry(data) {
+      let allowedFields = [
+        'userId', 'userDisplayName', 'showId', 'showName',
+        'seasonNumber', 'episodeNumber', 'episodeName', 'timestamp'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(['userId', 'userDisplayName', 'showId', 'showName', 'seasonNumber', 'episodeNumber', 'timestamp']) &&
+        data.userId is string &&
+        data.userId == request.auth.uid &&
+        isValidString(data.userDisplayName, 1, 120) &&
+        data.showId is int &&
+        data.showId > 0 &&
+        isValidString(data.showName, 1, 300) &&
+        data.seasonNumber is int &&
+        data.seasonNumber >= 0 &&
+        data.seasonNumber <= 500 &&
+        data.episodeNumber is int &&
+        data.episodeNumber >= 0 &&
+        data.episodeNumber <= 50000 &&
+        (!('episodeName' in data) || data.episodeName == null || isValidString(data.episodeName, 0, 300)) &&
+        isRecent(data.timestamp);
+    }
+
+    // Public List Validator
+    function isValidPublicList(data) {
+      let allowedFields = [
+        'id', 'name', 'description', 'shows', 'items',
+        'isRanked', 'authorId', 'authorName', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(['name', 'authorId']) &&
+        (!('id' in data) || isValidString(data.id, 1, 128)) &&
+        isValidString(data.name, 1, 120) &&
+        (!('description' in data) || data.description == null || isValidString(data.description, 0, 1000)) &&
+        (!('shows' in data) || isValidList(data.shows, 500)) &&
+        (!('items' in data) || isValidList(data.items, 500)) &&
+        (!('isRanked' in data) || data.isRanked is bool) &&
+        data.authorId is string &&
+        data.authorId == request.auth.uid &&
+        (!('authorName' in data) || isValidString(data.authorName, 0, 120)) &&
+        isValidOptionalTimestampOrIso(data, 'createdAt') &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    // Comment Validator (supports text-only, GIF-only, or text + GIF)
+    function isValidComment(data) {
+      let allowedFields = [
+        'showId', 'seasonNumber', 'episodeNumber', 'userId',
+        'userDisplayName', 'avatar', 'showName', 'text',
+        'mediaUrl', 'isSpoiler', 'timestamp'
+      ];
+      let hasText = ('text' in data && isValidString(data.text, 1, 2000));
+      let hasMedia = ('mediaUrl' in data && isValidString(data.mediaUrl, 1, 2000) && isValidUrl(data.mediaUrl));
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(['userId', 'showId']) &&
+        data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.showId is int &&
+        data.showId > 0 &&
+        (!('seasonNumber' in data) || (data.seasonNumber is int && data.seasonNumber >= 0 && data.seasonNumber <= 500)) &&
+        (!('episodeNumber' in data) || (data.episodeNumber is int && data.episodeNumber >= 0 && data.episodeNumber <= 50000)) &&
+        (!('userDisplayName' in data) || isValidString(data.userDisplayName, 0, 120)) &&
+        (!('avatar' in data) || data.avatar == null || (isValidString(data.avatar, 0, 2000) && (data.avatar == '' || isValidUrl(data.avatar)))) &&
+        (!('showName' in data) || isValidString(data.showName, 0, 300)) &&
+        (!('text' in data) || isValidString(data.text, 0, 2000)) &&
+        (!('mediaUrl' in data) || data.mediaUrl == null || (isValidString(data.mediaUrl, 1, 2000) && isValidUrl(data.mediaUrl))) &&
+        (!('isSpoiler' in data) || data.isSpoiler is bool) &&
+        (!('timestamp' in data) || isRecent(data.timestamp)) &&
+        (hasText || hasMedia);
+    }
+
+    // Episode Reaction Per-User Vote Validator
+    function isValidEpisodeReactionVote(data) {
+      let validEmotions = ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'];
+      return hasOnlyAllowedFields(['emotion', 'createdAt', 'updatedAt']) &&
+        hasRequiredFields(['emotion']) &&
+        data.emotion is string &&
+        data.emotion in validEmotions &&
+        isValidOptionalTimestampOrIso(data, 'createdAt') &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    // Episode Reactions Aggregate Base Validator (forbids public userVotes UID map)
+    function isValidEpisodeReactions(data) {
+      let validEmotions = ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'];
+      return !('userVotes' in data) &&
+        hasOnlyAllowedFields(['counts', 'updatedAt']) &&
+        hasRequiredFields(['counts']) &&
+        data.counts is map &&
+        data.counts.keys().hasOnly(validEmotions) &&
+        data.counts.size() <= 5 &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidEmotionKeyCreate(counts, key) {
+      return !(key in counts) ||
+        (counts[key] is int && counts[key] >= 0 && counts[key] <= 1);
+    }
+
+    function isValidEpisodeReactionsCreate(data) {
+      return isValidEpisodeReactions(data) &&
+        data.counts.size() >= 1 &&
+        isValidEmotionKeyCreate(data.counts, 'mind_blown') &&
+        isValidEmotionKeyCreate(data.counts, 'sad') &&
+        isValidEmotionKeyCreate(data.counts, 'hilarious') &&
+        isValidEmotionKeyCreate(data.counts, 'shocked') &&
+        isValidEmotionKeyCreate(data.counts, 'boring') &&
+        totalReactionCount(data.counts) <= 1;
+    }
+
+    function isValidEmotionKeyUpdate(newCounts, oldCounts, key) {
+      let oldVal = getMapInt(oldCounts, key);
+      return (!(key in newCounts) && oldVal <= 0) ||
+        (key in newCounts &&
+         newCounts[key] is int &&
+         (newCounts[key] >= 0 || newCounts[key] == oldVal) &&
+         newCounts[key] - oldVal >= -1 &&
+         newCounts[key] - oldVal <= 1);
+    }
+
+    function isValidEpisodeReactionsUpdate(data, oldData) {
+      let oldCounts = ('counts' in oldData && oldData.counts is map) ? oldData.counts : {};
+      let netDiff = totalReactionCount(data.counts) - totalReactionCount(oldCounts);
+      return isValidEpisodeReactions(data) &&
+        data.counts.diff(oldCounts).affectedKeys().size() <= 2 &&
+        isValidEmotionKeyUpdate(data.counts, oldCounts, 'mind_blown') &&
+        isValidEmotionKeyUpdate(data.counts, oldCounts, 'sad') &&
+        isValidEmotionKeyUpdate(data.counts, oldCounts, 'hilarious') &&
+        isValidEmotionKeyUpdate(data.counts, oldCounts, 'shocked') &&
+        isValidEmotionKeyUpdate(data.counts, oldCounts, 'boring') &&
+        netDiff >= -1 &&
+        netDiff <= 1;
+    }
+
+    // Character MVP Per-User Vote Validator
+    function isValidCharacterVoteEntry(data) {
+      return hasOnlyAllowedFields(['personId', 'createdAt', 'updatedAt']) &&
+        hasRequiredFields(['personId']) &&
+        data.personId is int &&
+        data.personId > 0 &&
+        isValidOptionalTimestampOrIso(data, 'createdAt') &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    // Character Votes Aggregate Base Validator (forbids public userVotes UID map)
+    function isValidCharacterVotes(data) {
+      return !('userVotes' in data) &&
+        hasOnlyAllowedFields(['votes', 'updatedAt']) &&
+        hasRequiredFields(['votes']) &&
+        data.votes is map &&
+        data.votes.size() >= 1 &&
+        data.votes.size() <= 200 &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidCharacterVotesCreate(data) {
+      return isValidCharacterVotes(data) &&
+        data.votes.size() <= 2;
+    }
+
+    function isValidCharacterVotesUpdate(data, oldData) {
+      let oldVotes = ('votes' in oldData && oldData.votes is map) ? oldData.votes : {};
+      return isValidCharacterVotes(data) &&
+        data.votes.diff(oldVotes).affectedKeys().size() <= 2 &&
+        data.votes.diff(oldVotes).removedKeys().size() == 0;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // ── Private User Profiles & Watch Data ────────────────────────
+    // Strictly owner-only read, create, update, and delete.
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+        uidNotModified() &&
+        isValidUser(request.resource.data, userId) &&
+        isImmutableFieldPreserved('createdAt');
+      allow delete: if isOwner(userId);
     }
 
-    // ── Activity Feed ─────────────────────────────────────────────────────────
-    // Authenticated users can create their own activity entries.
-    // Anyone logged in can read the feed (for the community/feed page).
-    // Only the author can delete their own entry.
+    // ── Public User Profiles ──────────────────────────────────────
+    // Publicly readable for /user/[uid] and WatchTogetherModal.
+    // Strictly owner-only write; PII fields (email, dob, pushToken) are forbidden.
+    match /public_profiles/{userId} {
+      allow read: if true;
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidPublicProfile(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+        uidNotModified() &&
+        isValidPublicProfile(request.resource.data, userId) &&
+        isImmutableFieldPreserved('createdAt');
+      allow delete: if isOwner(userId);
+    }
+
+    // ── Activity Feed ─────────────────────────────────────────────
+    // Authenticated users can read the feed and create their own entries.
+    // Only the author can delete their own entry; updates are immutable.
     match /activityFeed/{entryId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
-                    && request.resource.data.userId == request.auth.uid;
-      allow delete: if request.auth != null
-                    && resource.data.userId == request.auth.uid;
-      allow update: if false; // Activity entries are immutable
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        isValidActivityEntry(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() &&
+        resource.data.userId == request.auth.uid;
     }
 
-    // ── Public Lists ──────────────────────────────────────────────────────────
-    // Anyone can read a public list (for the share-link feature).
-    // Only the authenticated author can create, update, or delete their list.
+    // ── Public Lists ──────────────────────────────────────────────
+    // Anyone can read shared lists (/list/[id]).
+    // Only the authenticated author can create, update (preserving authorId), or delete.
     match /public_lists/{listId} {
       allow read: if true;
-      allow create: if request.auth != null
-                    && request.resource.data.authorId == request.auth.uid;
-      allow update: if request.auth != null
-                    && resource.data.authorId == request.auth.uid
-                    && request.resource.data.authorId == request.auth.uid;
-      allow delete: if request.auth != null
-                    && resource.data.authorId == request.auth.uid;
+      allow create: if isAuthenticated() &&
+        isValidPublicList(request.resource.data);
+      allow update: if isAuthenticated() &&
+        resource.data.authorId == request.auth.uid &&
+        request.resource.data.authorId == resource.data.authorId &&
+        isImmutableFieldPreserved('createdAt') &&
+        isValidPublicList(request.resource.data);
+      allow delete: if isAuthenticated() &&
+        resource.data.authorId == request.auth.uid;
     }
 
-    // ── Episode Comments ──────────────────────────────────────────────────────
+    // ── Episode & Show Comments ───────────────────────────────────
     // Anyone can read comments.
-    // Only authenticated users can create a comment containing their own uid.
-    // Only the original author can delete their comment.
+    // Authenticated users can create comments with their own userId (text <= 2000 or GIF).
+    // Only the original author can delete; updates are forbidden.
     match /comments/{commentId} {
       allow read: if true;
-      allow create: if request.auth != null
-                    && request.resource.data.userId == request.auth.uid
-                    && request.resource.data.text is string
-                    && request.resource.data.text.size() <= 2000;
-      allow delete: if request.auth != null
-                    && resource.data.userId == request.auth.uid;
-      allow update: if false; // Comments are immutable once posted
+      allow create: if isAuthenticated() &&
+        isValidComment(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // ── Episode Emotion Reactions & Private User Votes ────────────
+    // Aggregate tallies are publicly readable; updates are delta-bounded; deletes forbidden.
+    // Per-user votes live in votes/{uid}, strictly private to the owner.
+    match /episodeReactions/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        isValidEpisodeReactionsCreate(request.resource.data);
+      allow update: if isAuthenticated() &&
+        isValidEpisodeReactionsUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+
+      match /votes/{uid} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          isValidEpisodeReactionVote(request.resource.data);
+        allow update: if isOwner(uid) &&
+          isValidEpisodeReactionVote(request.resource.data) &&
+          isImmutableFieldPreserved('createdAt');
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ── Character MVP Votes & Private User Votes ──────────────────
+    // Aggregate tallies are publicly readable; updates bound affected keys; deletes forbidden.
+    // Per-user votes live in votes/{uid}, strictly private to the owner.
+    match /characterVotes/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        isValidCharacterVotesCreate(request.resource.data);
+      allow update: if isAuthenticated() &&
+        isValidCharacterVotesUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+
+      match /votes/{uid} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          isValidCharacterVoteEntry(request.resource.data);
+        allow update: if isOwner(uid) &&
+          isValidCharacterVoteEntry(request.resource.data) &&
+          isImmutableFieldPreserved('createdAt');
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ── Default Deny Fallback ─────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
     }
 
   }

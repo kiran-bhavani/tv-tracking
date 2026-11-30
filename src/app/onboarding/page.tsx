@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
-import { getPopularShows } from '@/lib/tmdb';
+import { getPopularShows } from '@/lib/tmdb-client';
 import { getImageUrl } from '@/lib/utils';
 import Image from 'next/image';
 import { Check, Loader2, ArrowRight, ArrowLeft, Sparkles, Globe, Star, Tv } from 'lucide-react';
@@ -54,27 +54,25 @@ export default function OnboardingPage() {
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  // Step 1: Profile
   const [name, setName] = useState('');
   const [dob, setDob] = useState('');
   const [photoURL, setPhotoURL] = useState(AVATARS[0].url);
 
-  // Step 2: Preferences
   const [selectedLanguages, setSelectedLanguages] = useState<Set<string>>(new Set(['English']));
   const [selectedGenres, setSelectedGenres] = useState<Set<string>>(new Set());
 
-  // Step 3: Shows
   const [shows, setShows] = useState<any[]>([]);
   const [selectedShows, setSelectedShows] = useState<Set<number>>(new Set());
   const [loadingShows, setLoadingShows] = useState(true);
 
-  const addToWatchlist = useStore(state => state.addToWatchlist);
-  const removeFromWatchlist = useStore(state => state.removeFromWatchlist);
+  const addToWatchlist = useStore((state) => state.addToWatchlist);
+  const removeFromWatchlist = useStore((state) => state.removeFromWatchlist);
 
   useEffect(() => {
-    if (user && !name) {
-      setName(user.displayName || user.email?.split('@')[0] || '');
+    if (user) {
+      setName((prev) => prev || user.displayName || user.email?.split('@')[0] || '');
       if (user.photoURL) setPhotoURL(user.photoURL);
     }
   }, [user]);
@@ -83,7 +81,7 @@ export default function OnboardingPage() {
     async function loadShows() {
       try {
         const data = await getPopularShows();
-        setShows(data.results.slice(0, 30));
+        setShows((data.results || []).slice(0, 30));
       } catch (err) {
         console.error("Failed to load shows", err);
       } finally {
@@ -100,8 +98,11 @@ export default function OnboardingPage() {
 
   const toggleLanguage = (lang: string) => {
     const next = new Set(selectedLanguages);
-    if (next.has(lang)) { if (next.size > 1) next.delete(lang); }
-    else next.add(lang);
+    if (next.has(lang)) {
+      if (next.size > 1) next.delete(lang);
+    } else {
+      next.add(lang);
+    }
     setSelectedLanguages(next);
   };
 
@@ -116,7 +117,7 @@ export default function OnboardingPage() {
     const next = new Set(selectedShows);
     if (next.has(show.id)) {
       next.delete(show.id);
-      removeFromWatchlist(show.id);
+      removeFromWatchlist(show.id, 'tv');
     } else {
       next.add(show.id);
       addToWatchlist({
@@ -134,15 +135,17 @@ export default function OnboardingPage() {
   const handleFinish = async () => {
     if (selectedShows.size < 3) return;
     setSaving(true);
+    setSaveError('');
     try {
       await completeOnboarding({
-        displayName: name.trim() || 'TV Fanatic',
+        displayName: name.trim() || 'BingePulse Viewer',
         dob,
         photoURL,
         languages: Array.from(selectedLanguages),
         genres: Array.from(selectedGenres),
       });
-    } catch {
+    } catch (err: any) {
+      setSaveError(err?.message || 'Unable to save profile right now. Please try again.');
       setSaving(false);
     }
   };
@@ -152,33 +155,30 @@ export default function OnboardingPage() {
   const canFinish = selectedShows.size >= 3;
 
   return (
-    <div className="min-h-screen bg-background text-[var(--md-sys-color-on-surface)] flex flex-col overflow-hidden">
-
-      {/* ── Ambient Background Glow ─────────────────── */}
+    <div className="min-h-screen bg-background text-[var(--md-sys-color-on-surface)] flex flex-col">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[var(--md-sys-color-primary)]/20 blur-[120px]" />
         <div className="absolute top-1/2 -right-40 w-80 h-80 rounded-full bg-purple-600/10 blur-[100px]" />
         <div className="absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-blue-600/10 blur-[100px]" />
       </div>
 
-      {/* ── Header ──────────────────────────────────── */}
-      <div className="relative z-10 px-6 pt-12 pb-4">
-        {/* Logo */}
+      <div className="relative z-10 max-w-2xl mx-auto w-full px-6 pt-12 pb-4">
         <div className="flex items-center gap-2 mb-8">
-          <div className="w-8 h-8 rounded-xl bg-[var(--md-sys-color-primary)] flex items-center justify-center shadow-lg shadow-[var(--md-sys-color-primary)]/30">
-            <Tv className="w-4 h-4 text-[var(--md-sys-color-on-surface)]" />
+          <div className="w-8 h-8 rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] flex items-center justify-center shadow-lg shadow-[var(--md-sys-color-primary)]/30">
+            <Tv className="w-4 h-4" />
           </div>
-          <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] tracking-tight">TV Time</span>
+          <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] tracking-tight">BingePulse</span>
         </div>
 
-        {/* Step indicator */}
         <div className="flex items-center gap-3 mb-2">
           {step > 1 && (
             <motion.button
+              type="button"
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               onClick={() => goTo(step - 1)}
-              className="w-8 h-8 rounded-full bg-[var(--md-sys-color-surface-container-highest)] flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-colors flex-shrink-0"
+              aria-label="Previous onboarding step"
+              className="w-10 h-10 rounded-full bg-[var(--md-sys-color-surface-container-highest)] flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:opacity-80 transition-colors flex-shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </motion.button>
@@ -198,9 +198,8 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {/* Progress bar */}
         <div className="flex gap-1.5 mt-4">
-          {[1, 2, 3].map(n => (
+          {[1, 2, 3].map((n) => (
             <div key={n} className="flex-1 h-1 rounded-full overflow-hidden bg-[var(--md-sys-color-surface-container-highest)]">
               <motion.div
                 className="h-full bg-[var(--md-sys-color-primary)] rounded-full"
@@ -213,11 +212,8 @@ export default function OnboardingPage() {
         </div>
       </div>
 
-      {/* ── Content ─────────────────────────────────── */}
-      <div className="relative z-10 flex-1 overflow-hidden px-6">
+      <div className="relative z-10 flex-1 max-w-2xl mx-auto w-full px-6 pb-36">
         <AnimatePresence custom={direction} mode="wait">
-
-          {/* STEP 1 — Profile */}
           {step === 1 && (
             <motion.div
               key="step1"
@@ -227,28 +223,29 @@ export default function OnboardingPage() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="space-y-7"
+              className="space-y-7 pt-2"
             >
-              {/* Avatar grid */}
               <div>
-                <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-3 block">
+                <p className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-3 block">
                   Choose Avatar
-                </label>
+                </p>
                 <div className="grid grid-cols-6 gap-3">
                   {AVATARS.map((av) => (
                     <button
+                      type="button"
                       key={av.label}
                       onClick={() => setPhotoURL(av.url)}
+                      aria-label={`Select ${av.label} avatar`}
                       className={`relative aspect-square rounded-full overflow-hidden transition-all duration-200 ${
                         photoURL === av.url
-                          ? 'ring-2 ring-accent ring-offset-2 ring-offset-background scale-110'
+                          ? 'ring-2 ring-[var(--md-sys-color-primary)] ring-offset-2 ring-offset-background scale-110'
                           : 'opacity-60 hover:opacity-90 hover:scale-105'
                       }`}
                     >
-                      <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
+                      <Image unoptimized src={av.url} alt={av.label} fill sizes="64px" className="object-cover" />
                       {photoURL === av.url && (
                         <div className="absolute inset-0 bg-[var(--md-sys-color-primary)]/20 flex items-center justify-center">
-                          <Check className="w-4 h-4 text-[var(--md-sys-color-on-surface)] drop-shadow" strokeWidth={3} />
+                          <Check className="w-4 h-4 text-white drop-shadow" strokeWidth={3} />
                         </div>
                       )}
                     </button>
@@ -256,49 +253,52 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
-              {/* Selected avatar preview */}
               <div className="flex items-center gap-4 p-4 bg-[var(--md-sys-color-surface-container)] border border-border/50 rounded-2xl">
-                <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-accent flex-shrink-0">
-                  <img src={photoURL} alt="Selected avatar" className="w-full h-full object-cover" />
+                <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-[var(--md-sys-color-primary)] flex-shrink-0 relative">
+                  <Image unoptimized src={photoURL} alt="Selected avatar" fill sizes="64px" className="object-cover" />
                 </div>
-                <div className="flex-1">
-                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium mb-1">Your profile preview</p>
-                  <p className="font-black text-[var(--md-sys-color-on-surface)] text-lg leading-tight">{name || 'Your Name'}</p>
-                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-0.5">{user?.email}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium mb-1">
+                    Your profile preview
+                  </p>
+                  <p className="font-black text-[var(--md-sys-color-on-surface)] text-lg leading-tight truncate">
+                    {name || 'Your Name'}
+                  </p>
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-0.5 truncate">{user?.email}</p>
                 </div>
               </div>
 
-              {/* Form */}
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-1.5 block">
+                  <label htmlFor="onboard-name" className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-1.5 block">
                     Display Name <span className="text-[var(--md-sys-color-primary)]">*</span>
                   </label>
                   <input
+                    id="onboard-name"
                     type="text"
                     value={name}
-                    onChange={e => setName(e.target.value)}
+                    onChange={(e) => setName(e.target.value)}
                     className="w-full bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors text-sm font-medium"
                     placeholder="E.g. Alex Chen"
                     autoComplete="name"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-1.5 block">
+                  <label htmlFor="onboard-dob" className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-1.5 block">
                     Date of Birth <span className="text-[var(--md-sys-color-on-surface-variant)] text-[10px] normal-case font-normal">(optional)</span>
                   </label>
                   <input
+                    id="onboard-dob"
                     type="date"
                     value={dob}
-                    onChange={e => setDob(e.target.value)}
-                    className="w-full bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors text-sm [color-scheme:dark]"
+                    onChange={(e) => setDob(e.target.value)}
+                    className="w-full bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors text-sm"
                   />
                 </div>
               </div>
             </motion.div>
           )}
 
-          {/* STEP 2 — Preferences */}
           {step === 2 && (
             <motion.div
               key="step2"
@@ -308,22 +308,22 @@ export default function OnboardingPage() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="space-y-7"
+              className="space-y-7 pt-2"
             >
-              {/* Languages */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Globe className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
-                  <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">
+                  <span className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">
                     Preferred Languages
-                  </label>
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {LANGUAGES.map(lang => (
+                  {LANGUAGES.map((lang) => (
                     <button
+                      type="button"
                       key={lang}
                       onClick={() => toggleLanguage(lang)}
-                      className={`px-3 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+                      className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
                         selectedLanguages.has(lang)
                           ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-lg shadow-[var(--md-sys-color-primary)]/20 scale-105'
                           : 'bg-[var(--md-sys-color-surface-container)] border border-border text-[var(--md-sys-color-on-surface-variant)] hover:border-[var(--md-sys-color-primary)]/50 hover:text-[var(--md-sys-color-on-surface)]'
@@ -335,29 +335,31 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
-              {/* Genres */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <Star className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
-                    <label className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">
+                    <span className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">
                       Favorite Genres
-                    </label>
+                    </span>
                   </div>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                    selectedGenres.size >= 2
-                      ? 'text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10'
-                      : 'text-[var(--md-sys-color-on-surface-variant)] bg-[var(--md-sys-color-surface-container-highest)]'
-                  }`}>
+                  <span
+                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                      selectedGenres.size >= 2
+                        ? 'text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10'
+                        : 'text-[var(--md-sys-color-on-surface-variant)] bg-[var(--md-sys-color-surface-container-highest)]'
+                    }`}
+                  >
                     {selectedGenres.size} selected {selectedGenres.size >= 2 ? '✓' : '(pick 2+)'}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {GENRES.map(({ name: genre, emoji }) => (
                     <button
+                      type="button"
                       key={genre}
                       onClick={() => toggleGenre(genre)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
                         selectedGenres.has(genre)
                           ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-lg shadow-[var(--md-sys-color-primary)]/20 scale-105'
                           : 'bg-[var(--md-sys-color-surface-container)] border border-border text-[var(--md-sys-color-on-surface-variant)] hover:border-[var(--md-sys-color-primary)]/50 hover:text-[var(--md-sys-color-on-surface)]'
@@ -372,7 +374,6 @@ export default function OnboardingPage() {
             </motion.div>
           )}
 
-          {/* STEP 3 — Pick Shows */}
           {step === 3 && (
             <motion.div
               key="step3"
@@ -382,8 +383,8 @@ export default function OnboardingPage() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeOut' }}
+              className="pt-2"
             >
-              {/* Counter badge */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
@@ -391,9 +392,13 @@ export default function OnboardingPage() {
                     Tap a show to add it to your watchlist
                   </p>
                 </div>
-                <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black transition-colors ${
-                  canFinish ? 'bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)]' : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]'
-                }`}>
+                <div
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black transition-colors ${
+                    canFinish
+                      ? 'bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)]'
+                      : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]'
+                  }`}
+                >
                   <Tv className="w-3 h-3" />
                   {selectedShows.size}/3
                 </div>
@@ -403,16 +408,19 @@ export default function OnboardingPage() {
                 <div className="flex justify-center items-center py-24">
                   <div className="flex flex-col items-center gap-3">
                     <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
-                    <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">Loading popular shows…</p>
+                    <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                      Loading popular shows…
+                    </p>
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 pb-32">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                   {shows.map((show, idx) => {
                     const isSelected = selectedShows.has(show.id);
                     const posterUrl = getImageUrl(show.poster_path, 'w500');
                     return (
                       <motion.button
+                        type="button"
                         key={show.id}
                         initial={{ opacity: 0, scale: 0.85 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -420,7 +428,7 @@ export default function OnboardingPage() {
                         onClick={() => toggleShow(show)}
                         className={`relative aspect-[2/3] rounded-xl overflow-hidden transition-all duration-200 ${
                           isSelected
-                            ? 'ring-2 ring-accent ring-offset-1 ring-offset-background scale-[1.03]'
+                            ? 'ring-2 ring-[var(--md-sys-color-primary)] ring-offset-1 ring-offset-background scale-[1.03]'
                             : 'opacity-80 hover:opacity-100 active:scale-95'
                         }`}
                       >
@@ -431,13 +439,11 @@ export default function OnboardingPage() {
                           className="object-cover"
                           sizes="(max-width: 640px) 33vw, 25vw"
                         />
-                        {/* Show name overlay */}
                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2">
-                          <p className="text-[10px] text-[var(--md-sys-color-on-surface)] font-bold leading-tight line-clamp-2">
+                          <p className="text-[10px] text-white font-bold leading-tight line-clamp-2">
                             {show.name || show.title}
                           </p>
                         </div>
-                        {/* Selected overlay */}
                         <AnimatePresence>
                           {isSelected && (
                             <motion.div
@@ -447,7 +453,7 @@ export default function OnboardingPage() {
                               className="absolute inset-0 bg-[var(--md-sys-color-primary)]/30 flex items-start justify-end p-2"
                             >
                               <div className="w-6 h-6 rounded-full bg-[var(--md-sys-color-primary)] flex items-center justify-center shadow-lg">
-                                <Check className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface)]" strokeWidth={3} />
+                                <Check className="w-3.5 h-3.5 text-[var(--md-sys-color-on-primary)]" strokeWidth={3} />
                               </div>
                             </motion.div>
                           )}
@@ -459,49 +465,54 @@ export default function OnboardingPage() {
               )}
             </motion.div>
           )}
-
         </AnimatePresence>
       </div>
 
-      {/* ── Sticky Bottom CTA ───────────────────────── */}
-      <div className="relative z-10 fixed bottom-0 left-0 right-0 px-6 pb-8 pt-4 bg-gradient-to-t from-background via-background/95 to-transparent">
-        {step < 3 ? (
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={() => goTo(step + 1)}
-            disabled={step === 1 ? !canProceedStep1 : !canProceedStep2}
-            className="w-full py-4 rounded-2xl font-black text-base bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--md-sys-color-primary)]/90"
-          >
-            Continue
-            <ArrowRight className="w-5 h-5" />
-          </motion.button>
-        ) : (
-          <>
-            {!canFinish && (
-              <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)] mb-2 font-medium">
-                Select {3 - selectedShows.size} more show{3 - selectedShows.size !== 1 ? 's' : ''} to continue
-              </p>
-            )}
+      <div className="fixed bottom-0 left-0 right-0 z-20 px-6 pb-8 pt-4 bg-gradient-to-t from-background via-background/95 to-transparent">
+        <div className="max-w-2xl mx-auto">
+          {saveError && (
+            <p className="text-center text-xs text-red-400 mb-2 font-medium">{saveError}</p>
+          )}
+          {step < 3 ? (
             <motion.button
+              type="button"
               whileTap={{ scale: 0.97 }}
-              disabled={!canFinish || saving}
-              onClick={handleFinish}
-              className="w-full py-4 rounded-2xl font-black text-base shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:bg-[var(--md-sys-color-primary)]/90"
+              onClick={() => goTo(step + 1)}
+              disabled={step === 1 ? !canProceedStep1 : !canProceedStep2}
+              className="w-full py-4 rounded-2xl font-black text-base bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
             >
-              {saving ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Setting up your profile…
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-5 h-5" />
-                  Start Watching
-                </>
-              )}
+              Continue
+              <ArrowRight className="w-5 h-5" />
             </motion.button>
-          </>
-        )}
+          ) : (
+            <>
+              {!canFinish && (
+                <p className="text-center text-xs text-[var(--md-sys-color-on-surface-variant)] mb-2 font-medium">
+                  Select {3 - selectedShows.size} more show{3 - selectedShows.size !== 1 ? 's' : ''} to continue
+                </p>
+              )}
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                disabled={!canFinish || saving}
+                onClick={handleFinish}
+                className="w-full py-4 rounded-2xl font-black text-base shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:opacity-90"
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Setting up your profile…
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-5 h-5" />
+                    Start Watching
+                  </>
+                )}
+              </motion.button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { useStore } from "@/store/useStore";
-import { getShowRecommendations, getMovieRecommendations } from "@/lib/tmdb";
+import { useEffect, useState, useRef, useMemo } from "react";
+import { useStore, findWatchlistItem } from "@/store/useStore";
+import { dedupeWatchedEpisodes } from "@/lib/utils";
+import { getShowRecommendations, getMovieRecommendations } from "@/lib/tmdb-client";
 import { cacheManager } from "@/lib/cache";
 import ShowCard from "./ShowCard";
 
@@ -18,44 +19,49 @@ export default function ForYouRecommendations({ type }: ForYouRecommendationsPro
   const watchlist = useStore((state) => state.watchlist);
   const movieReviews = useStore((state) => state.movieReviews);
 
-  // Compute seed IDs — prefer top-rated items, fall back to watchlist order
-  const seedIds = (() => {
+  const seedIds = useMemo(() => {
     if (type === 'tv') {
-      // Sort TV shows by watch-count (most watched = most liked)
       const tvIds = [
         ...new Set([
           ...Object.keys(watchedEpisodes).map(Number),
-          ...Object.values(watchlist).filter(i => i.type === 'tv').map(i => i.id)
-        ])
+          ...Object.values(watchlist).filter((i) => i?.type === 'tv').map((i) => i.id),
+        ]),
       ];
-      const sorted = tvIds.sort((a, b) => {
-        const aW = (watchedEpisodes[a] || []).length;
-        const bW = (watchedEpisodes[b] || []).length;
-        return bW - aW;
-      });
-      return sorted.slice(0, 5);
-    } else {
-      // Sort movies by user star rating (highest first)
-      const movieIds = Object.values(watchlist).filter(i => i.type === 'movie').map(i => i.id);
-      return movieIds.sort((a, b) => {
-        const aR = movieReviews[a]?.rating ?? 0;
-        const bR = movieReviews[b]?.rating ?? 0;
-        return bR - aR;
-      }).slice(0, 5);
+      return tvIds
+        .filter((id) => Boolean(findWatchlistItem(watchlist, id, 'tv') || watchedEpisodes[id]?.length))
+        .toSorted((a, b) => {
+          const aW = dedupeWatchedEpisodes(watchedEpisodes[a]).length;
+          const bW = dedupeWatchedEpisodes(watchedEpisodes[b]).length;
+          return bW - aW;
+        })
+        .slice(0, 5);
     }
-  })();
 
-  const cacheKey = `recs_${type}_${seedIds.slice().sort().join(',')}`;
+    const movieIds = Object.values(watchlist)
+      .filter((i) => i?.type === 'movie')
+      .map((i) => i.id);
+    return movieIds
+      .toSorted((a, b) => (movieReviews[b]?.rating ?? 0) - (movieReviews[a]?.rating ?? 0))
+      .slice(0, 5);
+  }, [type, watchedEpisodes, watchlist, movieReviews]);
+
+  const cacheKey = `recs_${type}_${seedIds.toSorted((a, b) => a - b).join(',')}`;
   const prevCacheKey = useRef('');
 
   useEffect(() => {
-    // Skip if nothing changed or no seeds available
-    if (seedIds.length === 0) { setLoading(false); return; }
+    if (seedIds.length === 0) {
+      setLoading(false);
+      return;
+    }
     if (cacheKey === prevCacheKey.current) return;
     prevCacheKey.current = cacheKey;
 
     const cached = cacheManager.get<any[]>(cacheKey);
-    if (cached) { setRecommendations(cached); setLoading(false); return; }
+    if (cached) {
+      setRecommendations(cached);
+      setLoading(false);
+      return;
+    }
 
     let mounted = true;
     setLoading(true);
@@ -63,22 +69,21 @@ export default function ForYouRecommendations({ type }: ForYouRecommendationsPro
     async function fetchRecommendations() {
       try {
         const itemsToAvoid = new Set<number>(seedIds);
-
-        // Pick up to 2 random seeds to keep results fresh without hammering the API
-        const shuffled = [...seedIds].sort(() => 0.5 - Math.random()).slice(0, 2);
+        const picks = seedIds.slice(0, 2);
 
         const fetchFn = type === "tv" ? getShowRecommendations : getMovieRecommendations;
         const results = await Promise.all(
-          shuffled.map(id => fetchFn(id).catch(() => ({ results: [] })))
+          picks.map((id) => fetchFn(id).catch(() => ({ results: [] })))
         );
 
         const scoreMap = new Map<number, { item: any; score: number }>();
-        results.forEach(res => {
+        results.forEach((res) => {
           if (res?.results) {
             res.results.forEach((item: any) => {
               if (itemsToAvoid.has(item.id)) return;
-              if (scoreMap.has(item.id)) {
-                scoreMap.get(item.id)!.score += 1;
+              const existing = scoreMap.get(item.id);
+              if (existing) {
+                existing.score += 1;
               } else {
                 scoreMap.set(item.id, { item, score: 1 });
               }
@@ -87,20 +92,25 @@ export default function ForYouRecommendations({ type }: ForYouRecommendationsPro
         });
 
         const final = Array.from(scoreMap.values())
-          .sort((a, b) => b.score !== a.score ? b.score - a.score : 0.5 - Math.random())
-          .map(e => ({ ...e.item, media_type: type }))
+          .toSorted((a, b) => b.score - a.score || (b.item.popularity ?? 0) - (a.item.popularity ?? 0))
+          .map((e) => ({ ...e.item, media_type: type }))
           .slice(0, 10);
 
         cacheManager.set(cacheKey, final);
-        if (mounted) { setRecommendations(final); setLoading(false); }
+        if (mounted) {
+          setRecommendations(final);
+          setLoading(false);
+        }
       } catch {
         if (mounted) setLoading(false);
       }
     }
 
     fetchRecommendations();
-    return () => { mounted = false; };
-  }, [cacheKey]);
+    return () => {
+      mounted = false;
+    };
+  }, [cacheKey, seedIds, type]);
 
   if (loading || recommendations.length === 0) return null;
 

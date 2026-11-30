@@ -16,23 +16,21 @@ interface MovieCollectionCardProps {
 export default function MovieCollectionCard({ collectionId, currentMovieId }: MovieCollectionCardProps) {
   const [collection, setCollection] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const watchlist = useStore((state) => state.watchlist);
-  const watchedEpisodes = useStore((state) => state.watchedEpisodes);
+  const watchedMovies = useStore((state) => state.watchedMovies);
 
   useEffect(() => {
     let isMounted = true;
     getCollectionDetails(collectionId)
       .then((data) => {
         if (isMounted && data) {
-          // Sort parts by release_date
-          if (data.parts) {
-            data.parts.sort((a: any, b: any) => {
-              if (!a.release_date) return 1;
-              if (!b.release_date) return -1;
-              return new Date(a.release_date).getTime() - new Date(b.release_date).getTime();
-            });
-          }
-          setCollection(data);
+          const sortedParts = Array.isArray(data.parts)
+            ? data.parts.toSorted((a: any, b: any) => {
+                if (!a.release_date) return 1;
+                if (!b.release_date) return -1;
+                return new Date(a.release_date).getTime() - new Date(b.release_date).getTime();
+              })
+            : [];
+          setCollection({ ...data, parts: sortedParts });
         }
       })
       .catch((err) => console.error("Failed to load collection", err))
@@ -55,33 +53,27 @@ export default function MovieCollectionCard({ collectionId, currentMovieId }: Mo
     );
   }
 
-  if (!collection || !collection.parts || collection.parts.length === 0) return null;
+  if (!collection?.parts?.length) return null;
 
   const parts = collection.parts;
   const totalCount = parts.length;
-
-  // Calculate watched count
-  const watchedCount = parts.filter((part: any) => {
-    const watched = watchedEpisodes[part.id] || [];
-    return watched.length > 0;
-  }).length;
-
+  const watchedCount = parts.filter((part: any) => Boolean(watchedMovies[part.id])).length;
   const percent = Math.round((watchedCount / totalCount) * 100);
   const backdropUrl = getImageUrl(collection.backdrop_path, 'w780');
 
   return (
     <div className="px-4 mt-8">
       <div className="relative rounded-2xl overflow-hidden border border-border bg-[var(--md-sys-color-surface-container)] shadow-xl">
-        {/* Banner Backdrop */}
         {collection.backdrop_path && (
           <div className="relative h-32 w-full">
             <Image
               src={backdropUrl}
               alt={collection.name}
               fill
+              sizes="(max-width: 768px) 100vw, 720px"
               className="object-cover opacity-30"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/70 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container)] via-[var(--md-sys-color-surface-container)]/70 to-transparent" />
           </div>
         )}
 
@@ -96,19 +88,17 @@ export default function MovieCollectionCard({ collectionId, currentMovieId }: Mo
             </span>
           </div>
 
-          {/* Progress Bar */}
           <div className="w-full h-2 bg-[var(--md-sys-color-surface-container-highest)] rounded-full overflow-hidden mb-4 border border-border/50">
-            <div 
-              className="h-full bg-[var(--md-sys-color-primary)] transition-all duration-[var(--motion-duration-long2)] rounded-full" 
+            <div
+              className="h-full bg-[var(--md-sys-color-primary)] transition-all duration-[var(--motion-duration-long2)] rounded-full"
               style={{ width: `${percent}%` }}
             />
           </div>
 
-          {/* Saga Movies List */}
           <div className="flex overflow-x-auto gap-3 pb-2 snap-x hide-scrollbar">
             {parts.map((movie: any) => {
               const isCurrent = movie.id === currentMovieId;
-              const isWatched = (watchedEpisodes[movie.id] || []).length > 0;
+              const isWatched = Boolean(watchedMovies[movie.id]);
               const poster = getImageUrl(movie.poster_path, 'w185');
 
               return (
@@ -116,21 +106,20 @@ export default function MovieCollectionCard({ collectionId, currentMovieId }: Mo
                   key={movie.id}
                   href={`/movie/${movie.id}`}
                   className={`flex-shrink-0 w-24 snap-start group relative transition-transform hover:scale-105 ${
-                    isCurrent ? 'ring-2 ring-accent rounded-xl' : ''
+                    isCurrent ? 'ring-2 ring-[var(--md-sys-color-primary)] rounded-xl' : ''
                   }`}
                 >
                   <div className="w-24 h-36 relative rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] border border-border shadow-md">
                     {movie.poster_path ? (
-                      <Image src={poster} alt={movie.title} fill className="object-cover" />
+                      <Image src={poster} alt={movie.title} fill sizes="96px" className="object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-xs text-[var(--md-sys-color-on-surface-variant)] p-2 text-center">
                         {movie.title}
                       </div>
                     )}
 
-                    {/* Watched Badge */}
                     {isWatched && (
-                      <div className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground flex items-center justify-center shadow-lg border border-[var(--md-sys-color-primary)]-foreground/20">
+                      <div className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] flex items-center justify-center shadow-lg">
                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                       </div>
                     )}

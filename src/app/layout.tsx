@@ -5,15 +5,19 @@ import BottomNav from "@/components/BottomNav";
 import OnboardingGuard from "@/components/OnboardingGuard";
 import OfflineBanner from "@/components/OfflineBanner";
 import GeoProvider from "@/components/GeoProvider";
+import ToastProvider from "@/components/ui/ToastProvider";
+import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: '--font-outfit' });
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#050507" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F7FA" },
+  ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export const metadata: Metadata = {
@@ -30,21 +34,30 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "BingePulse",
   },
-  applicationName: "TV Time Tracker",
+  applicationName: "BingePulse",
   openGraph: {
     type: "website",
-    title: "TV Time Tracker",
-    description: "Track your favorite TV shows and movies.",
-    siteName: "TV Time Tracker",
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'TV Time Tracker' }],
+    title: "BingePulse — TV & Movie Tracker",
+    description: "Track your favorite TV shows and movies, count down upcoming episodes, and share lists with friends.",
+    siteName: "BingePulse",
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'BingePulse' }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TV Time Tracker",
-    description: "Track your favorite TV shows and movies.",
+    title: "BingePulse — TV & Movie Tracker",
+    description: "Track your favorite TV shows and movies, count down upcoming episodes, and share lists with friends.",
     images: ['/og-image.png'],
   },
 };
+
+const COLOR_SCHEME_INIT_SCRIPT = `(() => {
+  try {
+    const stored = localStorage.getItem('bingepulse-color-scheme') || 'dark';
+    const content = stored === 'system' ? 'light dark' : (stored === 'light' ? 'light' : 'dark');
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', content);
+  } catch {}
+})();`;
 
 export default function RootLayout({
   children,
@@ -52,19 +65,30 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+        <meta name="color-scheme" content="dark" />
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT_SCRIPT }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Material Symbols variable icon font axes are not exposed via next/font/google */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+          rel="stylesheet"
+        />
       </head>
-      <body className={`${outfit.variable} font-sans min-h-full flex flex-col bg-background text-[var(--md-sys-color-on-surface)]`}>
+      <body className={`${outfit.variable} font-sans min-h-full flex flex-col bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-surface)]`}>
         <AuthProvider>
           <GeoProvider>
             <OfflineBanner />
             <OnboardingGuard>
-              <main className="flex-1">
+              <main className="flex-1 min-w-0">
                 {children}
               </main>
               <BottomNav />
+              <ToastProvider />
+              <ServiceWorkerRegistrar />
             </OnboardingGuard>
           </GeoProvider>
         </AuthProvider>

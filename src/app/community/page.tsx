@@ -105,7 +105,7 @@ export default function CommunityPage() {
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       <TopNav title="Community Feed" />
       
-      <div className="pt-2 px-4 pb-4 border-b border-[var(--md-sys-color-outline-variant)]/50 sticky top-14 bg-[var(--md-sys-color-surface)]/90 backdrop-blur-md z-10 flex items-center gap-2 shadow-sm">
+      <div className="pt-2 px-4 pb-4 border-b border-[var(--md-sys-color-outline-variant)]/50 sticky top-[68px] bg-[var(--md-sys-color-surface)]/90 backdrop-blur-md z-10 flex items-center gap-2 shadow-sm">
         <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">group</span>
         <span className="text-[14px] font-medium text-[var(--md-sys-color-on-surface-variant)]">What everyone is watching</span>
       </div>

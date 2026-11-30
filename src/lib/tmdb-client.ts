@@ -1,46 +1,51 @@
 "use client";
 
+import { cacheManager } from './cache';
+
+const inFlightRequests = new Map<string, Promise<any>>();
+const CLIENT_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+
+function isCacheableReadPath(path: string): boolean {
+  return (
+    path.includes('/season/') ||
+    path.startsWith('/discover/') ||
+    path.startsWith('/genre/') ||
+    path.startsWith('/watch/providers/') ||
+    path.startsWith('/trending/')
+  );
+}
+
 /**
- * Internal helper: fetch from TMDB with multi-tier fallback:
- * 1. Direct client fetch via api.tmdb.org (0 Vercel invocations, avoids ISP block on api.themoviedb.org)
- * 2. Direct client fetch via api.themoviedb.org
- * 3. Server-side Edge-cached fallback (/api/tmdb) for blocked networks, ISPs, or adblockers
+ * Fetch TMDB payloads through our Edge-cached `/api/tmdb` proxy with L1 localStorage LRU
+ * and in-flight deduplication to minimize Vercel Edge/Function calls.
  */
 async function fetchTMDB(path: string) {
-  const token = process.env.NEXT_PUBLIC_TMDB_API_TOKEN;
-
-  // 1 & 2: Direct browser-to-TMDB calls (Zero Vercel server usage)
-  if (token) {
-    const domains = ['https://api.tmdb.org/3', 'https://api.themoviedb.org/3'];
-    for (const domain of domains) {
-      try {
-        const res = await fetch(`${domain}${path}`, {
-          method: 'GET',
-          headers: {
-            accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        if (res.ok) {
-          return await res.json();
-        }
-      } catch {
-        // Continue to next domain or server fallback on network/DNS/CORS error
-      }
-    }
+  if (isCacheableReadPath(path)) {
+    const cached = cacheManager.get<any>(`tmdb_l1_${path}`);
+    if (cached !== null) return cached;
   }
 
-  // 3: Edge-cached server proxy fallback (immune to ISP/DNS blocks, uses server TMDB_API_TOKEN)
-  try {
-    const proxyRes = await fetch(`/api/tmdb?path=${encodeURIComponent(path)}`);
-    if (proxyRes.ok) {
-      return await proxyRes.json();
-    }
-  } catch (proxyError) {
-    console.error(`Proxy fetch failed for ${path}:`, proxyError);
-  }
+  const existing = inFlightRequests.get(path);
+  if (existing) return existing;
 
-  throw new Error(`TMDB fetch failed for ${path}`);
+  const promise = (async () => {
+    const proxyRes = await fetch(`/api/tmdb?path=${encodeURIComponent(path)}`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!proxyRes.ok) {
+      throw new Error(`TMDB proxy failed for ${path}: ${proxyRes.status}`);
+    }
+    const json = await proxyRes.json();
+    if (isCacheableReadPath(path) && json) {
+      cacheManager.set(`tmdb_l1_${path}`, json, CLIENT_CACHE_TTL_MS);
+    }
+    return json;
+  })().finally(() => {
+    inFlightRequests.delete(path);
+  });
+
+  inFlightRequests.set(path, promise);
+  return promise;
 }
 
 export async function getTrendingShows(timeWindow: 'day' | 'week' = 'week') {
@@ -68,25 +73,49 @@ export const getShowCredits = async (id: string | number) => {
 };
 
 export const getUpcomingEpisodes = async (showIds: number[]) => {
-  const promises = showIds.map(async (id) => {
-    const data = await fetchTMDB(`/tv/${id}`);
-    if (data.next_episode_to_air) {
-      return {
-        showId: id,
-        showName: data.name,
-        poster_path: data.poster_path,
-        next_episode_to_air: data.next_episode_to_air
-      };
-    }
-    return null;
-  });
+  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0)));
+  const results: Array<{
+    showId: number;
+    showName: string;
+    poster_path?: string | null;
+    next_episode_to_air: any;
+  }> = [];
 
-  const results = await Promise.all(promises);
-  return results.filter(Boolean) as any[];
+  const CHUNK_SIZE = 6;
+  for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
+    const settled = await Promise.allSettled(
+      chunk.map(async (id) => {
+        const cacheKey = `upcoming_ep_${id}`;
+        const cached = cacheManager.get<any>(cacheKey);
+        if (cached !== null) {
+          return cached?.next_episode_to_air ? cached : null;
+        }
+        const data = await fetchTMDB(`/tv/${id}`);
+        const entry = data?.next_episode_to_air
+          ? {
+              showId: id,
+              showName: data.name,
+              poster_path: data.poster_path,
+              next_episode_to_air: data.next_episode_to_air,
+            }
+          : { showId: id, next_episode_to_air: null };
+        cacheManager.set(cacheKey, entry, 30 * 60 * 1000);
+        return entry.next_episode_to_air ? entry : null;
+      })
+    );
+    for (const item of settled) {
+      if (item.status === 'fulfilled' && item.value) {
+        results.push(item.value);
+      }
+    }
+  }
+
+  return results;
 };
 
 export async function getShowDetails(seriesId: string | number) {
-  return fetchTMDB(`/tv/${seriesId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,content_ratings&include_image_language=en,null`);
+  return fetchTMDB(`/tv/${seriesId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,content_ratings,keywords&include_image_language=en,null`);
 }
 
 export async function getSeasonDetails(seriesId: string | number, seasonNumber: string | number) {
@@ -134,7 +163,7 @@ export async function getPersonDetails(personId: string | number) {
 }
 
 export async function getMovieDetails(movieId: string | number) {
-  return fetchTMDB(`/movie/${movieId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,release_dates&include_image_language=en,null`);
+  return fetchTMDB(`/movie/${movieId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,release_dates,keywords&include_image_language=en,null`);
 }
 
 export async function getEpisodeDetails(seriesId: string | number, seasonNumber: string | number, episodeNumber: string | number) {

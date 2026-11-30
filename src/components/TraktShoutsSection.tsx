@@ -40,13 +40,13 @@ export default function TraktShoutsSection({ type, title, id, season, episode }:
     if (platform === 'serializd') {
       return <span className="bg-purple-500/15 border border-purple-500/30 text-purple-400 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">Serializd Review</span>;
     }
-    return <span className="bg-sky-500/15 border border-sky-500/30 text-sky-400 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">Simkl Discussion</span>;
+    return <span className="bg-sky-500/15 border border-sky-500/30 text-sky-400 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">TMDB Review</span>;
   };
 
   if (loading) {
     return (
       <div className="py-6 text-center text-xs text-[var(--md-sys-color-on-surface-variant)] animate-pulse font-medium">
-        Loading community shouts from Trakt, Serializd & Simkl...
+        Loading community reviews...
       </div>
     );
   }

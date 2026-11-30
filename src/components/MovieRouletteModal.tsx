@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Dices, X, Sparkles, Play, Star, ExternalLink, RefreshCw, Loader2 } from 'lucide-react';
+import { Dices, X, Sparkles, Star, Loader2 } from 'lucide-react';
 import { getDiscoverByGenre, getPopularMovies } from '@/lib/tmdb-client';
 import { getImageUrl } from '@/lib/utils';
-import VideoPlayerModal from './VideoPlayerModal';
+import AccessibleModal from '@/components/ui/AccessibleModal';
 
 const GENRES = [
   { id: 0, name: 'Any Genre' },
@@ -20,30 +20,14 @@ const GENRES = [
   { id: 53, name: 'Thriller' },
 ];
 
-const RUNTIMES = [
-  { value: 0, label: 'Any Duration' },
-  { value: 90, label: '< 90 mins (Short)' },
-  { value: 120, label: '< 2 hours' },
-];
-
 interface MovieRouletteModalProps {
   onClose: () => void;
 }
 
 export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps) {
   const [selectedGenre, setSelectedGenre] = useState<number>(0);
-  const [selectedRuntime, setSelectedRuntime] = useState<number>(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState<any>(null);
-  const [activeVideo, setActiveVideo] = useState<string | null>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   const handleSpin = async () => {
     setIsSpinning(true);
@@ -52,7 +36,7 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
     try {
       let results = [];
       if (selectedGenre > 0) {
-        const page = Math.floor(Math.random() * 3) + 1; // Randomize page 1-3
+        const page = Math.floor(Math.random() * 3) + 1;
         const data = await getDiscoverByGenre('movie', selectedGenre, page);
         results = data.results || [];
       } else {
@@ -60,16 +44,12 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
         results = data.results || [];
       }
 
-      // Filter by runtime if selected (estimated via vote_count / popularity heuristic or random sample)
       if (results.length > 0) {
-        // Pick a random movie from top results
         const randomChoice = results[Math.floor(Math.random() * results.length)];
-        
-        // Add a artificial spin delay for fun UX
-        setTimeout(() => {
+        window.setTimeout(() => {
           setSelectedMovie(randomChoice);
           setIsSpinning(false);
-        }, 1200);
+        }, 700);
       } else {
         setIsSpinning(false);
       }
@@ -80,34 +60,24 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        className="w-full max-w-lg bg-[var(--md-sys-color-surface-container)] border border-border rounded-3xl p-6 shadow-2xl relative flex flex-col gap-5 overflow-hidden max-h-[90vh] overflow-y-auto hide-scrollbar"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AccessibleModal open={true} onClose={onClose} labelledBy="roulette-modal-title" className="w-[min(94vw,32rem)]">
+      <div className="w-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-3xl p-6 shadow-2xl relative flex flex-col gap-5 overflow-hidden max-h-[90dvh] overflow-y-auto hide-scrollbar">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors p-1 z-10"
+          aria-label="Close Movie Roulette"
+          className="absolute top-4 right-4 w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors z-10"
         >
-          <X className="w-6 h-6" />
+          <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 pr-10">
           <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] flex items-center justify-center border border-[var(--md-sys-color-primary)]/30 shadow-inner">
             <Dices className="w-6 h-6 animate-bounce" />
           </div>
           <div>
-            <h3 className="text-xl font-black text-[var(--md-sys-color-on-surface)]">Movie Night Roulette</h3>
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium">Can&apos;t decide what to watch? Let AI & chance pick!</p>
+            <h3 id="roulette-modal-title" className="text-xl font-black text-[var(--md-sys-color-on-surface)]">Movie Night Roulette</h3>
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium">Can&apos;t decide what to watch? Let AI &amp; chance pick!</p>
           </div>
         </div>
 
@@ -122,8 +92,8 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
                   onClick={() => setSelectedGenre(genre.id)}
                   className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all ${
                     selectedGenre === genre.id
-                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground border-[var(--md-sys-color-primary)] shadow-md scale-105'
-                      : 'bg-background border-border text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] border-[var(--md-sys-color-primary)] shadow-md scale-105'
+                      : 'bg-[var(--md-sys-color-background)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                   }`}
                 >
                   {genre.name}
@@ -135,9 +105,10 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
 
         {/* Spin Button */}
         <button
+          type="button"
           onClick={handleSpin}
           disabled={isSpinning}
-          className="w-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-primary)]-foreground font-black text-base py-3.5 rounded-2xl shadow-xl hover:bg-[var(--md-sys-color-primary)]/90 transition-all flex items-center justify-center gap-2 group disabled:opacity-50"
+          className="w-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-black text-base py-3.5 rounded-2xl shadow-xl hover:opacity-90 transition-all flex items-center justify-center gap-2 group disabled:opacity-50"
         >
           {isSpinning ? (
             <Loader2 className="w-5 h-5 animate-spin" />
@@ -180,11 +151,11 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 mt-3 pt-2 border-t border-border/40">
+              <div className="flex items-center gap-2 mt-3 pt-2 border-t border-[var(--md-sys-color-outline-variant)]/40">
                 <Link
                   href={`/movie/${selectedMovie.id}`}
                   onClick={onClose}
-                  className="flex-1 bg-background hover:bg-[var(--md-sys-color-surface-container)] border border-border text-[var(--md-sys-color-on-surface)] text-xs font-bold py-2 rounded-xl text-center transition-colors"
+                  className="flex-1 bg-[var(--md-sys-color-background)] hover:bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] text-xs font-bold py-2 rounded-xl text-center transition-colors"
                 >
                   View Details
                 </Link>
@@ -192,7 +163,7 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
             </div>
           </motion.div>
         )}
-      </motion.div>
-    </motion.div>
+      </div>
+    </AccessibleModal>
   );
 }

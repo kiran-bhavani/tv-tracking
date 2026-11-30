@@ -4,7 +4,7 @@ export async function fetchWikipediaSummary(title: string) {
   try {
     // Wikipedia API requires URL-encoded title. We search for the exact title, and title + (TV series)
     const encodedTitle = encodeURIComponent(title);
-    let url = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodedTitle}&format=json&origin=*`;
+    const url = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodedTitle}&format=json&origin=*`;
     
     let res = await fetch(url);
     if (!res.ok) return null;

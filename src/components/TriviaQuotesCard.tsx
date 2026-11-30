@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Quote, ChevronDown, Sparkles, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { generateTriviaAction } from '@/app/actions/ai';
+import { auth } from '@/lib/firebase';
 
 interface TriviaQuotesCardProps {
   title: string;
@@ -43,32 +44,49 @@ const HARDCODED_TRIVIA: Record<string, string[]> = {
 };
 
 export default function TriviaQuotesCard({ title, type, tagline }: TriviaQuotesCardProps) {
+  const hardcoded = HARDCODED_TRIVIA[title] || [];
   const [showTrivia, setShowTrivia] = useState(false);
-  const [triviaList, setTriviaList] = useState<string[]>(HARDCODED_TRIVIA[title] || []);
+  const [triviaList, setTriviaList] = useState<string[]>(hardcoded);
   const [loadingTrivia, setLoadingTrivia] = useState(false);
+  const [hasRequested, setHasRequested] = useState(hardcoded.length > 0);
+  const [triviaHint, setTriviaHint] = useState<string | null>(null);
 
   const quoteData = POPULAR_QUOTES[title] || (tagline ? { quote: tagline, speaker: 'Official Tagline' } : null);
 
-  useEffect(() => {
-    async function loadTrivia() {
-      if (HARDCODED_TRIVIA[title]) return;
-      setLoadingTrivia(true);
-      try {
-        const facts = await generateTriviaAction(title, type);
-        if (facts && Array.isArray(facts)) {
-          setTriviaList(facts);
-        }
-      } catch (err) {
-        console.error("Trivia fetch error:", err);
-      } finally {
-        setLoadingTrivia(false);
+  const handleToggleTrivia = async () => {
+    const nextOpen = !showTrivia;
+    setShowTrivia(nextOpen);
+    if (!nextOpen || hasRequested || loadingTrivia) return;
+
+    setLoadingTrivia(true);
+    setTriviaHint(null);
+    try {
+      const idToken = await auth.currentUser?.getIdToken().catch(() => null);
+      if (!idToken) {
+        setTriviaHint('Sign in to generate AI behind-the-scenes trivia.');
+        return;
       }
+      setHasRequested(true);
+      const res = await generateTriviaAction(title, type, idToken);
+      if (res.requiresAuth) {
+        setHasRequested(false);
+        setTriviaHint('Sign in to generate AI behind-the-scenes trivia.');
+      } else if (res.facts && res.facts.length > 0) {
+        setTriviaList(res.facts);
+      } else if (res.error) {
+        setTriviaHint(res.error);
+      } else {
+        setTriviaHint('No trivia found for this title.');
+      }
+    } catch (err) {
+      console.error("Trivia fetch error:", err);
+      setTriviaHint('Unable to load trivia right now.');
+    } finally {
+      setLoadingTrivia(false);
     }
+  };
 
-    loadTrivia();
-  }, [title, type]);
-
-  if (!quoteData && triviaList.length === 0 && !loadingTrivia) return null;
+  if (!quoteData && !title) return null;
 
   return (
     <div className="px-4 my-6">
@@ -92,11 +110,15 @@ export default function TriviaQuotesCard({ title, type, tagline }: TriviaQuotesC
         {/* Trivia Accordion */}
         <div className="flex flex-col">
           <button
-            onClick={() => setShowTrivia(!showTrivia)}
-            className="flex items-center justify-between text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors pt-1"
+            type="button"
+            onClick={handleToggleTrivia}
+            className="flex items-center justify-between text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors pt-1 min-h-10"
           >
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" /> Did You Know? ({triviaList.length} Trivia Facts)
+              <Sparkles className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" />
+              {triviaList.length > 0
+                ? `Did You Know? (${triviaList.length} Trivia Facts)`
+                : 'Did You Know? · Tap to reveal trivia'}
             </span>
             <ChevronDown className={`w-4 h-4 transition-transform duration-[var(--motion-duration-medium2)] ${showTrivia ? 'rotate-180 text-[var(--md-sys-color-primary)]' : ''}`} />
           </button>
@@ -113,7 +135,7 @@ export default function TriviaQuotesCard({ title, type, tagline }: TriviaQuotesC
                   <div className="flex items-center gap-2 py-4 text-xs text-[var(--md-sys-color-on-surface-variant)] animate-pulse">
                     <Loader2 className="w-4 h-4 animate-spin text-[var(--md-sys-color-primary)]" /> Fetching behind-the-scenes trivia...
                   </div>
-                ) : (
+                ) : triviaList.length > 0 ? (
                   <ul className="flex flex-col gap-2 mt-3 pt-3 border-t border-border/40 text-xs text-[var(--md-sys-color-on-surface)] list-disc list-inside leading-relaxed">
                     {triviaList.map((fact, idx) => (
                       <li key={idx} className="pl-1">
@@ -121,6 +143,10 @@ export default function TriviaQuotesCard({ title, type, tagline }: TriviaQuotesC
                       </li>
                     ))}
                   </ul>
+                ) : (
+                  <p className="mt-3 pt-3 border-t border-border/40 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                    {triviaHint || 'No trivia available.'}
+                  </p>
                 )}
               </motion.div>
             )}

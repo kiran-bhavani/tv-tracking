@@ -1,76 +1,112 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import TopNav from '@/components/TopNav';
 import { useStore } from '@/store/useStore';
-import { Calendar as CalendarIcon, Clock, Plus, Check } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getImageUrl, getSyntheticEpisodeId } from '@/lib/utils';
+import {
+  canonicalEpisodeId,
+  findWatchedEpisode,
+  getImageUrl,
+  getLocalIsoDate,
+  getMediaKey,
+} from '@/lib/utils';
 import { logActivity } from '@/lib/activity';
-import { fetchWatchlistScheduleAction } from '@/app/actions/tmdb';
-
+import { getUpcomingEpisodes } from '@/lib/tmdb-client';
 import { cacheManager } from '@/lib/cache';
 
-const CALENDAR_CACHE_KEY = 'calendar_schedule_v1';
+const CALENDAR_CACHE_KEY = 'calendar_schedule_v2';
+
+function parseDayOffset(airDateStr: string, todayIso: string): number {
+  const [y1, m1, d1] = todayIso.split('-').map(Number);
+  const [y2, m2, d2] = airDateStr.slice(0, 10).split('-').map(Number);
+  const utcToday = Date.UTC(y1, m1 - 1, d1);
+  const utcAir = Date.UTC(y2, m2 - 1, d2);
+  return Math.round((utcAir - utcToday) / (1000 * 60 * 60 * 24));
+}
 
 export default function ReleaseCalendarPage() {
+  const [mounted, setMounted] = useState(false);
   const watchlist = useStore((state) => state.watchlist);
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
+  const libraryStatuses = useStore((state) => state.libraryStatuses);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
   const language = useStore((state) => state.language);
 
-  const [scheduleItems, setScheduleItems] = useState<any[]>(() => {
-    const cached = cacheManager.get<any[]>(CALENDAR_CACHE_KEY) || [];
-    return cached.map(item => ({
-      ...item,
-      airDate: new Date(item.airDate)
-    }));
-  });
-  const [loading, setLoading] = useState<boolean>(() => scheduleItems.length === 0);
-
-  const activeTvShows = Object.values(watchlist || {}).filter(show => show && show.type !== 'movie');
+  const [scheduleItems, setScheduleItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setMounted(true);
+    const cached = cacheManager.get<any[]>(CALENDAR_CACHE_KEY);
+    if (cached && Array.isArray(cached) && cached.length > 0) {
+      setScheduleItems(cached);
+      setLoading(false);
+    }
+  }, []);
+
+  const activeTvShows = useMemo(
+    () =>
+      Object.values(watchlist || {}).filter((show) => {
+        if (!show || show.type !== 'tv') return false;
+        const status = libraryStatuses[getMediaKey(show.id, 'tv')];
+        return status !== 'on_hold' && status !== 'dropped';
+      }),
+    [watchlist, libraryStatuses]
+  );
+
+  const activeShowIdsKey = useMemo(
+    () => activeTvShows.map((s) => s.id).toSorted((a, b) => a - b).join(','),
+    [activeTvShows]
+  );
+
+  useEffect(() => {
+    if (!mounted) return;
     let isMounted = true;
 
     async function loadSchedule() {
       if (activeTvShows.length === 0) {
+        setScheduleItems([]);
+        setLoading(false);
+        return;
+      }
+
+      const cached = cacheManager.get<any[]>(`${CALENDAR_CACHE_KEY}_${activeShowIdsKey}`);
+      if (cached) {
+        setScheduleItems(cached);
         setLoading(false);
         return;
       }
 
       try {
-        const rawSchedule = await fetchWatchlistScheduleAction(
-          activeTvShows.map(s => ({ id: s.id, name: s.name, type: s.type, poster_path: s.poster_path || undefined }))
-        );
+        const rawSchedule = await getUpcomingEpisodes(activeTvShows.map((s) => s.id));
+        const todayIso = getLocalIsoDate();
 
-        const now = new Date();
-        now.setHours(0, 0, 0, 0);
+        const parsed = (rawSchedule || [])
+          .filter((item) => item?.next_episode_to_air?.air_date)
+          .map((item: any) => {
+            const ep = item.next_episode_to_air;
+            const daysOffset = parseDayOffset(ep.air_date, todayIso);
+            if (daysOffset < 0 || daysOffset > 60) return null;
 
-        const parsed = (rawSchedule || []).filter(Boolean).map((item: any) => {
-          const epData = (watchedEpisodes || {})[item.showId] || [];
-          const watchedEps = (Array.isArray(epData) ? epData : []).filter(e => typeof e === 'object' && e !== null) as any[];
-          const isWatched = watchedEps.some(e => e.season === item.season && e.episode === item.episode);
+            return {
+              showId: item.showId,
+              showName: item.showName,
+              poster_path: item.poster_path,
+              season: ep.season_number ?? 1,
+              episode: ep.episode_number ?? 1,
+              episodeId: ep.id,
+              episodeName: ep.name || `Episode ${ep.episode_number}`,
+              airDate: ep.air_date,
+              daysOffset,
+            };
+          })
+          .filter(Boolean)
+          .toSorted((a: any, b: any) => a.daysOffset - b.daysOffset);
 
-          if (isWatched) return null;
-
-          const airDate = new Date(item.airDate);
-          const daysOffset = Math.round((airDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-
-          // Include today and future airings up to 60 days
-          if (daysOffset < 0 || daysOffset > 60) return null;
-
-          return {
-            ...item,
-            airDate,
-            daysOffset
-          };
-        }).filter(Boolean);
-
-        parsed.sort((a: any, b: any) => a.airDate.getTime() - b.airDate.getTime());
-
-        cacheManager.set(CALENDAR_CACHE_KEY, parsed);
+        cacheManager.set(CALENDAR_CACHE_KEY, parsed, 1000 * 60 * 30);
+        cacheManager.set(`${CALENDAR_CACHE_KEY}_${activeShowIdsKey}`, parsed, 1000 * 60 * 30);
 
         if (isMounted) {
           setScheduleItems(parsed);
@@ -83,27 +119,35 @@ export default function ReleaseCalendarPage() {
     }
 
     loadSchedule();
-    return () => { isMounted = false; };
-  }, [activeTvShows.length, JSON.stringify(activeTvShows.map(s => s.id))]);
+    return () => {
+      isMounted = false;
+    };
+  }, [mounted, activeShowIdsKey, activeTvShows]);
 
-  // Group into time buckets
-  const todayItems = scheduleItems.filter(i => i.daysOffset === 0);
-  const thisWeekItems = scheduleItems.filter(i => i.daysOffset > 0 && i.daysOffset <= 7);
-  const nextWeekItems = scheduleItems.filter(i => i.daysOffset > 7 && i.daysOffset <= 14);
-  const laterItems = scheduleItems.filter(i => i.daysOffset > 14);
+  const visibleItems = useMemo(
+    () =>
+      scheduleItems.filter(
+        (item) => !findWatchedEpisode(watchedEpisodes[item.showId], item.season, item.episode, item.episodeId)
+      ),
+    [scheduleItems, watchedEpisodes]
+  );
 
-  const handleMarkWatched = (item: typeof scheduleItems[0]) => {
-    const epId = getSyntheticEpisodeId(item.showId, item.season, item.episode);
-    logActivity(item.showId, item.showName, item.season, item.episode, item.episodeName || `Episode ${item.episode}`);
+  const todayItems = visibleItems.filter((i) => i.daysOffset === 0);
+  const thisWeekItems = visibleItems.filter((i) => i.daysOffset > 0 && i.daysOffset <= 7);
+  const nextWeekItems = visibleItems.filter((i) => i.daysOffset > 7 && i.daysOffset <= 14);
+  const laterItems = visibleItems.filter((i) => i.daysOffset > 14);
+
+  const handleMarkWatched = (item: any) => {
+    const epId = canonicalEpisodeId(item.season, item.episode, item.episodeId);
+    logActivity(item.showId, item.showName, item.season, item.episode, item.episodeName);
     toggleEpisodeWatched(item.showId, {
       id: epId,
       season: item.season,
-      episode: item.episode
+      episode: item.episode,
     });
-    setScheduleItems(prev => prev.filter(i => !(i.showId === item.showId && i.season === item.season && i.episode === item.episode)));
   };
 
-  const renderSection = (title: string, items: typeof scheduleItems) => {
+  const renderSection = (title: string, items: any[]) => {
     if (items.length === 0) return null;
 
     return (
@@ -122,12 +166,18 @@ export default function ReleaseCalendarPage() {
                 className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-4 shadow-sm flex items-center justify-between gap-4 group hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <Link href={`/show/${item.showId}`} className="w-14 h-20 relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--md-sys-color-outline-variant)]/30">
-                    <Image src={poster} alt={item.showName} fill className="object-cover" />
+                  <Link
+                    href={`/show/${item.showId}`}
+                    className="w-14 h-20 relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--md-sys-color-outline-variant)]/30"
+                  >
+                    <Image src={poster} alt={item.showName} fill sizes="56px" className="object-cover" />
                   </Link>
 
                   <div className="flex flex-col min-w-0">
-                    <Link href={`/show/${item.showId}`} className="font-medium text-[var(--md-sys-color-on-surface)] text-[16px] leading-[24px] truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors">
+                    <Link
+                      href={`/show/${item.showId}`}
+                      className="font-medium text-[var(--md-sys-color-on-surface)] text-[16px] leading-[24px] truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors"
+                    >
                       {item.showName}
                     </Link>
                     <div className="flex items-center gap-2 mt-0.5">
@@ -136,14 +186,21 @@ export default function ReleaseCalendarPage() {
                       </span>
                     </div>
                     <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-1 truncate">
-                      {item.episodeName || 'Upcoming Episode'} • {item.airDate.toLocaleDateString(language || 'en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })}
+                      {item.episodeName || 'Upcoming Episode'} •{' '}
+                      {new Date(`${item.airDate}T00:00:00`).toLocaleDateString(language || 'en-US', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
                     </span>
                   </div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => handleMarkWatched(item)}
-                  className="bg-[var(--md-sys-color-primary)] hover:opacity-90 text-[var(--md-sys-color-on-primary)] font-medium text-[12px] px-3.5 py-2 rounded-full transition-transform active:scale-95 flex items-center gap-1.5 flex-shrink-0 shadow-sm"
+                  aria-label={`Mark ${item.showName} S${item.season} E${item.episode} as watched`}
+                  className="bg-[var(--md-sys-color-primary)] hover:opacity-90 text-[var(--md-sys-color-on-primary)] font-medium text-[12px] px-3.5 py-2.5 rounded-full transition-transform active:scale-95 flex items-center gap-1.5 flex-shrink-0 shadow-sm"
                   title="Mark this episode as watched"
                 >
                   <span className="material-symbols-rounded text-[18px]">check</span>
@@ -161,20 +218,45 @@ export default function ReleaseCalendarPage() {
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       <TopNav title="Release Schedule" />
 
-      <div className="pt-6 flex flex-col gap-8">
-        {loading ? (
+      <div className="max-w-5xl mx-auto pt-6 flex flex-col gap-6">
+        {mounted && activeShowIdsKey && (
+          <div className="px-4">
+            <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-xl)] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
+                  Sync with Google, Apple or Outlook Calendar
+                </p>
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                  Export or subscribe to your upcoming episode air dates via `.ics`
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <a
+                  href={`/api/calendar/ics?shows=${encodeURIComponent(activeShowIdsKey)}`}
+                  download="bingepulse-schedule.ics"
+                  className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
+                >
+                  Download .ics
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+        {loading || !mounted ? (
           <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-16 px-6">
             <div className="w-10 h-10 border-2 border-[var(--md-sys-color-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-sm font-medium">Loading release schedule...</p>
           </div>
-        ) : scheduleItems.length === 0 ? (
+        ) : visibleItems.length === 0 ? (
           <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-16 px-6">
             <div className="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--md-sys-color-surface-container)] flex items-center justify-center mb-4 mx-auto">
-              <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)] opacity-50">calendar_month</span>
+              <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)] opacity-50">
+                calendar_month
+              </span>
             </div>
             <h3 className="font-medium text-[var(--md-sys-color-on-surface)] mb-1">No upcoming episodes</h3>
             <p className="text-[14px] leading-relaxed max-w-sm mx-auto">
-              No confirmed upcoming episodes for your watchlist shows. Add more shows to your watchlist to track release dates!
+              No confirmed upcoming episodes for your active shows. Add more shows to your watchlist to track release dates!
             </p>
           </div>
         ) : (

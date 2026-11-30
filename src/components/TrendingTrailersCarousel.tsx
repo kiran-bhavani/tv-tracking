@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { Play, Film } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils';
-import VideoPlayerModal from './VideoPlayerModal';
-import { fetchTrendingTrailersAction } from '@/app/actions/tmdb';
 import { cacheManager } from '@/lib/cache';
+
+const VideoPlayerModal = dynamic(() => import('./VideoPlayerModal'), { ssr: false });
 
 const FALLBACK_TRAILERS = [
   {
@@ -16,7 +17,7 @@ const FALLBACK_TRAILERS = [
     type: 'Official Trailer',
     videoKey: 'zSWdZVtXT7E',
     backdrop_path: '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
-    poster_path: '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'
+    poster_path: '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
   },
   {
     id: 27205,
@@ -25,7 +26,7 @@ const FALLBACK_TRAILERS = [
     type: 'Teaser Trailer',
     videoKey: 'YoHD9XEInc0',
     backdrop_path: '/8ZTVqvKDQ8emSGUEMjsS4yHAi4B.jpg',
-    poster_path: '/oYuLEW9W2vBBGLn2vRAtHDLIftC.jpg'
+    poster_path: '/oYuLEW9W2vBBGLn2vRAtHDLIftC.jpg',
   },
   {
     id: 1396,
@@ -34,7 +35,7 @@ const FALLBACK_TRAILERS = [
     type: 'Featurette & Bloopers',
     videoKey: 'HhesaQXLuRY',
     backdrop_path: '/tsry6tIyCoFawYrE2fWmyz5zyvM.jpg',
-    poster_path: '/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg'
+    poster_path: '/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg',
   },
   {
     id: 66732,
@@ -43,11 +44,12 @@ const FALLBACK_TRAILERS = [
     type: 'Season 4 Trailer',
     videoKey: 'b9EkMc79ZSU',
     backdrop_path: '/56v2KjBlU4XaOv9rVYEQypROD7P.jpg',
-    poster_path: '/49WJfeN0moxb9IPfGn88qMG4d2m.jpg'
-  }
+    poster_path: '/49WJfeN0moxb9IPfGn88qMG4d2m.jpg',
+  },
 ];
 
-const TRAILERS_CACHE_KEY = 'trending_trailers_v1';
+const TRAILERS_CACHE_KEY = 'trending_trailers_v2';
+const TRAILERS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 export default function TrendingTrailersCarousel() {
   const [trailers, setTrailers] = useState<any[]>(() => {
@@ -57,13 +59,52 @@ export default function TrendingTrailersCarousel() {
 
   useEffect(() => {
     let isMounted = true;
+    const cached = cacheManager.get<any[]>(TRAILERS_CACHE_KEY);
+    if (cached && cached.length > 0) return;
 
     async function loadTrailers() {
       try {
-        const dynamicTrailers = await fetchTrendingTrailersAction();
-        if (isMounted && dynamicTrailers && dynamicTrailers.length > 0) {
-          setTrailers(dynamicTrailers);
-          cacheManager.set(TRAILERS_CACHE_KEY, dynamicTrailers);
+        const res = await fetch(`/api/tmdb?path=${encodeURIComponent('/trending/all/day?language=en-US')}`, {
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const candidates = (data?.results || [])
+          .filter((item: any) => item && (item.media_type === 'tv' || item.media_type === 'movie') && item.backdrop_path)
+          .slice(0, 6);
+
+        const settled = await Promise.allSettled(
+          candidates.map(async (item: any) => {
+            const vidRes = await fetch(
+              `/api/tmdb?path=${encodeURIComponent(`/${item.media_type}/${item.id}/videos?language=en-US`)}`,
+              { signal: AbortSignal.timeout(6000) }
+            );
+            if (!vidRes.ok) return null;
+            const vidJson = await vidRes.json();
+            const yt = (vidJson?.results || []).find(
+              (v: any) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser') && v.key
+            );
+            if (!yt) return null;
+            return {
+              id: item.id,
+              title: item.title || item.name || 'Trailer',
+              media_type: item.media_type,
+              type: yt.type || 'Official Trailer',
+              videoKey: yt.key,
+              backdrop_path: item.backdrop_path,
+              poster_path: item.poster_path,
+            };
+          })
+        );
+
+        const resolved = settled
+          .filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled' && Boolean(r.value))
+          .map((r) => r.value)
+          .slice(0, 5);
+
+        if (isMounted && resolved.length > 0) {
+          setTrailers(resolved);
+          cacheManager.set(TRAILERS_CACHE_KEY, resolved, TRAILERS_CACHE_TTL_MS);
         }
       } catch (err) {
         console.error("Failed to load dynamic trailers:", err);
@@ -71,7 +112,9 @@ export default function TrendingTrailersCarousel() {
     }
 
     loadTrailers();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (
@@ -87,16 +130,18 @@ export default function TrendingTrailersCarousel() {
 
       <div className="flex overflow-x-auto gap-4 px-4 pb-2 snap-x snap-mandatory hide-scrollbar">
         {trailers.map((item) => (
-          <div
+          <button
+            type="button"
             key={`${item.media_type}_${item.id}`}
             onClick={() => setSelectedVideo({ key: item.videoKey, title: item.title })}
-            className="flex-shrink-0 w-64 h-36 relative rounded-2xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] border border-border/80 shadow-lg cursor-pointer group snap-start"
+            className="flex-shrink-0 w-64 h-36 relative rounded-2xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)]/60 shadow-lg cursor-pointer group snap-start text-left"
           >
             {item.backdrop_path ? (
               <Image
                 src={getImageUrl(item.backdrop_path, 'w500')}
                 alt={item.title}
                 fill
+                sizes="256px"
                 className="object-cover group-hover:scale-105 transition-transform duration-[var(--motion-duration-long2)]"
               />
             ) : (
@@ -108,7 +153,7 @@ export default function TrendingTrailersCarousel() {
 
             {/* Play Button Overlay */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-primary)]/90 text-[var(--md-sys-color-primary)]-foreground flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-primary)]/90 text-[var(--md-sys-color-on-primary)] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
                 <Play className="w-6 h-6 fill-current ml-0.5" />
               </div>
             </div>
@@ -118,11 +163,11 @@ export default function TrendingTrailersCarousel() {
               <span className="text-[10px] font-black text-[var(--md-sys-color-primary)] uppercase tracking-wider">
                 {item.type}
               </span>
-              <span className="font-bold text-[var(--md-sys-color-on-surface)] text-sm truncate">
+              <span className="font-bold text-white text-sm truncate">
                 {item.title}
               </span>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 

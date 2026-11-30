@@ -1,0 +1,261 @@
+"use client";
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import AccessibleModal from '@/components/ui/AccessibleModal';
+import { showAppToast } from '@/components/ui/ToastProvider';
+import { searchMulti } from '@/lib/tmdb-client';
+import { useDebounce } from '@/hooks/useDebounce';
+import { useStore, ThemePreference } from '@/store/useStore';
+import {
+  canonicalEpisodeId,
+  computeNextEpisode,
+  dedupeWatchedEpisodes,
+  getImageUrl,
+  getMediaKey,
+} from '@/lib/utils';
+import { logActivity } from '@/lib/activity';
+
+const QUICK_ROUTES = [
+  { label: 'Shows Watchlist', path: '/', icon: 'tv' },
+  { label: 'Movies Watchlist', path: '/movies', icon: 'movie' },
+  { label: 'Discover & Streaming', path: '/discover', icon: 'explore' },
+  { label: 'Release Calendar', path: '/calendar', icon: 'calendar_month' },
+  { label: 'Profile & Watch Diary', path: '/profile', icon: 'person' },
+  { label: 'Settings & Importer', path: '/settings', icon: 'settings' },
+];
+
+export default function CommandPaletteModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<any[]>([]);
+  const [searching, setSearching] = useState(false);
+  const debouncedQuery = useDebounce(query, 250);
+
+  const watchlist = useStore((s) => s.watchlist);
+  const watchedEpisodes = useStore((s) => s.watchedEpisodes);
+  const libraryStatuses = useStore((s) => s.libraryStatuses);
+  const toggleEpisodeWatched = useStore((s) => s.toggleEpisodeWatched);
+  const themePreference = useStore((s) => s.themePreference);
+  const setThemePreference = useStore((s) => s.setThemePreference);
+
+  useEffect(() => {
+    if (open) {
+      const id = window.setTimeout(() => inputRef.current?.focus(), 40);
+      return () => window.clearTimeout(id);
+    }
+    setQuery('');
+    setResults([]);
+  }, [open]);
+
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim();
+    if (trimmed.length < 2) {
+      setResults([]);
+      return;
+    }
+    let active = true;
+    setSearching(true);
+    searchMulti(trimmed)
+      .then((data) => {
+        if (active) setResults((data?.results || []).slice(0, 6));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setSearching(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [debouncedQuery]);
+
+  if (!open) return null;
+
+  const upNextQuick = Object.values(watchlist || {})
+    .filter((show) => {
+      if (!show || show.type !== 'tv') return false;
+      const st = libraryStatuses[getMediaKey(show.id, 'tv')];
+      return st !== 'on_hold' && st !== 'dropped' && st !== 'plan_to_watch' && st !== 'completed';
+    })
+    .map((show) => {
+      const eps = dedupeWatchedEpisodes(watchedEpisodes[show.id]);
+      const next = computeNextEpisode(show.seasons, eps);
+      if (next.isCaughtUp || (show.number_of_episodes && eps.length >= show.number_of_episodes)) {
+        return null;
+      }
+      return { show, season: next.season, episode: next.episode };
+    })
+    .filter(Boolean)
+    .slice(0, 4) as Array<{ show: any; season: number; episode: number }>;
+
+  const navigateTo = (path: string) => {
+    onClose();
+    router.push(path);
+  };
+
+  const cycleTheme = () => {
+    const order: ThemePreference[] = ['dark', 'light', 'system'];
+    const next = order[(order.indexOf(themePreference) + 1) % order.length];
+    setThemePreference(next);
+    try {
+      window.localStorage.setItem('bingepulse-color-scheme', next);
+    } catch {}
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', next === 'system' ? 'light dark' : next);
+    showAppToast(`Theme switched to ${next}`, 'success');
+  };
+
+  return (
+    <AccessibleModal open={open} onClose={onClose} labelledBy="cmd-palette-label" className="w-[min(94vw,36rem)] mt-12 sm:mt-20">
+      <div className="w-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden flex flex-col max-h-[80dvh]">
+        <div className="p-3 border-b border-[var(--md-sys-color-outline-variant)]/40 flex items-center gap-2">
+          <label id="cmd-palette-label" htmlFor="cmd-palette-input" className="sr-only">
+            Command Palette
+          </label>
+          <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)] pl-1">search</span>
+          <input
+            id="cmd-palette-input"
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search TMDB, jump to page, or quick-log..."
+            className="flex-1 bg-transparent py-2 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none"
+          />
+          <kbd className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]">
+            ESC
+          </kbd>
+        </div>
+
+        <div className="overflow-y-auto p-3 space-y-4 hide-scrollbar">
+          {searching && (
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] px-2 animate-pulse">Searching TMDB...</p>
+          )}
+
+          {results.length > 0 && (
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] px-2 mb-1.5">
+                Search Results
+              </p>
+              <div className="space-y-1">
+                {results.map((item) => {
+                  const isPerson = item.media_type === 'person';
+                  const isMovie = item.media_type === 'movie';
+                  const title = item.title || item.name;
+                  const path = isPerson ? `/person/${item.id}` : isMovie ? `/movie/${item.id}` : `/show/${item.id}`;
+                  return (
+                    <button
+                      key={`${item.media_type}_${item.id}`}
+                      type="button"
+                      onClick={() => navigateTo(path)}
+                      className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--md-sys-color-surface-container-high)] text-left transition-colors"
+                    >
+                      <div className="w-8 h-11 relative rounded-md overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0">
+                        <Image
+                          src={getImageUrl(item.poster_path || item.profile_path, 'w185')}
+                          alt={title}
+                          fill
+                          sizes="32px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)] truncate">{title}</p>
+                        <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] uppercase font-bold">
+                          {isPerson ? 'Person' : isMovie ? 'Movie' : 'TV Show'}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {upNextQuick.length > 0 && !query.trim() && (
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] px-2 mb-1.5">
+                Quick-Log Next Episode
+              </p>
+              <div className="space-y-1">
+                {upNextQuick.map(({ show, season, episode }) => (
+                  <div
+                    key={show.id}
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[var(--md-sys-color-surface-container-high)]/60"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(`/show/${show.id}`)}
+                      className="text-left min-w-0 flex-1"
+                    >
+                      <p className="text-xs font-bold text-[var(--md-sys-color-on-surface)] truncate">{show.name}</p>
+                      <p className="text-[11px] text-[var(--md-sys-color-primary)] font-semibold">
+                        S{season} · E{episode}
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const epObj = { id: canonicalEpisodeId(season, episode), season, episode };
+                        toggleEpisodeWatched(show.id, epObj);
+                        logActivity(show.id, show.name, season, episode, `Episode ${episode}`);
+                        showAppToast(`Watched ${show.name} S${season}E${episode}`, 'success', false, {
+                          label: 'Undo',
+                          onClick: () => toggleEpisodeWatched(show.id, epObj),
+                        });
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 flex-shrink-0"
+                    >
+                      Check
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] px-2 mb-1.5">
+              Navigation &amp; Actions
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+              {QUICK_ROUTES.filter((r) => !query.trim() || r.label.toLowerCase().includes(query.toLowerCase())).map(
+                (route) => (
+                  <button
+                    key={route.path}
+                    type="button"
+                    onClick={() => navigateTo(route.path)}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[var(--md-sys-color-surface-container-high)] text-left transition-colors"
+                  >
+                    <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-on-surface-variant)]">
+                      {route.icon}
+                    </span>
+                    <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">{route.label}</span>
+                  </button>
+                )
+              )}
+              <button
+                type="button"
+                onClick={cycleTheme}
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[var(--md-sys-color-surface-container-high)] text-left transition-colors"
+              >
+                <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]">palette</span>
+                <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
+                  Theme: {themePreference} (Switch)
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </AccessibleModal>
+  );
+}

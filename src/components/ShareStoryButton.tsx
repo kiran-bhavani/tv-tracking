@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Share2 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
-import SocialStoryModal from './SocialStoryModal';
+
+const SocialStoryModal = dynamic(() => import('./SocialStoryModal'), { ssr: false });
 
 interface ShareStoryButtonProps {
   title: string;

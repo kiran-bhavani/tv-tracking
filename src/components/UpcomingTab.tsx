@@ -17,7 +17,7 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
   const [upcoming, setUpcoming] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   // Stable ref so the effect only re-runs when the actual IDs change, not on every render
-  const idsKey = showIds.slice().sort().join(',');
+  const idsKey = showIds.toSorted((a, b) => a - b).join(',');
   const prevIdsKey = useRef('');
 
   useEffect(() => {
@@ -28,6 +28,7 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
 
     async function fetchUpcoming() {
       if (showIds.length === 0) {
+        setUpcoming([]);
         setLoading(false);
         return;
       }
@@ -41,19 +42,19 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
       }
 
       try {
-        // Limit to 15 shows max to avoid hammering the API
-        const limitedIds = showIds.slice(0, 15);
-        const results = await getUpcomingEpisodes(limitedIds);
+        // Batched in chunks of 6 inside tmdb-client with per-show caching
+        const results = await getUpcomingEpisodes(showIds);
 
-        results.sort((a, b) =>
-          new Date(a.next_episode_to_air.air_date).getTime() -
-          new Date(b.next_episode_to_air.air_date).getTime()
+        const sorted = results.toSorted((a, b) =>
+          String(a.next_episode_to_air?.air_date || '').localeCompare(
+            String(b.next_episode_to_air?.air_date || '')
+          )
         );
 
         // Cache for 30 minutes
-        cacheManager.set(cacheKey, results);
+        cacheManager.set(cacheKey, sorted, 30 * 60 * 1000);
 
-        if (mounted) { setUpcoming(results); setLoading(false); }
+        if (mounted) { setUpcoming(sorted); setLoading(false); }
       } catch (error) {
         console.error("Failed to fetch upcoming episodes", error);
         if (mounted) setLoading(false);
@@ -62,7 +63,7 @@ export default function UpcomingTab({ showIds }: UpcomingTabProps) {
 
     fetchUpcoming();
     return () => { mounted = false; };
-  }, [idsKey]);
+  }, [idsKey, showIds]);
 
   if (loading) {
     return (

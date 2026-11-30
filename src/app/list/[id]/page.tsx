@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import TopNav from '@/components/TopNav';
 import { Loader2, Share2, Trophy } from 'lucide-react';
-import { getShowDetails } from '@/lib/tmdb';
+import { getMovieDetails, getShowDetails } from '@/lib/tmdb-client';
+import { normalizeCustomListItems } from '@/store/useStore';
 import ShowCard from '@/components/ShowCard';
 import { motion } from 'framer-motion';
 
-export default function PublicListPage({ params }: { params: { id: string } }) {
+export default function PublicListPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [listData, setListData] = useState<any>(null);
   const [shows, setShows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,8 +20,14 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     async function loadList() {
+      if (!id) {
+        setError("Invalid list link.");
+        setLoading(false);
+        return;
+      }
+
       try {
-        const listRef = doc(db, 'public_lists', params.id);
+        const listRef = doc(db, 'public_lists', id);
         const listSnap = await getDoc(listRef);
 
         if (!listSnap.exists()) {
@@ -31,15 +39,29 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
         const data = listSnap.data();
         setListData(data);
 
-        // Fetch details for all shows in the list
-        if (data.shows && data.shows.length > 0) {
-          const promises = data.shows.map((id: number) => getShowDetails(id));
-          const results = await Promise.allSettled(promises);
-          
+        const entries = normalizeCustomListItems({ shows: data.shows || [], items: data.items });
+        if (entries.length > 0) {
+          const results = await Promise.allSettled(
+            entries.map(async (entry) => {
+              if (entry.mediaType === 'movie') {
+                const movie = await getMovieDetails(entry.id);
+                return { ...movie, media_type: 'movie' };
+              }
+              try {
+                const tv = await getShowDetails(entry.id);
+                return { ...tv, media_type: 'tv' };
+              } catch {
+                // Legacy untyped lists may have stored a movie ID without mediaType
+                const fallbackMovie = await getMovieDetails(entry.id);
+                return { ...fallbackMovie, media_type: 'movie' };
+              }
+            })
+          );
+
           const validShows = results
-            .filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled')
-            .map(r => r.value);
-            
+            .filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled' && Boolean(r.value?.id))
+            .map((r) => r.value);
+
           setShows(validShows);
         }
       } catch (err) {
@@ -51,7 +73,7 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
     }
 
     loadList();
-  }, [params.id]);
+  }, [id]);
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -67,7 +89,7 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
     );
   }
 
-  if (error) {
+  if (error || !listData) {
     return (
       <div className="min-h-screen bg-background">
         <TopNav title="List Not Found" />
@@ -79,93 +101,91 @@ export default function PublicListPage({ params }: { params: { id: string } }) {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background pb-28 md:pb-12">
       <TopNav title="Shared List" />
 
-      {/* Header */}
-      <div className="px-6 pt-8 pb-6 border-b border-border bg-[var(--md-sys-color-surface-container)]/30">
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2"
-        >
-          <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)]">
-            {listData.name}
-          </h1>
-          {listData.isRanked && (
-            <span className="bg-amber-400/20 text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
-              <Trophy className="w-3.5 h-3.5" /> Ranked
-            </span>
-          )}
-        </motion.div>
-        
-        {listData.description && (
-          <motion.p 
+      <div className="max-w-7xl mx-auto">
+        <div className="px-6 pt-8 pb-6 border-b border-border bg-[var(--md-sys-color-surface-container)]/30">
+          <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-[var(--md-sys-color-on-surface-variant)] mt-2"
+            className="flex flex-wrap items-center gap-2"
           >
-            {listData.description}
-          </motion.p>
-        )}
+            <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)]">{listData.name}</h1>
+            {listData.isRanked && (
+              <span className="bg-amber-400/20 text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
+                <Trophy className="w-3.5 h-3.5" /> Ranked
+              </span>
+            )}
+          </motion.div>
 
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="flex items-center justify-between mt-6"
-        >
-          <div className="text-sm font-bold text-[var(--md-sys-color-primary)]">
-            Curated by {listData.authorName || 'a TV Time User'}
-          </div>
-          
-          <button 
-            onClick={handleShare}
-            className="flex items-center gap-2 px-4 py-2 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-sm font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
-          >
-            <Share2 className="w-4 h-4" />
-            {copied ? 'Copied!' : 'Share'}
-          </button>
-        </motion.div>
-      </div>
-
-      {/* Grid */}
-      <div className="p-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 mt-4">
-        {shows.length === 0 ? (
-          <div className="col-span-full text-center text-[var(--md-sys-color-on-surface-variant)] py-10">
-            This list is empty.
-          </div>
-        ) : (
-          shows.map((show, idx) => (
-            <motion.div
-              key={show.id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: idx * 0.05 }}
-              className="relative"
+          {listData.description && (
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-[var(--md-sys-color-on-surface-variant)] mt-2"
             >
-              <ShowCard show={{...show, media_type: show.title ? 'movie' : 'tv'}} />
+              {listData.description}
+            </motion.p>
+          )}
 
-              {/* Rank Overlay Badge */}
-              {listData.isRanked && (
-                <div 
-                  className={`absolute top-2 left-2 z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shadow-xl border ${
-                    idx === 0 
-                      ? 'bg-amber-400 text-black border-amber-200' 
-                      : idx === 1 
-                      ? 'bg-slate-300 text-black border-white' 
-                      : idx === 2 
-                      ? 'bg-amber-700 text-[var(--md-sys-color-on-surface)] border-amber-500' 
-                      : 'bg-black/80 text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)]'
-                  }`}
-                >
-                  #{idx + 1}
-                </div>
-              )}
-            </motion.div>
-          ))
-        )}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="flex items-center justify-between mt-6"
+          >
+            <div className="text-sm font-bold text-[var(--md-sys-color-primary)]">
+              Curated by {listData.authorName || 'a BingePulse Viewer'}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex items-center gap-2 px-4 py-2 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-sm font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
+            >
+              <Share2 className="w-4 h-4" />
+              {copied ? 'Copied!' : 'Share'}
+            </button>
+          </motion.div>
+        </div>
+
+        <div className="p-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 mt-4">
+          {shows.length === 0 ? (
+            <div className="col-span-full text-center text-[var(--md-sys-color-on-surface-variant)] py-10">
+              This list is empty.
+            </div>
+          ) : (
+            shows.map((show, idx) => (
+              <motion.div
+                key={`${show.media_type}_${show.id}`}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: idx * 0.04 }}
+                className="relative"
+              >
+                <ShowCard show={{ ...show, media_type: show.media_type || (show.title ? 'movie' : 'tv') }} />
+
+                {listData.isRanked && (
+                  <div
+                    className={`absolute top-2 left-2 z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shadow-xl border ${
+                      idx === 0
+                        ? 'bg-amber-400 text-black border-amber-200'
+                        : idx === 1
+                        ? 'bg-slate-300 text-black border-white'
+                        : idx === 2
+                        ? 'bg-amber-700 text-white border-amber-500'
+                        : 'bg-black/80 text-white border-white/20'
+                    }`}
+                  >
+                    #{idx + 1}
+                  </div>
+                )}
+              </motion.div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

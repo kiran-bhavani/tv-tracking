@@ -1,26 +1,29 @@
-"use server";
+// Server-only TMDB fetchers (do NOT add "use server" — client components must use /api/tmdb).
 
 const BASE_URL = 'https://api.themoviedb.org/3';
 
 /**
- * Internal helper: fetch from TMDB and return parsed JSON.
- * Throws on non-ok responses for consistent error handling.
+ * Internal helper: fetch from TMDB server-side with path validation and return parsed JSON.
  */
 async function fetchTMDB(path: string) {
+  if (!path.startsWith('/') || path.includes('..') || path.includes('://')) {
+    throw new Error(`Invalid TMDB path: ${path}`);
+  }
   const token = process.env.TMDB_API_TOKEN;
   if (!token) {
     console.warn("Missing TMDB_API_TOKEN in environment variables");
   }
-  
+
   const res = await fetch(`${BASE_URL}${path}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    next: { revalidate: 86400 } // Cache on Vercel server for 24 hours to minimize function invocations
+    signal: AbortSignal.timeout(8000),
+    next: { revalidate: 86400 },
   });
-  
+
   if (!res.ok) throw new Error(`TMDB fetch failed for ${path}: ${res.status}`);
   return res.json();
 }
@@ -68,7 +71,7 @@ export const getUpcomingEpisodes = async (showIds: number[]) => {
 };
 
 export async function getShowDetails(seriesId: string | number) {
-  return fetchTMDB(`/tv/${seriesId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,content_ratings&include_image_language=en,null`);
+  return fetchTMDB(`/tv/${seriesId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,content_ratings,keywords&include_image_language=en,null`);
 }
 
 export async function getSeasonDetails(seriesId: string | number, seasonNumber: string | number) {
@@ -116,7 +119,7 @@ export async function getPersonDetails(personId: string | number) {
 }
 
 export async function getMovieDetails(movieId: string | number) {
-  return fetchTMDB(`/movie/${movieId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,release_dates&include_image_language=en,null`);
+  return fetchTMDB(`/movie/${movieId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,release_dates,keywords&include_image_language=en,null`);
 }
 
 export async function getEpisodeDetails(seriesId: string | number, seasonNumber: string | number, episodeNumber: string | number) {
