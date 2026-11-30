@@ -10,6 +10,7 @@ import {
 export type MediaType = 'tv' | 'movie';
 export type LibraryStatus = 'watching' | 'caught_up' | 'plan_to_watch' | 'on_hold' | 'dropped' | 'completed';
 export type ThemePreference = 'dark' | 'light' | 'system';
+export type TVModePreference = 'auto' | 'tv' | 'standard';
 
 export interface WatchlistShow {
   id: number;
@@ -264,6 +265,8 @@ interface AppState {
 
   themePreference: ThemePreference;
   setThemePreference: (pref: ThemePreference) => void;
+  tvModePreference: TVModePreference;
+  setTvModePreference: (pref: TVModePreference) => void;
   hideSpoilers: boolean;
   setHideSpoilers: (hide: boolean) => void;
   myProviders: number[];
@@ -397,6 +400,7 @@ export const useStore = create<AppState>()(
       moviesSortMode: 'default',
       moviesActiveTab: 'watchlist',
       themePreference: 'dark',
+      tvModePreference: 'auto',
       hideSpoilers: false,
       myProviders: [],
       countryCode: 'US',
@@ -420,6 +424,7 @@ export const useStore = create<AppState>()(
       setMoviesSortMode: (mode) => set({ moviesSortMode: mode }),
       setMoviesActiveTab: (tab) => set({ moviesActiveTab: tab }),
       setThemePreference: (themePreference) => set({ themePreference }),
+      setTvModePreference: (tvModePreference) => set({ tvModePreference }),
       setHideSpoilers: (hideSpoilers) => set({ hideSpoilers }),
       setMyProviders: (myProviders) => set({ myProviders }),
 

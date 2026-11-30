@@ -158,9 +158,9 @@ export default function EpisodeDetailsModal({
       open={true}
       onClose={onClose}
       labelledBy="episode-modal-title"
-      className="w-screen h-[100dvh] max-w-none max-h-none m-0"
+      variant="sheet"
     >
-      <div className="w-full h-full bg-[var(--md-sys-color-surface)] flex flex-col overflow-hidden relative">
+      <div className="w-full h-[85dvh] sm:h-[82dvh] flex flex-col overflow-hidden relative">
       <div className="absolute top-[env(safe-area-inset-top)] right-4 mt-4 z-[70]">
         <button
           type="button"

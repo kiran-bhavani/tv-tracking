@@ -282,6 +282,8 @@ export default function SettingsPage() {
     setRegionPreferences,
     themePreference,
     setThemePreference,
+    tvModePreference,
+    setTvModePreference,
     hideSpoilers,
     setHideSpoilers,
   } = useStore();
@@ -563,6 +565,39 @@ export default function SettingsPage() {
                     }`}
                   >
                     {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--md-sys-color-outline-variant)]/40">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-[12px] bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex items-center justify-center flex-shrink-0">
+                  <span className="material-symbols-rounded text-[20px]">tv</span>
+                </div>
+                <div>
+                  <p className="text-[14px] font-medium text-[var(--md-sys-color-on-surface)]">10-Foot TV Mode</p>
+                  <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)]">D-pad spatial focus & overscan</p>
+                </div>
+              </div>
+              <div className="inline-flex rounded-[var(--radius-full)] bg-[var(--md-sys-color-surface-container-highest)] p-1 border border-[var(--md-sys-color-outline-variant)]/40" role="group" aria-label="TV mode selection">
+                {([
+                  { id: 'auto', label: 'Auto' },
+                  { id: 'standard', label: 'Standard' },
+                  { id: 'tv', label: 'TV 10-Foot' },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTvModePreference(opt.id)}
+                    aria-pressed={tvModePreference === opt.id}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                      tvModePreference === opt.id
+                        ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+                        : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                    }`}
+                  >
+                    {opt.label}
                   </button>
                 ))}
               </div>

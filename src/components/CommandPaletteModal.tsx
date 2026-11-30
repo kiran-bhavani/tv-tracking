@@ -46,6 +46,8 @@ export default function CommandPaletteModal({
   const toggleEpisodeWatched = useStore((s) => s.toggleEpisodeWatched);
   const themePreference = useStore((s) => s.themePreference);
   const setThemePreference = useStore((s) => s.setThemePreference);
+  const tvModePreference = useStore((s) => s.tvModePreference);
+  const setTvModePreference = useStore((s) => s.setTvModePreference);
 
   useEffect(() => {
     if (open) {
@@ -111,6 +113,13 @@ export default function CommandPaletteModal({
     const meta = document.querySelector('meta[name="color-scheme"]');
     if (meta) meta.setAttribute('content', next === 'system' ? 'light dark' : next);
     showAppToast(`Theme switched to ${next}`, 'success');
+  };
+
+  const cycleTvMode = () => {
+    const order = ['auto', 'standard', 'tv'] as const;
+    const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
+    setTvModePreference(next);
+    showAppToast(`TV Mode switched to ${next}`, 'success');
   };
 
   return (
@@ -250,6 +259,16 @@ export default function CommandPaletteModal({
                 <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]">palette</span>
                 <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
                   Theme: {themePreference} (Switch)
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={cycleTvMode}
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[var(--md-sys-color-surface-container-high)] text-left transition-colors"
+              >
+                <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-secondary)]">tv</span>
+                <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
+                  TV Mode: {tvModePreference} (Switch)
                 </span>
               </button>
             </div>

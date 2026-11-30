@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from 'react';
+import { motion, useDragControls, type PanInfo } from 'framer-motion';
+import { triggerHaptic } from '@/lib/haptics';
 
 interface AccessibleModalProps {
   open: boolean;
@@ -8,12 +10,13 @@ interface AccessibleModalProps {
   labelledBy?: string;
   children: React.ReactNode;
   className?: string;
+  variant?: 'dialog' | 'sheet' | 'fullscreen';
 }
 
 /**
  * Native top-layer `<dialog>` wrapper following modern web guidelines:
  * Uses `showModal()`, `closedby="any"` with pointer-bounds fallback when unsupported,
- * and relies on native top-layer backdrop & Escape handling without `body` scroll hacks.
+ * and supports native pull-down-to-dismiss on mobile when `variant="sheet"`.
  */
 export default function AccessibleModal({
   open,
@@ -21,9 +24,11 @@ export default function AccessibleModal({
   labelledBy,
   children,
   className = '',
+  variant = 'dialog',
 }: AccessibleModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pointerStartedOutsideRef = useRef(false);
+  const dragControls = useDragControls();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -71,6 +76,20 @@ export default function AccessibleModal({
     pointerStartedOutsideRef.current = false;
   };
 
+  const handleSheetDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.y > 105 || info.velocity.y > 460) {
+      triggerHaptic('light');
+      onClose();
+    }
+  };
+
+  const variantClass =
+    variant === 'sheet'
+      ? 'bp-modal-dialog bp-modal-sheet'
+      : variant === 'fullscreen'
+        ? 'bp-modal-dialog w-screen h-dvh max-w-none max-h-none m-0'
+        : 'bp-modal-dialog';
+
   return (
     <dialog
       ref={dialogRef}
@@ -79,9 +98,31 @@ export default function AccessibleModal({
       onClose={onClose}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className={`bp-modal-dialog ${className}`}
+      className={`${variantClass} ${className}`}
     >
-      {children}
+      {variant === 'sheet' ? (
+        <motion.div
+          drag="y"
+          dragControls={dragControls}
+          dragListener={false}
+          dragConstraints={{ top: 0, bottom: 320 }}
+          dragElastic={{ top: 0.04, bottom: 0.45 }}
+          onDragEnd={handleSheetDragEnd}
+          className="relative flex flex-col w-full max-h-[92dvh] sm:max-h-[88dvh] rounded-t-[28px] sm:rounded-[28px] glass-panel border border-white/10 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]"
+        >
+          {/* Native Pull-Down Handle (Mobile Sheet) */}
+          <div
+            onPointerDown={(e) => dragControls.start(e)}
+            className="sm:hidden flex items-center justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing touch-none shrink-0"
+            aria-hidden="true"
+          >
+            <div className="w-10 h-1.5 rounded-full bg-[var(--md-sys-color-on-surface-variant)]/35" />
+          </div>
+          {children}
+        </motion.div>
+      ) : (
+        children
+      )}
     </dialog>
   );
 }

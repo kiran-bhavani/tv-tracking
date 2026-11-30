@@ -7,6 +7,7 @@ import OfflineBanner from "@/components/OfflineBanner";
 import GeoProvider from "@/components/GeoProvider";
 import ToastProvider from "@/components/ui/ToastProvider";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
+import TVFocusProvider from "@/components/TVFocusProvider";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: '--font-outfit' });
@@ -83,12 +84,14 @@ export default function RootLayout({
           <GeoProvider>
             <OfflineBanner />
             <OnboardingGuard>
-              <main className="flex-1 min-w-0">
-                {children}
-              </main>
-              <BottomNav />
-              <ToastProvider />
-              <ServiceWorkerRegistrar />
+              <TVFocusProvider>
+                <main className="flex-1 min-w-0">
+                  {children}
+                </main>
+                <BottomNav />
+                <ToastProvider />
+                <ServiceWorkerRegistrar />
+              </TVFocusProvider>
             </OnboardingGuard>
           </GeoProvider>
         </AuthProvider>
