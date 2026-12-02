@@ -90,7 +90,7 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
             <button
               type="button"
               onClick={handleMarkUpToDate}
-              className="flex-1 py-3 bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white font-bold rounded-full text-sm hover:brightness-110 transition-all shadow-lg shadow-[#FF5A36]/25"
+              className="flex-1 py-3 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold rounded-full text-sm hover:brightness-110 transition-all shadow-lg shadow-[#F43F5E]/25"
             >
               Catch Up
             </button>

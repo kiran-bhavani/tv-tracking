@@ -132,7 +132,7 @@ export default function DiscoverClient({
                   <Link
                     href={spotlightHref}
                     data-focusable="true"
-                    className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#FF5A36]/25 hover:brightness-110 transition-all"
+                    className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 transition-all"
                   >
                     View Details
                   </Link>

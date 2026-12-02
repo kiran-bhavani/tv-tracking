@@ -92,7 +92,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6 py-12">
       <div className="w-full max-w-sm mx-auto flex flex-col items-center">
-        <BrandMark size={64} className="mb-6 shadow-xl shadow-[#FF5A36]/20" />
+        <BrandMark size={64} className="mb-6 shadow-xl shadow-[#F43F5E]/20" />
         <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-8">
           {pendingLink ? 'Link Accounts' : 'Welcome Back'}
         </h1>

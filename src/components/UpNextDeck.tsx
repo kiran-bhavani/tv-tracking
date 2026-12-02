@@ -173,7 +173,7 @@ export default function UpNextDeck() {
               <div className="mt-2.5 flex items-center gap-2.5 max-w-xs">
                 <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#FF5A36] via-[#FF8A3D] to-[#22D3EE] transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-[#F43F5E] via-[#FB7185] to-[#38BDF8] transition-all duration-500"
                     style={{ width: `${heroPct}%` }}
                   />
                 </div>
@@ -202,7 +202,7 @@ export default function UpNextDeck() {
               type="button"
               data-focusable="true"
               onClick={() => handleMarkWatched(heroItem)}
-              className="flex-1 sm:flex-initial min-h-11 px-5 rounded-full bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-[#FF5A36]/30 hover:brightness-110 active:scale-95 transition-all"
+              className="flex-1 sm:flex-initial min-h-11 px-5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-[#F43F5E]/30 hover:brightness-110 active:scale-95 transition-all"
             >
               <span className="material-symbols-rounded text-[18px]">check_circle</span>
               <span>

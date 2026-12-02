@@ -258,7 +258,7 @@ export default function WatchlistPage() {
                               handleQuickWatchNext(show);
                             }}
                             aria-label={`Mark ${show.name} S${String(next.season).padStart(2, '0')}E${String(next.episode).padStart(2, '0')} watched`}
-                            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-gradient-to-tr from-[#FF5A36] to-[#FF8A3D] text-white flex items-center justify-center shadow-lg shadow-[#FF5A36]/30 hover:scale-110 active:scale-95 transition-all"
+                            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-gradient-to-tr from-[#F43F5E] to-[#FB7185] text-white flex items-center justify-center shadow-lg shadow-[#F43F5E]/30 hover:scale-110 active:scale-95 transition-all"
                           >
                             <span className="material-symbols-rounded text-[18px]">add</span>
                           </button>
@@ -409,7 +409,7 @@ export default function WatchlistPage() {
 
                                 <div className="w-full bg-white/10 h-1 mt-auto">
                                   <div
-                                    className="bg-gradient-to-r from-[#FF5A36] to-[#22D3EE] h-full transition-all duration-300"
+                                    className="bg-gradient-to-r from-[#F43F5E] to-[#38BDF8] h-full transition-all duration-300"
                                     style={{ width: `${progressPercent}%` }}
                                   />
                                 </div>
@@ -455,7 +455,7 @@ export default function WatchlistPage() {
                     <Link
                       href="/discover"
                       data-focusable="true"
-                      className="px-6 py-2.5 bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white rounded-full font-bold text-sm shadow-lg shadow-[#FF5A36]/25 hover:brightness-110 active:scale-95 transition-all"
+                      className="px-6 py-2.5 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white rounded-full font-bold text-sm shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 active:scale-95 transition-all"
                     >
                       + Discover Shows
                     </Link>

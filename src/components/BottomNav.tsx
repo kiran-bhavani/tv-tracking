@@ -81,7 +81,7 @@ export default function BottomNav() {
           aria-label="BingePulse Home"
           className="flex items-center justify-center xl:justify-start gap-3 px-2 py-2 rounded-2xl hover:bg-white/5 transition-colors"
         >
-          <BrandMark size={40} className="shrink-0 shadow-md shadow-[#FF5A36]/20" />
+          <BrandMark size={40} className="shrink-0 shadow-md shadow-[#F43F5E]/20" />
           <div className="hidden xl:flex flex-col min-w-0">
             <span className="text-[15px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
               BingePulse
@@ -136,7 +136,7 @@ export default function BottomNav() {
                   {isActive && (
                     <motion.div
                       layoutId="bp-nav-pill-mobile"
-                      className="xl:hidden absolute inset-0 rounded-full bg-gradient-to-tr from-[#FF5A36]/25 to-[#FF8A3D]/20 border border-[#FF6B47]/40"
+                      className="xl:hidden absolute inset-0 rounded-full bg-gradient-to-tr from-[#F43F5E]/25 to-[#FB7185]/20 border border-[#FB7185]/40"
                       transition={{ type: 'spring', stiffness: 360, damping: 28 }}
                     />
                   )}
@@ -180,7 +180,7 @@ export default function BottomNav() {
             setCmdOpen(true);
           }}
           aria-label="Quick Search"
-          className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-tr from-[#FF5A36] to-[#FF8A3D] text-white shadow-md shadow-[#FF5A36]/30 active:scale-90 transition-transform shrink-0 ml-1"
+          className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-tr from-[#F43F5E] to-[#FB7185] text-white shadow-md shadow-[#F43F5E]/30 active:scale-90 transition-transform shrink-0 ml-1"
         >
           <span className="material-symbols-rounded text-[20px]">search</span>
         </button>

@@ -221,7 +221,7 @@ export default function MoviesWatchlistPage() {
                     <Link
                       href="/discover?type=movie"
                       data-focusable="true"
-                      className="mt-2 px-6 py-2.5 bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white rounded-full font-bold text-sm shadow-lg shadow-[#FF5A36]/25 hover:brightness-110 active:scale-95 transition-all"
+                      className="mt-2 px-6 py-2.5 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white rounded-full font-bold text-sm shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 active:scale-95 transition-all"
                     >
                       + Discover Movies
                     </Link>
@@ -261,7 +261,7 @@ export default function MoviesWatchlistPage() {
                           className={`absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-all ${
                             isMovieWatched(show.id)
                               ? 'bg-[var(--md-sys-color-secondary)]/20 border border-[var(--md-sys-color-secondary)]/45 text-[var(--md-sys-color-secondary)]'
-                              : 'bg-gradient-to-tr from-[#FF5A36] to-[#FF8A3D] text-white shadow-[#FF5A36]/30 hover:scale-110 active:scale-95'
+                              : 'bg-gradient-to-tr from-[#F43F5E] to-[#FB7185] text-white shadow-[#F43F5E]/30 hover:scale-110 active:scale-95'
                           }`}
                         >
                           <span className="material-symbols-rounded text-[18px]">

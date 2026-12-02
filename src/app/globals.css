@@ -69,15 +69,15 @@
 
 :root {
   color-scheme: light dark;
-  --bp-aura-color: light-dark(rgba(229, 72, 38, 0.16), rgba(255, 107, 71, 0.22));
-  --md-sys-color-primary: light-dark(#E54826, #FF6B47);
+  --bp-aura-color: light-dark(rgba(225, 29, 72, 0.16), rgba(244, 63, 94, 0.22));
+  --md-sys-color-primary: light-dark(#E11D48, #F43F5E);
   --md-sys-color-on-primary: light-dark(#FFFFFF, #FFFFFF);
-  --md-sys-color-primary-container: light-dark(#FFE4DC, #3A1912);
-  --md-sys-color-on-primary-container: light-dark(#7A1D09, #FFB4A1);
-  --md-sys-color-secondary: light-dark(#0891B2, #22D3EE);
-  --md-sys-color-on-secondary: light-dark(#FFFFFF, #042229);
-  --md-sys-color-secondary-container: light-dark(#E0F7FA, #0E2B35);
-  --md-sys-color-on-secondary-container: light-dark(#0E4A5A, #99F6FF);
+  --md-sys-color-primary-container: light-dark(#FFE4E8, #3D101B);
+  --md-sys-color-on-primary-container: light-dark(#881337, #FDA4AF);
+  --md-sys-color-secondary: light-dark(#0284C7, #38BDF8);
+  --md-sys-color-on-secondary: light-dark(#FFFFFF, #062133);
+  --md-sys-color-secondary-container: light-dark(#E0F2FE, #0D273B);
+  --md-sys-color-on-secondary-container: light-dark(#0C4A6E, #BAE6FD);
   --md-sys-color-tertiary: light-dark(#7C3AED, #A78BFA);
   --md-sys-color-on-tertiary: light-dark(#FFFFFF, #1E1038);
   --md-sys-color-tertiary-container: light-dark(#EDE9FE, #2A1E47);
