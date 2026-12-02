@@ -192,6 +192,8 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
     try {
       await addDoc(collection(db, 'comments'), {
         showId,
+        showName: showTitle,
+        mediaType: 'tv',
         seasonNumber,
         episodeNumber,
         userId: user.uid,

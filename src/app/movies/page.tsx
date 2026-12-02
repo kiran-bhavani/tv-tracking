@@ -96,7 +96,7 @@ export default function MoviesWatchlistPage() {
                   : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
               }`}
             >
-              Watchlist
+              To Watch ({mounted ? activeMovies.length : 0})
             </button>
             <button
               type="button"
@@ -149,10 +149,41 @@ export default function MoviesWatchlistPage() {
                 setFilterSheetOpen(true);
               }}
               aria-label="Filter & View options"
-              className="h-10 px-3 rounded-full flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors"
+              className="relative h-10 px-3 rounded-full flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors"
             >
               <span className="material-symbols-rounded text-[18px]">tune</span>
               <span className="hidden sm:inline">Filter</span>
+              {sortMode !== 'default' && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--md-sys-color-primary)]" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Always-Visible To Watch | Watched Tabs */}
+        <div className="md:hidden px-4 pb-2.5">
+          <div className="grid grid-cols-2 bg-white/[0.04] p-1 rounded-full border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveTab('watchlist')}
+              className={`py-1.5 px-3 rounded-full text-xs font-semibold transition-all tabular-nums ${
+                activeTab === 'watchlist'
+                  ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
+                  : 'text-[var(--md-sys-color-on-surface-variant)]'
+              }`}
+            >
+              To Watch ({mounted ? activeMovies.length : 0})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('watched')}
+              className={`py-1.5 px-3 rounded-full text-xs font-semibold transition-all tabular-nums ${
+                activeTab === 'watched'
+                  ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
+                  : 'text-[var(--md-sys-color-on-surface-variant)]'
+              }`}
+            >
+              Watched ({mounted ? finishedMovies.length : 0})
             </button>
           </div>
         </div>
@@ -326,6 +357,16 @@ export default function MoviesWatchlistPage() {
                                       <Plus className="w-5 h-5 stroke-[2.5]" />
                                     )}
                                   </button>
+                                  <button
+                                    type="button"
+                                    data-focusable="true"
+                                    onClick={() => removeFromWatchlist(show.id, 'movie')}
+                                    aria-label={`Remove ${show.name} from watchlist`}
+                                    title="Remove from watchlist"
+                                    className="hidden sm:flex w-10 h-10 bg-white/[0.06] rounded-full justify-center items-center border border-white/10 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white hover:border-rose-500 transition-all"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
                                 </div>
                               </div>
                             </div>
@@ -362,36 +403,6 @@ export default function MoviesWatchlistPage() {
             >
               <X className="w-4 h-4" />
             </button>
-          </div>
-
-          <div className="md:hidden">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-2">
-              Section
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('watchlist')}
-                className={`py-2.5 px-3 rounded-2xl text-sm font-semibold border ${
-                  activeTab === 'watchlist'
-                    ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)]/40'
-                    : 'bg-white/[0.04] text-[var(--md-sys-color-on-surface-variant)] border-white/10'
-                }`}
-              >
-                Watchlist
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('watched')}
-                className={`py-2.5 px-3 rounded-2xl text-sm font-semibold border ${
-                  activeTab === 'watched'
-                    ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)]/40'
-                    : 'bg-white/[0.04] text-[var(--md-sys-color-on-surface-variant)] border-white/10'
-                }`}
-              >
-                Watched ({finishedMovies.length})
-              </button>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

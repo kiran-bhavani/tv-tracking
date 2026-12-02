@@ -169,7 +169,21 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                     genres: movie.genres || [],
                   }}
                 />
-                <MarkMovieWatchedButton movieId={movie.id} movieTitle={movie.title} />
+                <MarkMovieWatchedButton
+                  movieId={movie.id}
+                  movieTitle={movie.title}
+                  movieData={{
+                    id: movie.id,
+                    name: movie.title,
+                    poster_path: movie.poster_path,
+                    backdrop_path: movie.backdrop_path,
+                    number_of_seasons: 0,
+                    number_of_episodes: 1,
+                    type: 'movie',
+                    runtime: movie.runtime || 120,
+                    genres: movie.genres || [],
+                  }}
+                />
                 <SaveToListButton showId={movie.id} mediaType="movie" />
                 <ShareStoryButton
                   title={movie.title}
@@ -192,7 +206,21 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
             </div>
 
             <div className="lg:col-span-7">
-              <MovieReviewSection movieId={movie.id} movieTitle={movie.title} />
+              <MovieReviewSection
+                movieId={movie.id}
+                movieTitle={movie.title}
+                movieData={{
+                  id: movie.id,
+                  name: movie.title,
+                  poster_path: movie.poster_path,
+                  backdrop_path: movie.backdrop_path,
+                  number_of_seasons: 0,
+                  number_of_episodes: 1,
+                  type: 'movie',
+                  runtime: movie.runtime || 120,
+                  genres: movie.genres || [],
+                }}
+              />
               <OverviewText initialText={finalOverview} language={movie.original_language} type="movie" title={movie.title} />
               <TriviaQuotesCard title={movie.title} type="movie" tagline={movie.tagline} />
 

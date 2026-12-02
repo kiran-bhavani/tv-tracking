@@ -2,16 +2,21 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useStore, MovieReview } from '@/store/useStore';
+import { useStore, WatchlistShow } from '@/store/useStore';
+import { getMediaKey } from '@/lib/utils';
 
 interface MovieRatingModalProps {
   movieId: number;
   movieTitle: string;
+  movieData?: WatchlistShow;
   onClose: () => void;
 }
 
-export default function MovieRatingModal({ movieId, movieTitle, onClose }: MovieRatingModalProps) {
+export default function MovieRatingModal({ movieId, movieTitle, movieData, onClose }: MovieRatingModalProps) {
   const existingReview = useStore((state) => state.movieReviews[movieId]);
+  const watchlist = useStore((state) => state.watchlist);
+  const addToWatchlist = useStore((state) => state.addToWatchlist);
+  const setLibraryStatus = useStore((state) => state.setLibraryStatus);
   const saveMovieReview = useStore((state) => state.saveMovieReview);
   const deleteMovieReview = useStore((state) => state.deleteMovieReview);
 
@@ -29,6 +34,10 @@ export default function MovieRatingModal({ movieId, movieTitle, onClose }: Movie
   const [isRewatch, setIsRewatch] = useState<boolean>(existingReview?.isRewatch || false);
 
   const handleSave = () => {
+    if (movieData && !watchlist?.[getMediaKey(movieId, 'movie')]) {
+      addToWatchlist(movieData);
+      setLibraryStatus(movieId, 'movie', 'completed');
+    }
     saveMovieReview(movieId, {
       rating,
       review: reviewText.trim() || undefined,

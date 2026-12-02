@@ -1,17 +1,18 @@
 "use client";
 
 import { useState } from 'react';
-import { Star, Edit3, Plus, RotateCcw, Quote } from 'lucide-react';
-import { useStore } from '@/store/useStore';
+import { Star, Edit3, Plus, RotateCcw } from 'lucide-react';
+import { useStore, WatchlistShow } from '@/store/useStore';
 import { AnimatePresence } from 'framer-motion';
 import MovieRatingModal from './MovieRatingModal';
 
 interface MovieReviewSectionProps {
   movieId: number;
   movieTitle: string;
+  movieData?: WatchlistShow;
 }
 
-export default function MovieReviewSection({ movieId, movieTitle }: MovieReviewSectionProps) {
+export default function MovieReviewSection({ movieId, movieTitle, movieData }: MovieReviewSectionProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const review = useStore((state) => state.movieReviews[movieId]);
 
@@ -89,6 +90,7 @@ export default function MovieReviewSection({ movieId, movieTitle }: MovieReviewS
           <MovieRatingModal
             movieId={movieId}
             movieTitle={movieTitle}
+            movieData={movieData}
             onClose={() => setIsModalOpen(false)}
           />
         )}

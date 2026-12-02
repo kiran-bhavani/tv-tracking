@@ -8,19 +8,21 @@ interface ShowCardProps {
     name?: string;
     title?: string;
     media_type?: 'tv' | 'movie';
+    type?: 'tv' | 'movie';
     poster_path: string | null;
-    vote_average: number;
+    vote_average?: number;
     first_air_date?: string;
     release_date?: string;
     overview?: string;
   };
   featured?: boolean;
+  className?: string;
 }
 
-export default function ShowCard({ show, featured = false }: ShowCardProps) {
+export default function ShowCard({ show, className = '' }: ShowCardProps) {
   const imageUrl = getImageUrl(show.poster_path || '');
   const displayName = show.name || show.title;
-  const isMovie = show.media_type === 'movie' || !!show.title;
+  const isMovie = show.media_type === 'movie' || show.type === 'movie' || !!show.title;
   const linkPath = isMovie ? `/movie/${show.id}` : `/show/${show.id}`;
   
   const releaseDate = show.first_air_date || show.release_date;
@@ -29,7 +31,7 @@ export default function ShowCard({ show, featured = false }: ShowCardProps) {
   return (
     <Link 
       href={linkPath} 
-      className="block flex-shrink-0 relative rounded-[var(--radius-lg)] overflow-hidden w-[140px] sm:w-[160px] aspect-[2/3] snap-center bg-[var(--md-sys-color-surface-container-low)] shadow-md hover:shadow-lg transition-shadow group border border-[var(--md-sys-color-outline-variant)]/30"
+      className={`block flex-shrink-0 relative rounded-[var(--radius-lg)] overflow-hidden aspect-[2/3] snap-center bg-[var(--md-sys-color-surface-container-low)] shadow-md hover:shadow-lg transition-shadow group border border-[var(--md-sys-color-outline-variant)]/30 ${className || 'w-[140px] sm:w-[160px]'}`}
     >
       <Image
         src={imageUrl}

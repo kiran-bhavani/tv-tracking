@@ -100,7 +100,20 @@ export default function WatchDiaryAndHeatmap() {
     return out;
   }, [dayCounts]);
 
-  if (diary.length === 0) return null;
+  if (diary.length === 0) {
+    return (
+      <div className="px-4 py-4">
+        <div className="glass-panel rounded-[22px] p-5 text-center">
+          <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)]">
+            Your Watch Diary is empty
+          </p>
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-1">
+            Mark any episode or movie as watched to start your 12-week activity heatmap.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="px-4 py-4 space-y-6">

@@ -64,6 +64,15 @@ export const cacheManager = {
         return null;
       }
 
+      if (now - (item.lastAccess || 0) > 60_000) {
+        item.lastAccess = now;
+        try {
+          localStorage.setItem(fullKey, JSON.stringify(item));
+        } catch {
+          // Ignore quota errors on touch
+        }
+      }
+
       return item.data;
     } catch {
       return null;

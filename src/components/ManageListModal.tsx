@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { useStore, CustomList, CustomListItem, normalizeCustomListItems } from '@/store/useStore';
 import { getMovieDetails, getShowDetails, searchMulti } from '@/lib/tmdb-client';
 import { cacheManager } from '@/lib/cache';
-import { getImageUrl } from '@/lib/utils';
+import { getImageUrl, getMediaKey } from '@/lib/utils';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 
@@ -150,27 +150,32 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
             cacheManager.set(cacheKey, m);
             return { ...m, media_type: 'movie' };
           }
-          try {
-            const tv = await getShowDetails(item.id);
-            cacheManager.set(cacheKey, tv);
-            return { ...tv, media_type: 'tv' };
-          } catch {
-            const fallback = await getMovieDetails(item.id);
-            cacheManager.set(`details_movie_${item.id}`, fallback);
-            return { ...fallback, media_type: 'movie' };
-          }
+          const tv = await getShowDetails(item.id);
+          cacheManager.set(cacheKey, tv);
+          return { ...tv, media_type: 'tv' };
         })
       );
 
-      const validShows = results
-        .filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled' && Boolean(r.value?.id))
-        .map((r) => r.value);
+      const validShows = items.map((item, idx) => {
+        const res = results[idx];
+        if (res.status === 'fulfilled' && res.value?.id) {
+          return res.value;
+        }
+        const wlItem = watchlist[getMediaKey(item.id, item.mediaType)];
+        return {
+          id: item.id,
+          name: wlItem?.name || `Title #${item.id}`,
+          poster_path: wlItem?.poster_path || null,
+          media_type: item.mediaType,
+        };
+      });
 
       setShowsData(validShows);
       setLoadingInitial(false);
     }
     loadShows();
-  }, [list, watchlist]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list]);
 
   useEffect(() => {
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
@@ -462,7 +467,7 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
                             #{idx + 1}
                           </span>
                         )}
-                        <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-all flex flex-col items-center justify-center gap-2 backdrop-blur-[2px]">
+                        <div className="absolute inset-0 bg-black/65 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-all flex flex-col items-center justify-center gap-2 backdrop-blur-[1px]">
                           <div className="flex gap-1.5">
                             <button
                               type="button"

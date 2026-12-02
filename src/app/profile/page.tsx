@@ -188,24 +188,22 @@ export default function ProfilePage() {
           </p>
 
           <div className="flex flex-wrap justify-center gap-2 mt-3 px-4">
+            <button
+              type="button"
+              onClick={() => setShowWrappedModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-[12px] font-medium transition-colors shadow-sm hover:opacity-90"
+            >
+              <span className="material-symbols-rounded text-[16px]">auto_awesome</span>
+              <span>View My Wrapped</span>
+            </button>
             {user && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowWrappedModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-[12px] font-medium transition-colors shadow-sm hover:opacity-90"
-                >
-                  <span className="material-symbols-rounded text-[16px]">auto_awesome</span>
-                  <span>View My Wrapped</span>
-                </button>
-                <Link
-                  href={`/user/${user.uid}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-medium transition-colors"
-                >
-                  <span className="material-symbols-rounded text-[16px]">share</span>
-                  <span>Public Profile</span>
-                </Link>
-              </>
+              <Link
+                href={`/user/${user.uid}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-medium transition-colors"
+              >
+                <span className="material-symbols-rounded text-[16px]">share</span>
+                <span>Public Profile</span>
+              </Link>
             )}
             <Link
               href="/notifications"

@@ -67,7 +67,8 @@ export default function DynamicThemeProvider({
 
     async function extractAndApply() {
       try {
-        const res = await fetch(imageUrl!, { mode: 'cors', cache: 'force-cache', signal: AbortSignal.timeout(5000) });
+        const tinyUrl = imageUrl!.replace(/\/t\/p\/(?:original|w\d+|h\d+)\//, '/t/p/w92/');
+        const res = await fetch(tinyUrl, { mode: 'cors', cache: 'force-cache', signal: AbortSignal.timeout(5000) });
         if (!res.ok || !active) return;
         const blob = await res.blob();
         objectUrl = URL.createObjectURL(blob);

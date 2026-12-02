@@ -225,7 +225,9 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
               {show.next_episode_to_air && <NextEpisodeCard nextEpisode={show.next_episode_to_air} />}
               {show.created_by && show.created_by.length > 0 && <ShowrunnerCard createdBy={show.created_by} />}
-              <WatchProviders providersData={show["watch/providers"]} />
+              <div className="px-4">
+                <WatchProviders providersData={show["watch/providers"]} />
+              </div>
 
               <div className="px-4">
                 <ShowPlaylistsManager showId={show.id} />

@@ -41,7 +41,7 @@ export function useNotificationEngine() {
           if (airIso !== todayIso && airIso !== tomorrowIso) continue;
 
           const isWatched = Boolean(
-            findWatchedEpisode(state.watchedEpisodes?.[item.showId], item.showId, ep.season_number, ep.episode_number)
+            findWatchedEpisode(state.watchedEpisodes?.[item.showId], ep.season_number, ep.episode_number)
           );
           if (isWatched) continue;
 

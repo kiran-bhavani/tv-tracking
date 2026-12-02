@@ -117,10 +117,11 @@ export function dedupeWatchedEpisodes(rawList: unknown): EpisodeLike[] {
         season,
         episode,
         ...(ep.rating !== undefined ? { rating: ep.rating } : {}),
+        ...(ep.note !== undefined ? { note: ep.note } : {}),
         ...(ep.watchedAt ? { watchedAt: ep.watchedAt } : {}),
       });
     } else {
-      // Prefer real TMDB episode ID (anything other than synthetic fallback) and keep ratings/timestamps
+      // Prefer real TMDB episode ID (anything other than synthetic fallback) and keep ratings/notes/timestamps
       const existingIsSynthetic =
         existing.id === syntheticId || (existing.id >= 1000 && existing.id % 1000 === episode);
       const bestId =
@@ -133,6 +134,11 @@ export function dedupeWatchedEpisodes(rawList: unknown): EpisodeLike[] {
           ? { rating: existing.rating }
           : ep.rating !== undefined
           ? { rating: ep.rating }
+          : {}),
+        ...(existing.note !== undefined
+          ? { note: existing.note }
+          : ep.note !== undefined
+          ? { note: ep.note }
           : {}),
         ...(existing.watchedAt
           ? { watchedAt: existing.watchedAt }

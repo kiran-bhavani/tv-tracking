@@ -103,23 +103,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 isHydratingRef.current = false;
               });
             }
-
-            // Ensure public_profiles stays in sync cleanly without leaking PII
-            const state = useStore.getState();
-            setDoc(
-              publicProfileRef,
-              {
-                uid: newUser.uid,
-                displayName: (data.displayName || newUser.displayName || newUser.email?.split('@')[0] || 'User').slice(0, 120),
-                photoURL: sanitizePhotoUrl(data.photoURL ?? newUser.photoURL),
-                watchlist: state.watchlist,
-                movieReviews: state.movieReviews,
-                watchedMovies: state.watchedMovies,
-                libraryStatuses: state.libraryStatuses,
-                updatedAt: new Date().toISOString(),
-              },
-              { merge: true }
-            ).catch(() => {});
           } else {
             setOnboardingComplete(false);
             const state = useStore.getState();
@@ -238,19 +221,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (debounceTimer) clearTimeout(debounceTimer);
 
-      debounceTimer = setTimeout(() => {
-        const nowIso = new Date().toISOString();
-        const displayName = (user.displayName || user.email?.split('@')[0] || 'User').slice(0, 120);
-        const photoURL = sanitizePhotoUrl(user.photoURL);
+      debounceTimer = setTimeout(flushDirtySync, 1000);
+    });
 
-        const privatePayload = {
-          ...dirtyPrivate,
-          uid: user.uid,
-          displayName,
-          photoURL,
-          updatedAt: nowIso,
-        };
-        const publicPayload = Object.keys(dirtyPublic).length > 0
+    const flushDirtySync = () => {
+      if (Object.keys(dirtyPrivate).length === 0 && Object.keys(dirtyPublic).length === 0) return;
+
+      const nowIso = new Date().toISOString();
+      const displayName = (user.displayName || user.email?.split('@')[0] || 'User').slice(0, 120);
+      const photoURL = sanitizePhotoUrl(user.photoURL);
+
+      const privatePayload: Record<string, unknown> = {
+        ...dirtyPrivate,
+        uid: user.uid,
+        displayName,
+        photoURL,
+        updatedAt: nowIso,
+      };
+      const publicPayload: Record<string, unknown> | null =
+        Object.keys(dirtyPublic).length > 0
           ? {
               ...dirtyPublic,
               uid: user.uid,
@@ -260,21 +249,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           : null;
 
-        Object.keys(dirtyPrivate).forEach((k) => delete dirtyPrivate[k]);
-        Object.keys(dirtyPublic).forEach((k) => delete dirtyPublic[k]);
+      Object.keys(dirtyPrivate).forEach((k) => delete dirtyPrivate[k]);
+      Object.keys(dirtyPublic).forEach((k) => delete dirtyPublic[k]);
 
-        setDoc(doc(db, 'users', user.uid), privatePayload, { merge: true }).catch((err) =>
-          console.error("Error syncing to Firestore:", err)
-        );
-        if (publicPayload) {
-          setDoc(doc(db, 'public_profiles', user.uid), publicPayload, { merge: true }).catch(() => {});
-        }
-      }, 1000);
-    });
+      // Use mergeFields so top-level map replacements actually delete removed/unwatched keys in Firestore
+      setDoc(doc(db, 'users', user.uid), privatePayload, {
+        mergeFields: Object.keys(privatePayload),
+      }).catch((err) => console.error("Error syncing to Firestore:", err));
+
+      if (publicPayload) {
+        setDoc(doc(db, 'public_profiles', user.uid), publicPayload, {
+          mergeFields: Object.keys(publicPayload),
+        }).catch(() => {});
+      }
+    };
+
+    const handlePageHide = () => {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      flushDirtySync();
+    };
+
+    window.addEventListener('pagehide', handlePageHide);
 
     return () => {
       unsubStore();
+      window.removeEventListener('pagehide', handlePageHide);
       if (debounceTimer) clearTimeout(debounceTimer);
+      flushDirtySync();
     };
   }, [user]);
 

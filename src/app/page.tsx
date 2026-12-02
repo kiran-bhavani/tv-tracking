@@ -84,7 +84,7 @@ export default function WatchlistPage() {
     ) {
       return status === statusFilter;
     }
-    if (status === 'on_hold' || status === 'dropped' || status === 'plan_to_watch') return false;
+    if (status === 'on_hold' || status === 'dropped' || status === 'plan_to_watch' || status === 'completed') return false;
     const w = dedupeWatchedEpisodes(watchedEpisodes[show.id]);
     const next = computeNextEpisode(show.seasons, w);
     return (
@@ -391,6 +391,19 @@ export default function WatchlistPage() {
                                       className="w-10 h-10 bg-[var(--md-sys-color-primary)]/15 rounded-full flex justify-center items-center border border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white transition-all"
                                     >
                                       <CheckCircle2 className="w-5 h-5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-focusable="true"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        removeFromWatchlist(show.id, 'tv');
+                                      }}
+                                      aria-label={`Remove ${show.name} from watchlist`}
+                                      title="Remove from watchlist"
+                                      className="hidden sm:flex w-10 h-10 bg-white/[0.06] rounded-full justify-center items-center border border-white/10 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white hover:border-rose-500 transition-all"
+                                    >
+                                      <X className="w-4 h-4" />
                                     </button>
                                   </div>
                                 </div>

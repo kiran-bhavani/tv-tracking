@@ -696,15 +696,31 @@ export const useStore = create<AppState>()(
         }),
 
       saveMovieReview: (movieId, reviewData) =>
-        set((state) => ({
-          movieReviews: {
-            ...state.movieReviews,
-            [movieId]: reviewData,
-          },
-          watchedMovies: state.watchedMovies[movieId]
-            ? state.watchedMovies
-            : { ...state.watchedMovies, [movieId]: { watchedAt: reviewData.watchedDate || new Date().toISOString() } },
-        })),
+        set((state) => {
+          const movieKey = getMediaKey(movieId, 'movie');
+          const nextWatchedMovies =
+            !state.watchedMovies[movieId] || reviewData.isRewatch
+              ? {
+                  ...state.watchedMovies,
+                  [movieId]: {
+                    watchedAt: reviewData.isRewatch
+                      ? new Date().toISOString()
+                      : reviewData.watchedDate || new Date().toISOString(),
+                  },
+                }
+              : state.watchedMovies;
+
+          return {
+            movieReviews: {
+              ...state.movieReviews,
+              [movieId]: reviewData,
+            },
+            watchedMovies: nextWatchedMovies,
+            libraryStatuses: state.watchlist[movieKey]
+              ? { ...state.libraryStatuses, [movieKey]: 'completed' as LibraryStatus }
+              : state.libraryStatuses,
+          };
+        }),
 
       deleteMovieReview: (movieId) =>
         set((state) => {

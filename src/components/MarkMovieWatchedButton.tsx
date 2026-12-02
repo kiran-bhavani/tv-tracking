@@ -2,19 +2,25 @@
 
 import { useEffect, useState } from 'react';
 import { Check, CheckCircle2 } from 'lucide-react';
-import { useStore } from '@/store/useStore';
+import { useStore, WatchlistShow } from '@/store/useStore';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { triggerHaptic } from '@/lib/haptics';
+import { getMediaKey } from '@/lib/utils';
 
 export default function MarkMovieWatchedButton({
   movieId,
   movieTitle,
+  movieData,
 }: {
   movieId: number;
   movieTitle: string;
+  movieData?: WatchlistShow;
 }) {
   const [mounted, setMounted] = useState(false);
   const watchedMovies = useStore((s) => s.watchedMovies);
+  const watchlist = useStore((s) => s.watchlist);
+  const addToWatchlist = useStore((s) => s.addToWatchlist);
+  const setLibraryStatus = useStore((s) => s.setLibraryStatus);
   const markMovieWatched = useStore((s) => s.markMovieWatched);
 
   useEffect(() => {
@@ -26,6 +32,10 @@ export default function MarkMovieWatchedButton({
   const handleToggle = () => {
     const nextState = !isWatched;
     triggerHaptic('success');
+    if (nextState && movieData && !watchlist?.[getMediaKey(movieId, 'movie')]) {
+      addToWatchlist(movieData);
+      setLibraryStatus(movieId, 'movie', 'completed');
+    }
     markMovieWatched(movieId, nextState);
     showAppToast(
       nextState ? `Marked ${movieTitle} as watched` : `Removed ${movieTitle} from watched`,

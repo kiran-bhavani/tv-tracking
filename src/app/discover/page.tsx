@@ -12,7 +12,7 @@ export const revalidate = 86400;
 
 export default async function DiscoverPage() {
   const [tvTrendingRes, tvPopularRes, tvGenresRes, movieTrendingRes, moviePopularRes, movieGenresRes] =
-    await Promise.all([
+    await Promise.allSettled([
       getTrendingShows('week'),
       getPopularShows(),
       getGenres('tv'),
@@ -21,6 +21,9 @@ export default async function DiscoverPage() {
       getGenres('movie'),
     ]);
 
+  const val = <T,>(res: PromiseSettledResult<T>): T | null =>
+    res.status === 'fulfilled' ? res.value : null;
+
   return (
     <Suspense
       fallback={
@@ -28,12 +31,12 @@ export default async function DiscoverPage() {
       }
     >
       <DiscoverClient
-        tvTrending={tvTrendingRes?.results || []}
-        tvPopular={tvPopularRes?.results || []}
-        tvGenres={tvGenresRes?.genres || []}
-        movieTrending={movieTrendingRes?.results || []}
-        moviePopular={moviePopularRes?.results || []}
-        movieGenres={movieGenresRes?.genres || []}
+        tvTrending={val(tvTrendingRes)?.results || []}
+        tvPopular={val(tvPopularRes)?.results || []}
+        tvGenres={val(tvGenresRes)?.genres || []}
+        movieTrending={val(movieTrendingRes)?.results || []}
+        moviePopular={val(moviePopularRes)?.results || []}
+        movieGenres={val(movieGenresRes)?.genres || []}
       />
     </Suspense>
   );

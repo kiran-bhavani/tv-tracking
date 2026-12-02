@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, addDoc, query, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, query, where, limit, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
 import { fetchRedditComments, fetchMetacriticCriticReviews } from '@/lib/audienceReviews';
-import { fetchJikanAnimeReviews, fetchRottenTomatoesReviews } from '@/lib/additionalReviews';
+import { fetchJikanAnimeReviews } from '@/lib/additionalReviews';
 import { fetchSocialComments } from '@/lib/socialComments';
 
 interface ShowCommentsProps {
@@ -134,7 +134,8 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
 
     const q = query(
       collection(db, 'comments'),
-      where('showId', '==', id)
+      where('showId', '==', id),
+      limit(50)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -157,6 +158,8 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
     try {
       await addDoc(collection(db, 'comments'), {
         showId: id,
+        showName: title,
+        mediaType: type === 'movie' ? 'movie' : 'tv',
         seasonNumber: 0,
         episodeNumber: 0,
         userId: user.uid,
