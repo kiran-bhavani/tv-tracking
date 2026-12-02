@@ -20,7 +20,7 @@ const navItems = [
 
 const railUtilities = [
   { name: 'Community', path: '/community', icon: 'group' },
-  { name: 'Alerts', path: '/notifications', icon: 'notifications', hasBadge: true },
+  { name: 'Notifications', path: '/notifications', icon: 'notifications', hasBadge: true },
   { name: 'Settings', path: '/settings', icon: 'settings' },
 ];
 
@@ -48,8 +48,13 @@ export default function BottomNav() {
         setCmdOpen(true);
       }
     };
+    const onOpenSearch = () => setCmdOpen(true);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('bp:open-search', onOpenSearch);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('bp:open-search', onOpenSearch);
+    };
   }, []);
 
   if (
@@ -85,7 +90,7 @@ export default function BottomNav() {
               BingePulse
             </span>
             <span className="text-[10px] font-medium text-[var(--md-sys-color-secondary)] tracking-wider uppercase">
-              2027 Cinema
+              TV &amp; Movie Tracker
             </span>
           </div>
         </Link>
@@ -190,8 +195,8 @@ export default function BottomNav() {
           type="button"
           data-focusable="true"
           onClick={() => setCmdOpen(true)}
-          aria-label="Command Palette (Cmd+K)"
-          title="Quick Jump (Cmd+K)"
+          aria-label="Quick Search (Cmd+K)"
+          title="Quick Search (Cmd+K)"
           className="xl:hidden w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-white/10 hover:text-[var(--md-sys-color-on-surface)] transition-colors"
         >
           <span className="material-symbols-rounded text-[21px]">search</span>

@@ -21,9 +21,10 @@ const QUICK_ROUTES = [
   { label: 'Shows Watchlist', path: '/', icon: 'tv' },
   { label: 'Movies Watchlist', path: '/movies', icon: 'movie' },
   { label: 'Discover & Streaming', path: '/discover', icon: 'explore' },
-  { label: 'Release Calendar', path: '/calendar', icon: 'calendar_month' },
+  { label: 'Schedule', path: '/calendar', icon: 'calendar_month' },
+  { label: 'Community', path: '/community', icon: 'group' },
   { label: 'Profile & Watch Diary', path: '/profile', icon: 'person' },
-  { label: 'Settings & Importer', path: '/settings', icon: 'settings' },
+  { label: 'Settings & Backup', path: '/settings', icon: 'settings' },
 ];
 
 export default function CommandPaletteModal({
@@ -127,7 +128,7 @@ export default function CommandPaletteModal({
       <div className="w-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden flex flex-col max-h-[80dvh]">
         <div className="p-3 border-b border-[var(--md-sys-color-outline-variant)]/40 flex items-center gap-2">
           <label id="cmd-palette-label" htmlFor="cmd-palette-input" className="sr-only">
-            Command Palette
+            Quick Search
           </label>
           <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)] pl-1">search</span>
           <input
@@ -136,7 +137,7 @@ export default function CommandPaletteModal({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search TMDB, jump to page, or quick-log..."
+            placeholder="Search shows, movies, people, or pages..."
             className="flex-1 bg-transparent py-2 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none"
           />
           <kbd className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]">
@@ -146,7 +147,7 @@ export default function CommandPaletteModal({
 
         <div className="overflow-y-auto p-3 space-y-4 hide-scrollbar">
           {searching && (
-            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] px-2 animate-pulse">Searching TMDB...</p>
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] px-2 animate-pulse">Searching...</p>
           )}
 
           {results.length > 0 && (
@@ -186,6 +187,15 @@ export default function CommandPaletteModal({
                   );
                 })}
               </div>
+              {query.trim().length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => navigateTo(`/search?q=${encodeURIComponent(query.trim())}`)}
+                  className="mt-2 w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-[var(--md-sys-color-primary)] text-center transition-colors"
+                >
+                  See all results &amp; streaming filters →
+                </button>
+              )}
             </div>
           )}
 
@@ -223,11 +233,20 @@ export default function CommandPaletteModal({
                       }}
                       className="px-3 py-1.5 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 flex-shrink-0"
                     >
-                      Check
+                      Mark Watched
                     </button>
                   </div>
                 ))}
               </div>
+              {query.trim().length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => navigateTo(`/search?q=${encodeURIComponent(query.trim())}`)}
+                  className="mt-2 w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-[var(--md-sys-color-primary)] text-center transition-colors"
+                >
+                  See all results &amp; streaming filters →
+                </button>
+              )}
             </div>
           )}
 
@@ -257,8 +276,8 @@ export default function CommandPaletteModal({
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[var(--md-sys-color-surface-container-high)] text-left transition-colors"
               >
                 <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]">palette</span>
-                <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
-                  Theme: {themePreference} (Switch)
+                <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)] capitalize">
+                  Theme: {themePreference} (Tap to switch)
                 </span>
               </button>
               <button
@@ -267,8 +286,8 @@ export default function CommandPaletteModal({
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[var(--md-sys-color-surface-container-high)] text-left transition-colors"
               >
                 <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-secondary)]">tv</span>
-                <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
-                  TV Mode: {tvModePreference} (Switch)
+                <span className="text-xs font-semibold text-[var(--md-sys-color-on-surface)] capitalize">
+                  TV Remote: {tvModePreference} (Tap to switch)
                 </span>
               </button>
             </div>

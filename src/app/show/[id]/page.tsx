@@ -22,7 +22,6 @@ import ShareStoryButton from '@/components/ShareStoryButton';
 import MdlBadges from '@/components/MdlBadges';
 import ShowComments from '@/components/ShowComments';
 import TriviaQuotesCard from '@/components/TriviaQuotesCard';
-import TraktShoutsSection from '@/components/TraktShoutsSection';
 import { fetchOmdbDetails } from '@/lib/omdb';
 import { fetchTraktDetails } from '@/lib/trakt';
 import { fetchTvmazeShow } from '@/lib/tvmaze';
@@ -283,9 +282,6 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                 title={show.name}
                 isAnime={show.original_language === 'ja' || Boolean(show.genres?.some((g: any) => g.id === 16))}
               />
-              <div className="px-4">
-                <TraktShoutsSection id={show.id} type="show" title={show.name} />
-              </div>
 
               {similarShows.length > 0 && (
                 <div className="mt-8">

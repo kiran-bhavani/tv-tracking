@@ -454,7 +454,7 @@ export const useStore = create<AppState>()(
             },
             libraryStatuses: {
               ...state.libraryStatuses,
-              [key]: state.libraryStatuses[key] || 'watching',
+              [key]: state.libraryStatuses[key] || (type === 'movie' ? 'plan_to_watch' : 'watching'),
             },
           };
         }),
@@ -573,10 +573,15 @@ export const useStore = create<AppState>()(
                 [movieKey]: { ...state.watchlist[movieKey], updatedAt: Date.now() },
               }
             : state.watchlist;
+          const nextStatuses =
+            target && state.watchlist[movieKey]
+              ? { ...state.libraryStatuses, [movieKey]: 'completed' as LibraryStatus }
+              : state.libraryStatuses;
 
           return {
             watchedMovies: nextMovies,
             watchlist: nextWatchlist,
+            libraryStatuses: nextStatuses,
           };
         }),
 
@@ -600,6 +605,9 @@ export const useStore = create<AppState>()(
                 [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
               }
             : state.watchlist;
+          const nextStatuses = state.watchlist[tvKey]
+            ? { ...state.libraryStatuses, [tvKey]: 'caught_up' as LibraryStatus }
+            : state.libraryStatuses;
 
           return {
             watchedEpisodes: {
@@ -607,6 +615,7 @@ export const useStore = create<AppState>()(
               [showId]: merged,
             },
             watchlist: nextWatchlist,
+            libraryStatuses: nextStatuses,
           };
         }),
 
@@ -626,6 +635,9 @@ export const useStore = create<AppState>()(
                 [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
               }
             : state.watchlist;
+          const nextStatuses = state.watchlist[tvKey]
+            ? { ...state.libraryStatuses, [tvKey]: 'caught_up' as LibraryStatus }
+            : state.libraryStatuses;
 
           return {
             watchedEpisodes: {
@@ -633,6 +645,7 @@ export const useStore = create<AppState>()(
               [showId]: merged,
             },
             watchlist: nextWatchlist,
+            libraryStatuses: nextStatuses,
           };
         }),
 
@@ -652,6 +665,9 @@ export const useStore = create<AppState>()(
                 [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
               }
             : state.watchlist;
+          const nextStatuses = state.watchlist[tvKey]
+            ? { ...state.libraryStatuses, [tvKey]: 'caught_up' as LibraryStatus }
+            : state.libraryStatuses;
 
           return {
             watchedEpisodes: {
@@ -659,6 +675,7 @@ export const useStore = create<AppState>()(
               [showId]: merged,
             },
             watchlist: nextWatchlist,
+            libraryStatuses: nextStatuses,
           };
         }),
 

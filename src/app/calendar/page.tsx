@@ -216,18 +216,18 @@ export default function ReleaseCalendarPage() {
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
-      <TopNav title="Release Schedule" />
+      <TopNav title="Schedule" />
 
       <div className="max-w-5xl mx-auto pt-6 flex flex-col gap-6">
         {mounted && activeShowIdsKey && (
           <div className="px-4">
-            <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-xl)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="glass-panel rounded-[22px] p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
-                  Sync with Google, Apple or Outlook Calendar
+                  Add to Your Personal Calendar
                 </p>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                  Export or subscribe to your upcoming episode air dates via `.ics`
+                  Export upcoming episode air dates for Google, Apple, or Outlook Calendar
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
@@ -236,7 +236,7 @@ export default function ReleaseCalendarPage() {
                   download="bingepulse-schedule.ics"
                   className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
                 >
-                  Download .ics
+                  Export Calendar
                 </a>
               </div>
             </div>

@@ -134,7 +134,7 @@ export default function DiscoverClient({
                     data-focusable="true"
                     className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white text-xs sm:text-sm font-bold shadow-lg shadow-[#FF5A36]/25 hover:brightness-110 transition-all"
                   >
-                    Explore Title
+                    View Details
                   </Link>
                 </div>
               </div>

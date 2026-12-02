@@ -93,7 +93,7 @@ export default function MdlBadges({
             className="flex items-center gap-1.5 px-3 py-1 bg-[var(--md-sys-color-primary-container)]/50 border border-[var(--md-sys-color-primary)]/30 text-[var(--md-sys-color-primary)] rounded-full text-xs font-bold shadow-sm hover:opacity-90 transition-opacity"
           >
             <Languages className="w-3.5 h-3.5" />
-            <span>{uniqueTranslations.length} TMDB Translations</span>
+            <span>{uniqueTranslations.length} Languages</span>
           </button>
         )}
       </div>

@@ -576,15 +576,15 @@ export default function SettingsPage() {
                   <span className="material-symbols-rounded text-[20px]">tv</span>
                 </div>
                 <div>
-                  <p className="text-[14px] font-medium text-[var(--md-sys-color-on-surface)]">10-Foot TV Mode</p>
-                  <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)]">D-pad spatial focus & overscan</p>
+                  <p className="text-[14px] font-medium text-[var(--md-sys-color-on-surface)]">TV Remote Mode</p>
+                  <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)]">Larger text &amp; arrow-key navigation for TVs</p>
                 </div>
               </div>
               <div className="inline-flex rounded-[var(--radius-full)] bg-[var(--md-sys-color-surface-container-highest)] p-1 border border-[var(--md-sys-color-outline-variant)]/40" role="group" aria-label="TV mode selection">
                 {([
                   { id: 'auto', label: 'Auto' },
                   { id: 'standard', label: 'Standard' },
-                  { id: 'tv', label: 'TV 10-Foot' },
+                  { id: 'tv', label: 'TV Mode' },
                 ] as const).map((opt) => (
                   <button
                     key={opt.id}
@@ -719,7 +719,7 @@ export default function SettingsPage() {
               icon="download"
               iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Export My Data"
-              subtitle="Download watchlist, playlists & history as JSON"
+              subtitle="Save a backup file of your watchlist & history (.json)"
               onClick={handleExportData}
             />
             <SettingRow

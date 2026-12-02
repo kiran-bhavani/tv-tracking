@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { X, Tv, CheckCircle2, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
-import UpcomingTab from '@/components/UpcomingTab';
 import UpNextDeck from '@/components/UpNextDeck';
 import AccessibleModal from '@/components/ui/AccessibleModal';
 import SwipeableActionCard from '@/components/ui/SwipeableActionCard';
@@ -23,8 +21,6 @@ import {
   getMediaKey,
 } from '@/lib/utils';
 
-const CommandPaletteModal = dynamic(() => import('@/components/CommandPaletteModal'), { ssr: false });
-
 const STATUS_OPTIONS = [
   { id: 'active', label: 'Watching' },
   { id: 'plan_to_watch', label: 'Plan to Watch' },
@@ -37,13 +33,10 @@ const STATUS_OPTIONS = [
 export default function WatchlistPage() {
   const [mounted, setMounted] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [cmdOpen, setCmdOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<
     'active' | 'all' | 'plan_to_watch' | 'on_hold' | 'dropped' | 'completed'
   >('active');
 
-  const activeTab = useStore((state) => state.showsActiveTab || 'watchlist');
-  const setActiveTab = useStore((state) => state.setShowsActiveTab);
   const sortMode = useStore((state) => state.showsSortMode || 'default');
   const setSortMode = useStore((state) => state.setShowsSortMode);
   const viewMode = useStore((state) => state.viewMode || 'card');
@@ -134,11 +127,11 @@ export default function WatchlistPage() {
     );
   };
 
-  const hasNonDefaultFilters = statusFilter !== 'active' || sortMode !== 'default' || activeTab !== 'watchlist';
+  const hasNonDefaultFilters = statusFilter !== 'active' || sortMode !== 'default';
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
-      {/* Single Clean 2027 Sticky Glass Header */}
+      {/* Single Clean Sticky Glass Header */}
       <header className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -147,49 +140,21 @@ export default function WatchlistPage() {
             </h1>
             {mounted && (
               <span className="whitespace-nowrap text-[11px] font-bold tabular-nums bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border border-[var(--md-sys-color-secondary)]/25 px-2.5 py-0.5 rounded-full">
-                {activeShows.length} Active
+                {activeShows.length} Watching
               </span>
             )}
           </div>
 
-          {/* Desktop Segmented Mode Pill */}
-          <div className="hidden md:flex items-center bg-white/[0.04] p-1 rounded-full border border-white/10">
-            <button
-              type="button"
-              data-focusable="true"
-              onClick={() => setActiveTab('watchlist')}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                activeTab === 'watchlist'
-                  ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
-                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-              }`}
-            >
-              Watchlist
-            </button>
-            <button
-              type="button"
-              data-focusable="true"
-              onClick={() => setActiveTab('upcoming')}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                activeTab === 'upcoming'
-                  ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
-                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-              }`}
-            >
-              New Releases
-            </button>
-          </div>
-
-          {/* Right Action Cluster (1-Tap Search Pill + Alerts + Filter Sheet) */}
+          {/* Right Action Cluster (1-Tap Search Pill + Notifications + Filter Sheet) */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               data-focusable="true"
               onClick={() => {
                 triggerHaptic('light');
-                setCmdOpen(true);
+                window.dispatchEvent(new CustomEvent('bp:open-search'));
               }}
-              aria-label="Search shows and movies"
+              aria-label="Quick Search"
               className="flex items-center gap-1.5 h-10 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors"
             >
               <span className="material-symbols-rounded text-[18px]">search</span>
@@ -229,7 +194,7 @@ export default function WatchlistPage() {
       </header>
 
       <div className="max-w-7xl mx-auto">
-        {activeTab === 'watchlist' && mounted && <UpNextDeck />}
+        {mounted && <UpNextDeck />}
 
         <div className="px-4 py-2 flex flex-col gap-4">
           {!mounted ? (
@@ -243,9 +208,18 @@ export default function WatchlistPage() {
             </div>
           ) : (
             <>
-              {activeTab === 'upcoming' ? (
-                <UpcomingTab showIds={allTvShows.map((s) => s.id)} />
-              ) : viewMode === 'grid' ? (
+              {activeShows.length > 0 && (
+                <div className="flex items-center justify-between pt-1">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
+                    {STATUS_OPTIONS.find((s) => s.id === statusFilter)?.label || 'My Shows'}
+                  </h2>
+                  <span className="text-xs font-medium tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
+                    {activeShows.length} {activeShows.length === 1 ? 'show' : 'shows'}
+                  </span>
+                </div>
+              )}
+
+              {viewMode === 'grid' ? (
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 2xl:grid-cols-7 gap-3">
                   {activeShows.map((show) => {
                     const showWatched = dedupeWatchedEpisodes(watchedEpisodes[show.id]);
@@ -437,7 +411,7 @@ export default function WatchlistPage() {
                 </div>
               )}
 
-              {activeTab === 'watchlist' && activeShows.length === 0 && (
+              {activeShows.length === 0 && (
                 <div className="glass-panel specular-card rounded-[28px] p-8 my-4 text-center flex flex-col items-center gap-3">
                   <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
                     <Tv className="w-8 h-8" />
@@ -471,7 +445,7 @@ export default function WatchlistPage() {
                 </div>
               )}
 
-              {activeTab === 'watchlist' && finishedShows.length > 0 && (
+              {finishedShows.length > 0 && (
                 <div className="mt-8">
                   <div className="flex items-center gap-4 mb-5">
                     <div className="h-px bg-white/10 flex-1" />
@@ -510,7 +484,7 @@ export default function WatchlistPage() {
                                   {show.name}
                                 </h3>
                                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium truncate mt-1 tabular-nums">
-                                  {totalWatched} Episodes • Completed
+                                  {totalWatched} Episodes • Caught Up
                                 </p>
                               </Link>
                               <button
@@ -559,32 +533,6 @@ export default function WatchlistPage() {
             >
               <X className="w-4 h-4" />
             </button>
-          </div>
-
-          {/* Mobile Section Mode */}
-          <div className="md:hidden">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-2">
-              Section
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {([
-                { id: 'watchlist', label: 'Watchlist' },
-                { id: 'upcoming', label: 'New Releases' },
-              ] as const).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`py-2.5 px-3 rounded-2xl text-sm font-semibold border transition-colors ${
-                    activeTab === tab.id
-                      ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)]/40'
-                      : 'bg-white/[0.04] text-[var(--md-sys-color-on-surface-variant)] border-white/10'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Watch Status Chips */}
@@ -672,8 +620,6 @@ export default function WatchlistPage() {
           </div>
         </div>
       </AccessibleModal>
-
-      {cmdOpen && <CommandPaletteModal open={cmdOpen} onClose={() => setCmdOpen(false)} />}
     </div>
   );
 }

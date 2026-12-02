@@ -16,10 +16,10 @@ import MovieSpecsCard from '@/components/MovieSpecsCard';
 import MovieCollectionCard from '@/components/MovieCollectionCard';
 import MovieReviewSection from '@/components/MovieReviewSection';
 import ShareStoryButton from '@/components/ShareStoryButton';
+import MarkMovieWatchedButton from '@/components/MarkMovieWatchedButton';
 import MdlBadges from '@/components/MdlBadges';
 import ShowComments from '@/components/ShowComments';
 import TriviaQuotesCard from '@/components/TriviaQuotesCard';
-import TraktShoutsSection from '@/components/TraktShoutsSection';
 import { fetchOmdbDetails } from '@/lib/omdb';
 import { fetchTraktDetails } from '@/lib/trakt';
 import { getMovieDetails } from '@/lib/tmdb';
@@ -169,6 +169,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                     genres: movie.genres || [],
                   }}
                 />
+                <MarkMovieWatchedButton movieId={movie.id} movieTitle={movie.title} />
                 <SaveToListButton showId={movie.id} mediaType="movie" />
                 <ShareStoryButton
                   title={movie.title}
@@ -240,9 +241,6 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                 title={movie.title}
                 isAnime={movie.original_language === 'ja' || Boolean(movie.genres?.some((g: any) => g.id === 16))}
               />
-              <div className="px-4">
-                <TraktShoutsSection id={movie.id} type="movie" title={movie.title} />
-              </div>
 
               {similarMovies.length > 0 && (
                 <div className="mt-8">

@@ -32,11 +32,12 @@ export default function ShareStoryButton({
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="w-14 h-14 flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] rounded-2xl flex items-center justify-center font-bold text-sm shadow-lg hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-all active:scale-95 border border-border"
-        aria-label="Share Story Card"
-        title="Share Instagram/Twitter Story Card"
+        className="h-14 px-4 flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] rounded-2xl flex items-center justify-center gap-2 font-bold text-sm shadow-lg hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-all active:scale-95 border border-border"
+        aria-label="Share"
+        title="Share Story Card"
       >
         <Share2 className="w-5 h-5 text-[var(--md-sys-color-primary)]" />
+        <span>Share</span>
       </button>
 
       <AnimatePresence>

@@ -187,25 +187,41 @@ export default function ProfilePage() {
             {user?.email}
           </p>
 
-          {user && (
-            <div className="flex flex-wrap justify-center gap-2 mt-3 px-4">
-              <button
-                type="button"
-                onClick={() => setShowWrappedModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-[12px] font-medium transition-colors shadow-sm hover:opacity-90"
-              >
-                <span className="material-symbols-rounded text-[16px]">auto_awesome</span>
-                <span>View My Wrapped</span>
-              </button>
-              <Link
-                href={`/user/${user.uid}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-medium transition-colors"
-              >
-                <span className="material-symbols-rounded text-[16px]">share</span>
-                <span>Public Profile</span>
-              </Link>
-            </div>
-          )}
+          <div className="flex flex-wrap justify-center gap-2 mt-3 px-4">
+            {user && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowWrappedModal(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-[12px] font-medium transition-colors shadow-sm hover:opacity-90"
+                >
+                  <span className="material-symbols-rounded text-[16px]">auto_awesome</span>
+                  <span>View My Wrapped</span>
+                </button>
+                <Link
+                  href={`/user/${user.uid}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-medium transition-colors"
+                >
+                  <span className="material-symbols-rounded text-[16px]">share</span>
+                  <span>Public Profile</span>
+                </Link>
+              </>
+            )}
+            <Link
+              href="/notifications"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
+            >
+              <span className="material-symbols-rounded text-[16px]">notifications</span>
+              <span>Notifications</span>
+            </Link>
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
+            >
+              <span className="material-symbols-rounded text-[16px]">settings</span>
+              <span>Settings</span>
+            </Link>
+          </div>
         </div>
 
         <div className="px-4 py-8">

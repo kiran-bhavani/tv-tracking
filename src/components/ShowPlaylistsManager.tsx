@@ -46,7 +46,7 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
       setName('');
       setUrl('');
       setEpisodesPerVideo(1);
-      showAppToast('YouTube cut playlist linked!', 'success');
+      showAppToast('YouTube playlist linked!', 'success');
     } else {
       showAppToast('Invalid YouTube Playlist URL (must contain ?list=...).', 'error', true);
     }
@@ -64,7 +64,7 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
             onClick={() => setIsAdding(true)}
             className="text-[12px] font-bold text-[var(--md-sys-color-primary)] flex items-center gap-1 py-1 px-2 rounded-full hover:bg-[var(--md-sys-color-primary-container)]/30 transition-colors"
           >
-            <Plus className="w-4 h-4" /> Add Source
+            <Plus className="w-4 h-4" /> Link YouTube Playlist
           </button>
         )}
       </div>
@@ -91,7 +91,7 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
           <input
             required
             type="text"
-            placeholder="Cut / Playlist Name (e.g., Urdu Dubbed)"
+            placeholder="Playlist Name (e.g., Urdu Dubbed)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] text-sm rounded-lg px-4 py-2 outline-none border border-[var(--md-sys-color-outline-variant)]/40 focus:border-[var(--md-sys-color-primary)]"
@@ -141,7 +141,7 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
 
       {playlists.length === 0 && !isAdding ? (
         <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-          No playlists linked yet. Link a YouTube playlist (like a dubbed series or supercut) to track progress independently from TMDB episodes.
+          No playlists linked yet. Link a YouTube playlist (such as a dubbed series) to watch and track progress here.
         </p>
       ) : (
         <div className="space-y-2">

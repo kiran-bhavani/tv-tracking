@@ -139,15 +139,16 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
         type="button"
         onClick={() => setShowConfirm(true)}
         disabled={isLoading}
-        className="w-14 h-14 flex-shrink-0 flex items-center justify-center bg-[var(--md-sys-color-surface-container-highest)] border border-border rounded-2xl shadow-lg hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-all active:scale-95"
+        className="h-14 px-4 flex-shrink-0 flex items-center justify-center gap-2 bg-[var(--md-sys-color-surface-container-highest)] border border-border rounded-2xl shadow-lg hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-all active:scale-95 text-sm font-bold text-[var(--md-sys-color-on-surface)]"
         aria-label="Mark all aired episodes up to date"
-        title="Mark All Aired Episodes Up to Date"
+        title="Mark all aired episodes up to date"
       >
         {isLoading ? (
-          <Loader2 className="w-6 h-6 animate-spin text-[var(--md-sys-color-primary)]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[var(--md-sys-color-primary)]" />
         ) : (
-          <CheckCheck className="w-6 h-6 text-[var(--md-sys-color-primary)]" />
+          <CheckCheck className="w-5 h-5 text-[var(--md-sys-color-primary)]" />
         )}
+        <span>Catch Up</span>
       </button>
 
       <AnimatePresence>

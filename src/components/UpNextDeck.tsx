@@ -195,7 +195,7 @@ export default function UpNextDeck() {
                 <span className="material-symbols-rounded text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                   play_arrow
                 </span>
-                Resume Cut
+                Watch Playlist
               </button>
             )}
             <button
@@ -292,7 +292,7 @@ export default function UpNextDeck() {
                             <span className="material-symbols-rounded text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                               play_arrow
                             </span>
-                            <span className="truncate">Resume</span>
+                            <span className="truncate">Watch Playlist</span>
                           </button>
                         ) : (
                           <span className="text-[11px] tabular-nums text-[var(--md-sys-color-on-surface-variant)] truncate">

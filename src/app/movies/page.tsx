@@ -15,13 +15,11 @@ import { showAppToast } from '@/components/ui/ToastProvider';
 import { triggerHaptic } from '@/lib/haptics';
 
 const MovieRouletteModal = dynamic(() => import('@/components/MovieRouletteModal'), { ssr: false });
-const CommandPaletteModal = dynamic(() => import('@/components/CommandPaletteModal'), { ssr: false });
 
 export default function MoviesWatchlistPage() {
   const [mounted, setMounted] = useState(false);
   const [showRoulette, setShowRoulette] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [cmdOpen, setCmdOpen] = useState(false);
 
   const activeTab = useStore((state) => state.moviesActiveTab || 'watchlist');
   const setActiveTab = useStore((state) => state.setMoviesActiveTab);
@@ -82,7 +80,7 @@ export default function MoviesWatchlistPage() {
             </h1>
             {mounted && (
               <span className="whitespace-nowrap text-[11px] font-bold tabular-nums bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border border-[var(--md-sys-color-secondary)]/25 px-2.5 py-0.5 rounded-full">
-                {activeMovies.length} Active
+                {activeMovies.length} To Watch
               </span>
             )}
           </div>
@@ -134,9 +132,9 @@ export default function MoviesWatchlistPage() {
               data-focusable="true"
               onClick={() => {
                 triggerHaptic('light');
-                setCmdOpen(true);
+                window.dispatchEvent(new CustomEvent('bp:open-search'));
               }}
-              aria-label="Search movies"
+              aria-label="Quick Search"
               className="flex items-center gap-1.5 h-10 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors"
             >
               <span className="material-symbols-rounded text-[18px]">search</span>
@@ -461,7 +459,6 @@ export default function MoviesWatchlistPage() {
       <AnimatePresence>
         {showRoulette && <MovieRouletteModal onClose={() => setShowRoulette(false)} />}
       </AnimatePresence>
-      {cmdOpen && <CommandPaletteModal open={cmdOpen} onClose={() => setCmdOpen(false)} />}
     </div>
   );
 }
