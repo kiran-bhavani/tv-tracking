@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import { triggerHaptic } from '@/lib/haptics';
+import BrandMark from '@/components/BrandMark';
 
 const CommandPaletteModal = dynamic(() => import('./CommandPaletteModal'), { ssr: false });
 
@@ -80,11 +81,7 @@ export default function BottomNav() {
           aria-label="BingePulse Home"
           className="flex items-center justify-center xl:justify-start gap-3 px-2 py-2 rounded-2xl hover:bg-white/5 transition-colors"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#FF5A36] to-[#FF8A3D] text-white flex items-center justify-center shadow-md shadow-[#FF5A36]/25 shrink-0">
-            <span className="material-symbols-rounded text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-              stars
-            </span>
-          </div>
+          <BrandMark size={40} className="shrink-0 shadow-md shadow-[#FF5A36]/20" />
           <div className="hidden xl:flex flex-col min-w-0">
             <span className="text-[15px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
               BingePulse

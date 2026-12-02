@@ -22,31 +22,31 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://tv-tracking-gnpk.vercel.app'),
+  metadataBase: new URL('https://bingepulse.vercel.app'),
   title: {
-    default: "BingePulse — TV & Movie Tracker",
+    default: "BingePulse — Track Shows, Movies & Premieres",
     template: "%s | BingePulse",
   },
-  description: "Track your favorite TV shows and movies. Mark episodes as watched, discover new content, and share lists with friends.",
-  keywords: ["tv tracker", "tv show tracker", "movie tracker", "watchlist", "episode tracker", "bingepulse"],
+  description: "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
+  keywords: ["tv tracker", "tv show tracker", "movie tracker", "watchlist", "episode tracker", "premiere alerts", "bingepulse"],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "BingePulse",
   },
   applicationName: "BingePulse",
   openGraph: {
     type: "website",
-    title: "BingePulse — TV & Movie Tracker",
-    description: "Track your favorite TV shows and movies, count down upcoming episodes, and share lists with friends.",
+    title: "BingePulse — Track Every Episode. Never Miss a Premiere.",
+    description: "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
     siteName: "BingePulse",
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'BingePulse' }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'BingePulse — Track Every Episode. Never Miss a Premiere.' }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "BingePulse — TV & Movie Tracker",
-    description: "Track your favorite TV shows and movies, count down upcoming episodes, and share lists with friends.",
+    title: "BingePulse — Track Every Episode. Never Miss a Premiere.",
+    description: "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
     images: ['/og-image.png'],
   },
 };

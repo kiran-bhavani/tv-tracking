@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { X, Share2, Tv, Star, Sparkles } from 'lucide-react';
+import { X, Share2, Tv, Star } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils';
 import AccessibleModal from '@/components/ui/AccessibleModal';
 import { showAppToast } from '@/components/ui/ToastProvider';
@@ -123,7 +123,7 @@ export default function SocialStoryModal({
           {/* Bottom Callout */}
           <div className="relative z-10 flex items-center justify-center bg-black/60 backdrop-blur-md border border-[var(--md-sys-color-outline-variant)] rounded-2xl py-2.5 px-4 text-center">
             <span className="text-xs font-bold text-white/90 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" /> Tracked on BingePulse
+              <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary)]">bolt</span> Tracked on BingePulse
             </span>
           </div>
         </div>

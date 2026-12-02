@@ -8,6 +8,7 @@ import { getImageUrl } from '@/lib/utils';
 import Image from 'next/image';
 import { Check, Loader2, ArrowRight, ArrowLeft, Sparkles, Globe, Star, Tv } from 'lucide-react';
 import { useStore } from '@/store/useStore';
+import BrandMark from '@/components/BrandMark';
 
 const AVATARS = [
   { url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=b6e3f4", label: "Felix" },
@@ -163,10 +164,8 @@ export default function OnboardingPage() {
       </div>
 
       <div className="relative z-10 max-w-2xl mx-auto w-full px-6 pt-12 pb-4">
-        <div className="flex items-center gap-2 mb-8">
-          <div className="w-8 h-8 rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] flex items-center justify-center shadow-lg shadow-[var(--md-sys-color-primary)]/30">
-            <Tv className="w-4 h-4" />
-          </div>
+        <div className="flex items-center gap-2.5 mb-8">
+          <BrandMark size={32} className="shadow-lg shadow-[#FF5A36]/20" />
           <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] tracking-tight">BingePulse</span>
         </div>
 

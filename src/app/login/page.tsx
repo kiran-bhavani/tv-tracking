@@ -11,7 +11,8 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { Tv, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -91,9 +92,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6 py-12">
       <div className="w-full max-w-sm mx-auto flex flex-col items-center">
-        <div className="w-16 h-16 bg-[var(--md-sys-color-primary)] rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[var(--md-sys-color-primary)]/20">
-          <Tv className="w-8 h-8 text-[var(--md-sys-color-on-primary)]" />
-        </div>
+        <BrandMark size={64} className="mb-6 shadow-xl shadow-[#FF5A36]/20" />
         <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-8">
           {pendingLink ? 'Link Accounts' : 'Welcome Back'}
         </h1>

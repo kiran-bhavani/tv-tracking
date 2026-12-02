@@ -1,13 +1,13 @@
 {
-  "name": "BingePulse — TV & Movie Tracker",
+  "name": "BingePulse — Track Shows, Movies & Premieres",
   "short_name": "BingePulse",
-  "description": "Track your favorite TV shows and movies.",
+  "description": "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#050507",
+  "theme_color": "#050507",
   "categories": ["entertainment", "utilities"],
   "icons": [
     {
@@ -41,7 +41,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "BingePulse Desktop View"
+      "label": "BingePulse — Track Every Episode. Never Miss a Premiere."
     }
   ]
 }

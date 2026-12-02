@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useStore } from '@/store/useStore';
+import BrandMark from '@/components/BrandMark';
 
 export default function TopNav({ title = "BingePulse" }: { title?: string }) {
   const unreadCount = useStore((state) => state.notifications.filter((n) => !n.read).length);
@@ -9,11 +10,7 @@ export default function TopNav({ title = "BingePulse" }: { title?: string }) {
   return (
     <header className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 pt-[env(safe-area-inset-top)] px-4 py-3 flex justify-between items-center">
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FF5A36] to-[#FF8A3D] flex items-center justify-center text-white shadow-sm shrink-0">
-          <span className="material-symbols-rounded text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-            stars
-          </span>
-        </div>
+        <BrandMark size={36} className="shrink-0 shadow-sm" />
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
           {title}
         </h1>

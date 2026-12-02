@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://tv-tracking-gnpk.vercel.app';
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bingepulse.vercel.app';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
