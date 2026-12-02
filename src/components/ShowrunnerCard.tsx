@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getImageUrl } from '@/lib/utils';
-import { UserCheck } from 'lucide-react';
 
 interface ShowrunnerCardProps {
   createdBy: any[];
@@ -21,13 +20,15 @@ export default function ShowrunnerCard({ createdBy }: ShowrunnerCardProps) {
             <Link
               key={creator.id}
               href={`/person/${creator.id}`}
-              className="flex items-center gap-3 bg-[var(--md-sys-color-surface-container-highest)]/50 hover:bg-[var(--md-sys-color-surface-container-highest)]/80 px-3.5 py-2.5 rounded-2xl border border-border/60 group transition-colors shadow-sm"
+              className="flex items-center gap-3 glass-panel hover:border-[var(--md-sys-color-primary)]/40 px-3.5 py-2.5 rounded-[22px] group transition-colors shadow-sm"
             >
-              <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden relative flex-shrink-0 border border-border">
+              <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden relative flex-shrink-0 border border-white/10">
                 {creator.profile_path ? (
                   <Image src={getImageUrl(creator.profile_path, 'w185')} alt={creator.name} fill className="object-cover" />
                 ) : (
-                  <UserCheck className="w-5 h-5 text-[var(--md-sys-color-on-surface-variant)] m-2.5" />
+                  <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)] m-2.5">
+                    person
+                  </span>
                 )}
               </div>
               <div className="flex flex-col">

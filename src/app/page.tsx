@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { X, Tv, CheckCircle2, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
@@ -259,9 +258,9 @@ export default function WatchlistPage() {
                               handleQuickWatchNext(show);
                             }}
                             aria-label={`Mark ${show.name} S${String(next.season).padStart(2, '0')}E${String(next.episode).padStart(2, '0')} watched`}
-                            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow-lg shadow-emerald-500/30 hover:scale-110 active:scale-95 transition-all"
+                            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-gradient-to-tr from-[#FF5A36] to-[#FF8A3D] text-white flex items-center justify-center shadow-lg shadow-[#FF5A36]/30 hover:scale-110 active:scale-95 transition-all"
                           >
-                            <Plus className="w-4 h-4 stroke-[3]" />
+                            <span className="material-symbols-rounded text-[18px]">add</span>
                           </button>
 
                           <div className="absolute bottom-2 left-2 right-2">
@@ -390,7 +389,7 @@ export default function WatchlistPage() {
                                       aria-label={`Mark ${show.name} S${String(next.season).padStart(2, '0')}E${String(next.episode).padStart(2, '0')} watched`}
                                       className="w-10 h-10 bg-[var(--md-sys-color-primary)]/15 rounded-full flex justify-center items-center border border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-primary)] hover:text-white transition-all"
                                     >
-                                      <CheckCircle2 className="w-5 h-5" />
+                                      <span className="material-symbols-rounded text-[20px]">check_circle</span>
                                     </button>
                                     <button
                                       type="button"
@@ -403,7 +402,7 @@ export default function WatchlistPage() {
                                       title="Remove from watchlist"
                                       className="hidden sm:flex w-10 h-10 bg-white/[0.06] rounded-full justify-center items-center border border-white/10 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white hover:border-rose-500 transition-all"
                                     >
-                                      <X className="w-4 h-4" />
+                                      <span className="material-symbols-rounded text-[18px]">close</span>
                                     </button>
                                   </div>
                                 </div>
@@ -427,15 +426,21 @@ export default function WatchlistPage() {
               {activeShows.length === 0 && (
                 <div className="glass-panel specular-card rounded-[28px] p-8 my-4 text-center flex flex-col items-center gap-3">
                   <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
-                    <Tv className="w-8 h-8" />
+                    <span className="material-symbols-rounded text-[32px]">tv</span>
                   </div>
                   <h3 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">
-                    {statusFilter === 'active' ? "You're All Caught Up!" : 'No Shows in This Filter'}
+                    {allTvShows.length === 0
+                      ? 'Your Watchlist is Empty'
+                      : statusFilter === 'active'
+                        ? "You're All Caught Up!"
+                        : 'No Shows in This Filter'}
                   </h3>
                   <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] max-w-xs leading-relaxed">
-                    {statusFilter === 'active'
-                      ? 'You have completed all active shows in your watchlist.'
-                      : 'Switch filters or discover something new to binge.'}
+                    {allTvShows.length === 0
+                      ? 'Add TV shows to track episodes, get air-date reminders, and pick up right where you left off.'
+                      : statusFilter === 'active'
+                        ? 'You have watched all available episodes in your active shows.'
+                        : 'Switch filters or discover something new to binge.'}
                   </p>
                   <div className="flex gap-2.5 mt-2">
                     {statusFilter !== 'active' && (
@@ -509,7 +514,7 @@ export default function WatchlistPage() {
                                 aria-label={`Remove ${show.name} from watchlist`}
                                 className="w-9 h-9 bg-white/10 rounded-full flex justify-center items-center flex-shrink-0 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white transition-all"
                               >
-                                <X className="w-4 h-4" />
+                                <span className="material-symbols-rounded text-[18px]">close</span>
                               </button>
                             </div>
                           </div>
@@ -544,7 +549,7 @@ export default function WatchlistPage() {
               aria-label="Close"
               className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[var(--md-sys-color-on-surface)]"
             >
-              <X className="w-4 h-4" />
+              <span className="material-symbols-rounded text-[18px]">close</span>
             </button>
           </div>
 

@@ -1,19 +1,19 @@
 "use client";
 
-import { ArrowLeft, Bell, Tv, Users, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
 import { useStore, AppNotification } from '@/store/useStore';
 import { formatDistanceToNow } from 'date-fns';
 
 const getIconForType = (type: string) => {
   switch (type) {
     case 'upcoming':
-      return Tv;
+      return 'tv';
     case 'social':
-      return Users;
+      return 'group';
     default:
-      return Bell;
+      return 'notifications';
   }
 };
 
@@ -36,31 +36,34 @@ export default function NotificationsPage() {
   const hasUnread = notifications.some((n) => !n.read);
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-12">
-      <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-md pt-safe px-4 py-3 border-b border-border">
-        <div className="max-w-4xl mx-auto flex items-center gap-4">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-28 md:pb-12">
+      <header className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 pt-[env(safe-area-inset-top)] px-4 py-3">
+        <div className="max-w-4xl mx-auto flex items-center gap-3">
           <button
             type="button"
             onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
             aria-label="Go back"
-            className="p-2.5 hover:bg-[var(--md-sys-color-surface-container-highest)] rounded-full transition-colors -ml-2"
+            className="w-10 h-10 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-full flex items-center justify-center transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <span className="material-symbols-rounded text-[20px]">arrow_back</span>
           </button>
-          <h1 className="text-xl font-extrabold tracking-tight flex-1">Notifications</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex-1 text-[var(--md-sys-color-on-surface)]">
+            Notifications
+          </h1>
           {hasUnread ? (
             <button
               type="button"
               onClick={markAllNotificationsRead}
-              className="text-xs font-bold text-[var(--md-sys-color-primary)] hover:opacity-80 flex items-center gap-1"
+              className="px-3.5 py-2 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)] text-xs font-bold hover:opacity-90 flex items-center gap-1.5"
             >
-              <Check className="w-3 h-3" /> Mark all read
+              <span className="material-symbols-rounded text-[16px]">done_all</span>
+              Mark all read
             </button>
           ) : notifications.length > 0 ? (
             <button
               type="button"
               onClick={clearNotifications}
-              className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-red-400"
+              className="px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-rose-500/20 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-300 transition-colors"
             >
               Clear all
             </button>
@@ -70,18 +73,26 @@ export default function NotificationsPage() {
 
       <div className="max-w-4xl mx-auto p-4">
         {notifications.length === 0 ? (
-          <div className="text-center py-20 text-[var(--md-sys-color-on-surface-variant)] flex flex-col items-center">
-            <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-surface-container-highest)] flex items-center justify-center mb-4">
-              <Bell className="w-8 h-8 opacity-50" />
+          <div className="glass-panel specular-card rounded-[28px] p-8 my-6 text-center flex flex-col items-center gap-3">
+            <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
+              <span className="material-symbols-rounded text-[32px]">notifications</span>
             </div>
-            <p className="font-bold text-[var(--md-sys-color-on-surface)]">You&apos;re all caught up!</p>
-            <p className="text-sm mt-1">Check back later for new alerts.</p>
+            <h2 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">No Notifications Yet</h2>
+            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] max-w-xs leading-relaxed">
+              You&apos;ll get alerted here whenever new episodes of your tracked shows air today or tomorrow.
+            </p>
+            <Link
+              href="/discover"
+              className="mt-2 px-6 py-2.5 bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white rounded-full font-bold text-sm shadow-lg shadow-[#FF5A36]/25 hover:brightness-110 active:scale-95 transition-all"
+            >
+              + Discover Shows
+            </Link>
           </div>
         ) : (
           <div className="space-y-3">
             <AnimatePresence>
               {notifications.map((notif, idx) => {
-                const Icon = getIconForType(notif.type);
+                const iconName = getIconForType(notif.type);
                 const timeAgo = formatDistanceToNow(new Date(notif.timestamp), { addSuffix: true });
 
                 return (
@@ -93,22 +104,20 @@ export default function NotificationsPage() {
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ delay: Math.min(idx * 0.05, 0.3) }}
                     onClick={() => handleNotificationClick(notif)}
-                    className={`w-full text-left flex gap-4 p-4 rounded-2xl border ${
-                      notif.read
-                        ? 'bg-[var(--md-sys-color-surface-container)] border-border/50'
-                        : 'bg-[var(--md-sys-color-surface-container-highest)] border-[var(--md-sys-color-primary)]/30'
-                    } transition-colors ${notif.targetUrl ? 'cursor-pointer hover:opacity-90' : ''}`}
+                    className={`w-full text-left flex gap-4 p-4 rounded-[22px] glass-panel specular-card ${
+                      !notif.read ? 'border-[var(--md-sys-color-primary)]/40' : ''
+                    } transition-all ${notif.targetUrl ? 'cursor-pointer hover:brightness-110' : ''}`}
                   >
                     <div
-                      className={`mt-1 flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                        notif.iconBg || 'bg-[var(--md-sys-color-primary)]/10'
+                      className={`mt-0.5 flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
+                        notif.iconBg || 'bg-[var(--md-sys-color-primary)]/15'
                       } ${notif.iconColor || 'text-[var(--md-sys-color-primary)]'}`}
                     >
-                      <Icon className="w-5 h-5" />
+                      <span className="material-symbols-rounded text-[20px]">{iconName}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start gap-2">
-                        <h4 className={`font-bold text-sm truncate ${!notif.read && 'text-[var(--md-sys-color-on-surface)]'}`}>
+                        <h4 className="font-bold text-sm truncate text-[var(--md-sys-color-on-surface)]">
                           {notif.title}
                         </h4>
                         <span className="text-[10px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider whitespace-nowrap">

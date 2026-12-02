@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getSeasonDetails } from "@/lib/tmdb-client";
 import { canonicalEpisodeId, dedupeWatchedEpisodes, getImageUrl } from "@/lib/utils";
@@ -206,7 +205,9 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                   <div className="flex flex-col border-t border-border">
                     {loadingSeason === season.season_number && !seasonDetails ? (
                       <div className="flex flex-col items-center justify-center py-8 gap-2">
-                        <Loader2 className="w-6 h-6 animate-spin text-[var(--md-sys-color-primary)]" />
+                        <span className="material-symbols-rounded text-[24px] animate-spin text-[var(--md-sys-color-primary)]">
+                          progress_activity
+                        </span>
                         <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Loading episodes...</p>
                       </div>
                     ) : seasonDetails ? (

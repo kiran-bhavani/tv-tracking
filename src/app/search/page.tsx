@@ -101,8 +101,8 @@ function SearchContent() {
   }, [debouncedQuery, initialType, providerId, countryCode]);
 
   return (
-    <div className="min-h-screen bg-background pt-safe pb-32">
-      <div className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl px-4 py-4 border-b border-[var(--md-sys-color-outline-variant)] shadow-sm">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pt-safe pb-32">
+      <div className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 px-4 py-4">
         <div className="max-w-5xl mx-auto">
           <div className="relative flex items-center">
             <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--md-sys-color-on-surface-variant)] pointer-events-none" />

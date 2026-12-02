@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Play } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils';
 import { AnimatePresence } from 'framer-motion';
 import VideoPlayerModal from './VideoPlayerModal';

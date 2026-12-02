@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { X, Check, Dices, Film, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import { getImageUrl } from '@/lib/utils';
@@ -113,19 +112,21 @@ export default function MoviesWatchlistPage() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              data-focusable="true"
-              onClick={() => {
-                triggerHaptic('light');
-                setShowRoulette(true);
-              }}
-              aria-label="Spin Movie Roulette"
-              title="Movie Roulette"
-              className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary)] hover:text-white transition-all active:scale-95"
-            >
-              <Dices className="w-4 h-4" />
-            </button>
+            {mounted && activeMovies.length > 0 && (
+              <button
+                type="button"
+                data-focusable="true"
+                onClick={() => {
+                  triggerHaptic('light');
+                  setShowRoulette(true);
+                }}
+                aria-label="Spin Movie Roulette"
+                title="Pick a random movie to watch"
+                className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary)] hover:text-white transition-all active:scale-95"
+              >
+                <span className="material-symbols-rounded text-[19px]">casino</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -207,7 +208,7 @@ export default function MoviesWatchlistPage() {
                 return (
                   <div className="glass-panel specular-card rounded-[28px] p-8 my-4 text-center flex flex-col items-center gap-3">
                     <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
-                      <Film className="w-8 h-8" />
+                      <span className="material-symbols-rounded text-[32px]">movie</span>
                     </div>
                     <h3 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">
                       {activeTab === 'watchlist' ? 'No Active Movies!' : 'No Watched Movies Yet!'}
@@ -259,15 +260,13 @@ export default function MoviesWatchlistPage() {
                           aria-label={isMovieWatched(show.id) ? `Unmark ${show.name} as watched` : `Mark ${show.name} as watched`}
                           className={`absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-all ${
                             isMovieWatched(show.id)
-                              ? 'bg-[var(--md-sys-color-primary)]/25 border border-[var(--md-sys-color-primary)]/40 text-[var(--md-sys-color-primary)]'
-                              : 'bg-emerald-500 text-black shadow-emerald-500/30 hover:scale-110 active:scale-95'
+                              ? 'bg-[var(--md-sys-color-secondary)]/20 border border-[var(--md-sys-color-secondary)]/45 text-[var(--md-sys-color-secondary)]'
+                              : 'bg-gradient-to-tr from-[#FF5A36] to-[#FF8A3D] text-white shadow-[#FF5A36]/30 hover:scale-110 active:scale-95'
                           }`}
                         >
-                          {isMovieWatched(show.id) ? (
-                            <Check className="w-4 h-4" />
-                          ) : (
-                            <Plus className="w-4 h-4 stroke-[3]" />
-                          )}
+                          <span className="material-symbols-rounded text-[18px]">
+                            {isMovieWatched(show.id) ? 'check' : 'add'}
+                          </span>
                         </button>
                       </Link>
 
@@ -351,11 +350,9 @@ export default function MoviesWatchlistPage() {
                                         : 'bg-white/10 border-white/15 text-[var(--md-sys-color-on-surface)] hover:bg-emerald-500/20 hover:border-emerald-500/45 hover:text-emerald-400'
                                     }`}
                                   >
-                                    {isMovieWatched(show.id) ? (
-                                      <Check className="w-5 h-5 stroke-[2.5]" />
-                                    ) : (
-                                      <Plus className="w-5 h-5 stroke-[2.5]" />
-                                    )}
+                                    <span className="material-symbols-rounded text-[20px]">
+                                      {isMovieWatched(show.id) ? 'check' : 'add'}
+                                    </span>
                                   </button>
                                   <button
                                     type="button"
@@ -365,7 +362,7 @@ export default function MoviesWatchlistPage() {
                                     title="Remove from watchlist"
                                     className="hidden sm:flex w-10 h-10 bg-white/[0.06] rounded-full justify-center items-center border border-white/10 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white hover:border-rose-500 transition-all"
                                   >
-                                    <X className="w-4 h-4" />
+                                    <span className="material-symbols-rounded text-[18px]">close</span>
                                   </button>
                                 </div>
                               </div>
@@ -401,7 +398,7 @@ export default function MoviesWatchlistPage() {
               aria-label="Close"
               className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[var(--md-sys-color-on-surface)]"
             >
-              <X className="w-4 h-4" />
+              <span className="material-symbols-rounded text-[18px]">close</span>
             </button>
           </div>
 

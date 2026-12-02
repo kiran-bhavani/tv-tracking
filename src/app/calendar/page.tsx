@@ -248,16 +248,22 @@ export default function ReleaseCalendarPage() {
             <p className="text-sm font-medium">Loading release schedule...</p>
           </div>
         ) : visibleItems.length === 0 ? (
-          <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-16 px-6">
-            <div className="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--md-sys-color-surface-container)] flex items-center justify-center mb-4 mx-auto">
-              <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)] opacity-50">
-                calendar_month
-              </span>
+          <div className="px-4">
+            <div className="glass-panel specular-card rounded-[28px] p-8 my-2 text-center flex flex-col items-center gap-3">
+              <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
+                <span className="material-symbols-rounded text-[32px]">calendar_month</span>
+              </div>
+              <h3 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">No Upcoming Episodes</h3>
+              <p className="text-sm leading-relaxed max-w-sm mx-auto text-[var(--md-sys-color-on-surface-variant)]">
+                Air dates for your active shows will appear here automatically. Add trending shows to track their release schedule!
+              </p>
+              <Link
+                href="/discover"
+                className="mt-2 px-6 py-2.5 bg-gradient-to-r from-[#FF5A36] to-[#FF8A3D] text-white rounded-full font-bold text-sm shadow-lg shadow-[#FF5A36]/25 hover:brightness-110 active:scale-95 transition-all"
+              >
+                + Discover Shows
+              </Link>
             </div>
-            <h3 className="font-medium text-[var(--md-sys-color-on-surface)] mb-1">No upcoming episodes</h3>
-            <p className="text-[14px] leading-relaxed max-w-sm mx-auto">
-              No confirmed upcoming episodes for your active shows. Add more shows to your watchlist to track release dates!
-            </p>
           </div>
         ) : (
           <>

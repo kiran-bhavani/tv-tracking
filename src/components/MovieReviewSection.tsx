@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from 'react';
-import { Star, Edit3, Plus, RotateCcw } from 'lucide-react';
 import { useStore, WatchlistShow } from '@/store/useStore';
 import { AnimatePresence } from 'framer-motion';
 import MovieRatingModal from './MovieRatingModal';
@@ -18,43 +17,49 @@ export default function MovieReviewSection({ movieId, movieTitle, movieData }: M
 
   return (
     <div className="px-4 mt-6">
-      <div className="bg-[var(--md-sys-color-surface-container)] border border-border/80 rounded-2xl p-5 shadow-md relative">
+      <div className="glass-panel specular-card rounded-[22px] p-5 shadow-md relative">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg flex items-center gap-2">
             Your Movie Log
           </h3>
           <button
+            type="button"
             onClick={() => setIsModalOpen(true)}
-            className="text-xs font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10 hover:bg-[var(--md-sys-color-primary)]/20 border border-[var(--md-sys-color-primary)]/20 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5"
+            className="text-xs font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15 hover:bg-[var(--md-sys-color-primary)]/25 border border-[var(--md-sys-color-primary)]/30 px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5"
           >
-            {review ? <Edit3 className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+            <span className="material-symbols-rounded text-[15px]">{review ? 'edit' : 'add'}</span>
             {review ? 'Edit Review' : 'Add Review'}
           </button>
         </div>
 
         {review ? (
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between bg-[var(--md-sys-color-surface-container-highest)]/30 p-3 rounded-xl border border-border/40">
+            <div className="flex items-center justify-between bg-white/[0.04] p-3 rounded-2xl border border-white/10">
               {/* Star Rating Display */}
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
+                  <span
                     key={star}
-                    className={`w-4 h-4 ${
+                    className={`material-symbols-rounded text-[18px] ${
                       star <= review.rating
-                        ? 'fill-amber-400 text-amber-400'
+                        ? 'text-amber-400'
                         : 'text-[var(--md-sys-color-on-surface-variant)]/30'
                     }`}
-                  />
+                    style={star <= review.rating ? { fontVariationSettings: "'FILL' 1" } : {}}
+                  >
+                    star
+                  </span>
                 ))}
-                <span className="text-xs font-black text-[var(--md-sys-color-on-surface)] ml-1">{review.rating}/5</span>
+                <span className="text-xs font-black text-[var(--md-sys-color-on-surface)] ml-1.5 tabular-nums">
+                  {review.rating}/5
+                </span>
               </div>
 
               {/* Badges */}
               <div className="flex items-center gap-2">
                 {review.isRewatch && (
-                  <span className="text-[10px] uppercase font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10 px-2 py-0.5 rounded flex items-center gap-1">
-                    <RotateCcw className="w-3 h-3" /> Rewatch
+                  <span className="text-[10px] uppercase font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="material-symbols-rounded text-[13px]">replay</span> Rewatch
                   </span>
                 )}
                 <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">

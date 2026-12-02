@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import { Calendar, Tv } from 'lucide-react';
 import { getImageUrl, getLocalIsoDate } from '@/lib/utils';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import { useEffect, useState } from 'react';
@@ -32,13 +31,13 @@ export default function NextEpisodeCard({ nextEpisode }: NextEpisodeCardProps) {
 
   return (
     <div className="px-4 mt-6">
-      <div className="bg-[var(--md-sys-color-primary-container)]/35 border border-[var(--md-sys-color-primary)]/30 rounded-2xl p-4 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative overflow-hidden">
-        <div className="w-full sm:w-28 h-20 relative rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--md-sys-color-primary)]/20">
+      <div className="glass-panel specular-card border-[var(--md-sys-color-primary)]/30 rounded-[22px] p-4 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative overflow-hidden">
+        <div className="w-full sm:w-28 h-20 relative rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-white/10">
           {nextEpisode.still_path ? (
             <Image src={stillUrl} alt={nextEpisode.name || 'Next episode'} fill sizes="(max-width: 640px) 100vw, 112px" className="object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-[var(--md-sys-color-primary)]/10 text-[var(--md-sys-color-primary)]">
-              <Tv className="w-8 h-8" />
+              <span className="material-symbols-rounded text-[28px]">tv</span>
             </div>
           )}
           <div className="absolute top-1.5 left-1.5 bg-black/80 backdrop-blur-sm text-[10px] font-black text-white px-2 py-0.5 rounded">
@@ -49,7 +48,7 @@ export default function NextEpisodeCard({ nextEpisode }: NextEpisodeCardProps) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-black text-[var(--md-sys-color-primary)] uppercase tracking-widest bg-[var(--md-sys-color-primary)]/20 px-2 py-0.5 rounded flex items-center gap-1">
-              <Calendar className="w-3 h-3" /> Next Episode
+              <span className="material-symbols-rounded text-[13px]">calendar_month</span> Next Episode
             </span>
             <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
               {timeDistance}

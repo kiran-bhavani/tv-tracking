@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Share2 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 
 const SocialStoryModal = dynamic(() => import('./SocialStoryModal'), { ssr: false });
@@ -24,19 +23,20 @@ export default function ShareStoryButton({
   type,
   rating,
   year,
-  tagline
+  tagline,
 }: ShareStoryButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="h-14 px-4 flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] rounded-2xl flex items-center justify-center gap-2 font-bold text-sm shadow-lg hover:bg-[var(--md-sys-color-surface-container-highest)]/80 transition-all active:scale-95 border border-border"
+        className="h-14 px-4 flex-shrink-0 glass-panel text-[var(--md-sys-color-on-surface)] rounded-2xl flex items-center justify-center gap-2 font-bold text-sm hover:border-[var(--md-sys-color-primary)]/40 transition-all active:scale-95"
         aria-label="Share"
         title="Share Story Card"
       >
-        <Share2 className="w-5 h-5 text-[var(--md-sys-color-primary)]" />
+        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">share</span>
         <span>Share</span>
       </button>
 

@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import DynamicThemeProvider from '@/components/DynamicThemeProvider';
 import Link from 'next/link';
-import { Star } from 'lucide-react';
 import BackButton from '@/components/BackButton';
 import { notFound } from 'next/navigation';
 import { getShowDetails } from '@/lib/tmdb';
@@ -138,7 +137,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)]">
                 <span className="flex items-center gap-1 text-[var(--md-sys-color-primary)]">
-                  <Star className="w-4 h-4 fill-current" />
+                  <span className="material-symbols-rounded text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                   {typeof show.vote_average === 'number' ? show.vote_average.toFixed(1) : 'N/A'}
                   {imdbRating && ` • IMDb ${imdbRating}`}
                 </span>

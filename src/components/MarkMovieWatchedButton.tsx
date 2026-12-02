@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { Check, CheckCircle2 } from 'lucide-react';
 import { useStore, WatchlistShow } from '@/store/useStore';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { triggerHaptic } from '@/lib/haptics';
@@ -55,11 +54,16 @@ export default function MarkMovieWatchedButton({
       aria-pressed={isWatched}
       className={`h-14 px-5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 border ${
         isWatched
-          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/25'
-          : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] border-border hover:bg-emerald-500/15 hover:text-emerald-400 hover:border-emerald-500/40'
+          ? 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/40 hover:bg-[var(--md-sys-color-secondary)]/25'
+          : 'glass-panel text-[var(--md-sys-color-on-surface)] hover:border-[var(--md-sys-color-primary)]/40 hover:text-[var(--md-sys-color-primary)]'
       }`}
     >
-      {isWatched ? <Check className="w-5 h-5 stroke-[2.5]" /> : <CheckCircle2 className="w-5 h-5" />}
+      <span
+        className="material-symbols-rounded text-[20px]"
+        style={isWatched ? { fontVariationSettings: "'FILL' 1" } : {}}
+      >
+        {isWatched ? 'check_circle' : 'task_alt'}
+      </span>
       <span>{isWatched ? 'Watched' : 'Mark Watched'}</span>
     </button>
   );
