@@ -112,14 +112,35 @@ export default function ForYouRecommendations({ type }: ForYouRecommendationsPro
     };
   }, [cacheKey, seedIds, type]);
 
-  if (loading || recommendations.length === 0) return null;
+  if (loading) {
+    return (
+      <section className="mt-6 mb-4">
+        <div className="h-5 w-44 rounded-lg bg-[var(--bp-track-bg)] animate-pulse mb-3" />
+        <div className="flex gap-3 overflow-hidden -mx-4 px-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="w-[144px] sm:w-[164px] shrink-0 space-y-2">
+              <div className="aspect-[2/3] rounded-[18px] bg-[var(--bp-track-bg)] animate-pulse" />
+              <div className="h-3.5 w-3/4 rounded bg-[var(--bp-track-bg)] animate-pulse" />
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (recommendations.length === 0) return null;
 
   return (
     <section className="mt-6 mb-4">
-      <h2 className="text-base font-black text-[var(--md-sys-color-on-surface)] px-1 mb-3 tracking-tight">
-        Recommended For You
-      </h2>
-      <div className="flex overflow-x-auto gap-3 pb-2 hide-scrollbar -mx-1 px-1">
+      <div className="flex items-baseline justify-between mb-3">
+        <h2 className="font-display text-lg font-bold text-[var(--md-sys-color-on-surface)] tracking-tight">
+          Recommended For You
+        </h2>
+        <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
+          Based on your taste
+        </span>
+      </div>
+      <div className="flex overflow-x-auto gap-3.5 pb-2 snap-x snap-mandatory hide-scrollbar -mx-4 px-4">
         {recommendations.map((item) => (
           <ShowCard key={item.id} show={item} />
         ))}

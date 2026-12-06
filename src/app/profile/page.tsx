@@ -180,7 +180,7 @@ export default function ProfilePage() {
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-medium text-[var(--md-sys-color-on-surface)]">
+          <h2 className="font-display text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
             {user?.displayName || 'BingePulse Viewer'}
           </h2>
           <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1 flex items-center gap-2">
@@ -191,7 +191,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setShowWrappedModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-[12px] font-medium transition-colors shadow-sm hover:opacity-90"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white rounded-full text-[12px] font-bold transition-all shadow-lg shadow-[#F43F5E]/25 hover:brightness-110"
             >
               <span className="material-symbols-rounded text-[16px]">auto_awesome</span>
               <span>View My Wrapped</span>
@@ -199,7 +199,7 @@ export default function ProfilePage() {
             {user && (
               <Link
                 href={`/user/${user.uid}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-medium transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-semibold transition-colors"
               >
                 <span className="material-symbols-rounded text-[16px]">share</span>
                 <span>Public Profile</span>
@@ -207,14 +207,14 @@ export default function ProfilePage() {
             )}
             <Link
               href="/notifications"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
             >
               <span className="material-symbols-rounded text-[16px]">notifications</span>
               <span>Notifications</span>
             </Link>
             <Link
               href="/settings"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
             >
               <span className="material-symbols-rounded text-[16px]">settings</span>
               <span>Settings</span>
@@ -222,75 +222,76 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="px-4 py-8">
-          <h3 className="text-lg font-medium text-[var(--md-sys-color-on-surface)] mb-6 flex items-center gap-2">
-            <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-primary)]">
-              schedule
-            </span>
-            Time Spent Watching
-          </h3>
+        {/* Asymmetrical Bento Telemetry Grid */}
+        <div className="px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="md:col-span-7 glass-panel specular-card rounded-[26px] p-5 flex flex-col justify-between gap-4"
+          >
+            <h3 className="font-display text-base font-bold text-[var(--md-sys-color-on-surface)] flex items-center gap-2">
+              <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">
+                schedule
+              </span>
+              Time Spent Watching
+            </h3>
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
+                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{months}</span>
+                <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
+                  Months
+                </span>
+              </div>
+              <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
+                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{days}</span>
+                <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
+                  Days
+                </span>
+              </div>
+              <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
+                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-primary)] tabular-nums">{hours}</span>
+                <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
+                  Hours
+                </span>
+              </div>
+            </div>
+          </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ staggerChildren: 0.1 }}
-            className="flex justify-between items-end gap-2 text-center"
+            transition={{ delay: 0.15 }}
+            className="md:col-span-5 grid grid-cols-2 md:grid-cols-1 gap-4"
           >
-            <div className="flex-1 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] py-6 flex flex-col justify-center items-center shadow-sm">
-              <span className="text-4xl font-medium text-[var(--md-sys-color-on-surface)]">{months}</span>
-              <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium uppercase mt-1 tracking-wider">
-                Months
-              </span>
+            <div className="glass-panel specular-card rounded-[22px] p-4 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/25 flex items-center justify-center flex-shrink-0">
+                <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-primary)]">
+                  tv
+                </span>
+              </div>
+              <div>
+                <div className="font-display text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalEpisodes}</div>
+                <div className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
+                  Episodes Watched
+                </div>
+              </div>
             </div>
-            <div className="flex-1 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] py-6 flex flex-col justify-center items-center shadow-sm">
-              <span className="text-4xl font-medium text-[var(--md-sys-color-on-surface)]">{days}</span>
-              <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium uppercase mt-1 tracking-wider">
-                Days
-              </span>
-            </div>
-            <div className="flex-1 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] py-6 flex flex-col justify-center items-center shadow-sm">
-              <span className="text-4xl font-medium text-[var(--md-sys-color-primary)]">{hours}</span>
-              <span className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium uppercase mt-1 tracking-wider">
-                Hours
-              </span>
+
+            <div className="glass-panel specular-card rounded-[22px] p-4 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-secondary)]/15 border border-[var(--md-sys-color-secondary)]/25 flex items-center justify-center flex-shrink-0">
+                <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-secondary)]">
+                  movie
+                </span>
+              </div>
+              <div>
+                <div className="font-display text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalMovies}</div>
+                <div className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
+                  Movies Watched
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="px-4 py-4 grid grid-cols-2 gap-4"
-        >
-          <div className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] p-4 flex items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-secondary-container)] flex items-center justify-center flex-shrink-0">
-              <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-on-secondary-container)]">
-                tv
-              </span>
-            </div>
-            <div>
-              <div className="text-2xl font-medium text-[var(--md-sys-color-on-surface)]">{totalEpisodes}</div>
-              <div className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
-                Episodes
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] p-4 flex items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-secondary-container)] flex items-center justify-center flex-shrink-0">
-              <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-on-secondary-container)]">
-                movie
-              </span>
-            </div>
-            <div>
-              <div className="text-2xl font-medium text-[var(--md-sys-color-on-surface)]">{totalMovies}</div>
-              <div className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
-                Movies
-              </div>
-            </div>
-          </div>
-        </motion.div>
 
         <WatchDiaryAndHeatmap />
 

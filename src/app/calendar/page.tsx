@@ -158,31 +158,35 @@ export default function ReleaseCalendarPage() {
 
         <div className="flex flex-col gap-3 px-4">
           {items.map((item) => {
-            const poster = getImageUrl(item.poster_path);
+            const thumb = getImageUrl(
+              item.next_episode_to_air?.still_path || item.backdrop_path || item.poster_path,
+              'w500'
+            );
 
             return (
               <div
                 key={`${item.showId}_S${item.season}E${item.episode}`}
-                className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-4 shadow-sm flex items-center justify-between gap-4 group hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors"
+                className="glass-panel specular-card rounded-[22px] p-3.5 sm:p-4 flex items-center justify-between gap-4 group hover:border-[var(--md-sys-color-primary)]/35 transition-colors"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <Link
                     href={`/show/${item.showId}`}
-                    className="w-14 h-20 relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--md-sys-color-outline-variant)]/30"
+                    data-focusable="true"
+                    className="w-24 sm:w-32 aspect-video relative rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--bp-glass-border)]"
                   >
-                    <Image src={poster} alt={item.showName} fill sizes="56px" className="object-cover" />
+                    <Image src={thumb} alt={item.showName} fill sizes="128px" className="object-cover group-hover:scale-105 transition-transform duration-300" />
                   </Link>
 
                   <div className="flex flex-col min-w-0">
                     <Link
                       href={`/show/${item.showId}`}
-                      className="font-medium text-[var(--md-sys-color-on-surface)] text-[16px] leading-[24px] truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors"
+                      className="font-bold text-[var(--md-sys-color-on-surface)] text-sm sm:text-base leading-snug truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors"
                     >
                       {item.showName}
                     </Link>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[12px] font-bold text-[var(--md-sys-color-primary)]">
-                        S{item.season} E{item.episode}
+                      <span className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-primary)]">
+                        S{String(item.season).padStart(2, '0')} · E{String(item.episode).padStart(2, '0')}
                       </span>
                     </div>
                     <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-1 truncate">

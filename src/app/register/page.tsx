@@ -11,7 +11,8 @@ import {
   GoogleAuthProvider,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { Tv, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -66,10 +67,10 @@ export default function RegisterPage() {
     return (
       <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6">
         <div className="w-full max-w-sm mx-auto flex flex-col items-center text-center">
-          <div className="w-16 h-16 bg-[var(--md-sys-color-primary)] rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[var(--md-sys-color-primary)]/20">
-            <Tv className="w-8 h-8 text-[var(--md-sys-color-on-primary)]" />
+          <div className="mb-6 shadow-lg shadow-[#F43F5E]/20 rounded-2xl overflow-hidden">
+            <BrandMark size={64} />
           </div>
-          <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-4">Check Your Email</h1>
+          <h1 className="font-display text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] mb-4">Check Your Email</h1>
           <p className="text-[var(--md-sys-color-on-surface-variant)] mb-8">
             We sent a verification link to <span className="font-bold text-[var(--md-sys-color-on-surface)]">{email}</span>.
             Please verify your email address before logging in.
@@ -85,10 +86,10 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6 py-12">
       <div className="w-full max-w-sm mx-auto flex flex-col items-center">
-        <div className="w-16 h-16 bg-[var(--md-sys-color-primary)] rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[var(--md-sys-color-primary)]/20">
-          <Tv className="w-8 h-8 text-[var(--md-sys-color-on-primary)]" />
+        <div className="mb-6 shadow-lg shadow-[#F43F5E]/20 rounded-2xl overflow-hidden">
+          <BrandMark size={64} />
         </div>
-        <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-8">Create Account</h1>
+        <h1 className="font-display text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] mb-8">Create Account</h1>
 
         {error && (
           <div role="alert" className="w-full bg-[var(--md-sys-color-error-container)] border border-[var(--md-sys-color-error)]/40 text-[var(--md-sys-color-on-error-container)] p-3 rounded-xl text-sm mb-6 font-medium">

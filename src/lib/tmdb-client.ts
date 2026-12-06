@@ -97,6 +97,7 @@ export const getUpcomingEpisodes = async (showIds: number[]) => {
               showId: id,
               showName: data.name,
               poster_path: data.poster_path,
+              backdrop_path: data.backdrop_path,
               next_episode_to_air: data.next_episode_to_air,
             }
           : { showId: id, next_episode_to_air: null };

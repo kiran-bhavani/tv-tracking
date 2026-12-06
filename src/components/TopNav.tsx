@@ -8,10 +8,10 @@ export default function TopNav({ title = "BingePulse" }: { title?: string }) {
   const unreadCount = useStore((state) => state.notifications.filter((n) => !n.read).length);
 
   return (
-    <header className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 pt-[env(safe-area-inset-top)] px-4 py-3 flex justify-between items-center">
+    <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3 flex justify-between items-center">
       <div className="flex items-center gap-2.5 min-w-0">
-        <BrandMark size={36} className="shrink-0 shadow-sm" />
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
+        <BrandMark size={34} className="shrink-0 shadow-sm" />
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
           {title}
         </h1>
       </div>
@@ -20,7 +20,7 @@ export default function TopNav({ title = "BingePulse" }: { title?: string }) {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('bp:open-search'))}
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors"
+          className="hidden md:flex w-10 h-10 rounded-full items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors"
           title="Quick Search"
           aria-label="Quick Search"
         >
@@ -30,7 +30,7 @@ export default function TopNav({ title = "BingePulse" }: { title?: string }) {
         {/* On md+, BottomNav rail already shows Community, Notifications, and Settings */}
         <Link
           href="/community"
-          className="md:hidden w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+          className="md:hidden w-10 h-10 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
           title="Community"
           aria-label="Community"
         >
@@ -39,7 +39,7 @@ export default function TopNav({ title = "BingePulse" }: { title?: string }) {
 
         <Link
           href="/notifications"
-          className="md:hidden w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface-variant)] transition-colors relative"
+          className="md:hidden w-10 h-10 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors relative"
           title="Notifications"
           aria-label="Notifications"
         >
@@ -51,7 +51,7 @@ export default function TopNav({ title = "BingePulse" }: { title?: string }) {
 
         <Link
           href="/settings"
-          className="md:hidden w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+          className="md:hidden w-10 h-10 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
           title="Settings"
           aria-label="Settings"
         >

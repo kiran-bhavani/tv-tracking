@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
+import { Plus_Jakarta_Sans, Syne, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from '@/contexts/AuthContext';
 import BottomNav from "@/components/BottomNav";
 import OnboardingGuard from "@/components/OnboardingGuard";
@@ -10,7 +10,9 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import TVFocusProvider from "@/components/TVFocusProvider";
 import "./globals.css";
 
-const outfit = Outfit({ subsets: ["latin"], variable: '--font-outfit' });
+const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: '--font-sans' });
+const syne = Syne({ subsets: ["latin"], weight: ["600", "700", "800"], variable: '--font-display' });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: '--font-mono' });
 
 export const viewport: Viewport = {
   themeColor: [
@@ -79,7 +81,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${outfit.variable} font-sans min-h-full flex flex-col bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-surface)]`}>
+      <body className={`${plusJakarta.variable} ${syne.variable} ${jetbrainsMono.variable} font-sans min-h-full flex flex-col bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-surface)]`}>
         <AuthProvider>
           <GeoProvider>
             <OfflineBanner />

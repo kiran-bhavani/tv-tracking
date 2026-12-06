@@ -90,9 +90,10 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
             alt={show.name}
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-cover object-[50%_20%]"
             priority
           />
+          <div className="cinema-grain" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/45 to-black/30" />
           <BackButton />
         </div>
@@ -112,26 +113,26 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
             <div className="pt-8 flex flex-col justify-end pb-2 min-w-0">
               {primaryNetwork && (
-                <div className="flex items-center gap-1.5 mb-1">
+                <div className="flex items-center gap-1.5 mb-1.5">
                   {primaryNetwork.logo_path ? (
-                    <div className="h-5 w-14 relative bg-white/95 px-2 py-0.5 rounded-md shadow-sm">
+                    <div className="h-6 w-16 relative bg-white/85 backdrop-blur-md border border-[var(--bp-glass-border)] px-2 py-0.5 rounded-full shadow-sm">
                       <Image
                         src={getImageUrl(primaryNetwork.logo_path, 'w92')}
                         alt={primaryNetwork.name}
                         fill
-                        sizes="56px"
-                        className="object-contain p-0.5"
+                        sizes="64px"
+                        className="object-contain p-1"
                       />
                     </div>
                   ) : (
-                    <span className="text-[10px] uppercase font-black text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10 px-2 py-0.5 rounded border border-[var(--md-sys-color-primary)]/20">
+                    <span className="text-[10px] uppercase font-black text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10 px-2.5 py-0.5 rounded-full border border-[var(--md-sys-color-primary)]/20">
                       {primaryNetwork.name}
                     </span>
                   )}
                 </div>
               )}
 
-              <h1 className="text-2xl sm:text-3xl font-black text-[var(--md-sys-color-on-surface)] leading-tight truncate">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] leading-tight truncate">
                 {show.name}
               </h1>
 
@@ -182,18 +183,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                 </div>
               )}
 
-              <div className="px-4">
-                <MdlBadges
-                  title={show.name}
-                  originalName={show.original_name}
-                  originalLanguage={show.original_language}
-                  mediaType="tv"
-                  translationLanguages={(show.translations?.translations || []).map((t: any) => t.english_name || t.name)}
-                  keywords={show.keywords?.results || []}
-                />
-              </div>
-
-              <div className="px-4 mt-6 flex flex-wrap gap-3">
+              <div className="px-4 mt-5 flex flex-wrap gap-3">
                 <WatchlistButton
                   show={{
                     id: show.id,
@@ -235,6 +225,16 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
             <div className="lg:col-span-7">
               <OverviewText initialText={finalOverview} language={show.original_language} type="show" title={show.name} />
+              <div className="px-4">
+                <MdlBadges
+                  title={show.name}
+                  originalName={show.original_name}
+                  originalLanguage={show.original_language}
+                  mediaType="tv"
+                  translationLanguages={(show.translations?.translations || []).map((t: any) => t.english_name || t.name)}
+                  keywords={show.keywords?.results || []}
+                />
+              </div>
               <TriviaQuotesCard title={show.name} type="show" tagline={show.tagline} />
 
               <MediaGallery videos={show.videos?.results} images={show.images?.backdrops?.slice(0, 8)} />

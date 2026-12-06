@@ -133,8 +133,8 @@ export default function CommunityPage() {
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       <TopNav title="Community" />
 
-      <div className="px-4 py-2.5 border-b border-[var(--md-sys-color-outline-variant)]/50 sticky top-[64px] bg-[var(--md-sys-color-surface)]/90 backdrop-blur-md z-10 flex items-center justify-between gap-3">
-        <div className="inline-flex bg-white/[0.05] p-1 rounded-full border border-white/10">
+      <div className="px-4 py-2.5 border-b border-[var(--bp-glass-border)] sticky top-[calc(64px+env(safe-area-inset-top))] bg-[var(--bp-header-scrim)] backdrop-blur-2xl z-10 flex items-center justify-between gap-3">
+        <div className="inline-flex bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
           <button
             type="button"
             onClick={() => setTab('reviews')}

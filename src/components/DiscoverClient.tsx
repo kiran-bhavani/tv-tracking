@@ -49,13 +49,13 @@ export default function DiscoverClient({
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
-      <header className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 pt-[env(safe-area-inset-top)] px-4 py-3">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+      <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
             Discover
           </h1>
 
-          <div className="bg-white/[0.05] p-1 rounded-full flex gap-1 border border-white/10">
+          <div className="bg-[var(--bp-glass-pill)] p-1 rounded-full flex gap-1 border border-[var(--bp-glass-border)]">
             <button
               type="button"
               data-focusable="true"
@@ -85,42 +85,43 @@ export default function DiscoverClient({
           <Link
             href="/search"
             data-focusable="true"
-            className="w-full sm:w-auto sm:min-w-[240px] flex items-center gap-2.5 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-full py-2 px-4 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+            className="hidden sm:flex sm:min-w-[220px] items-center gap-2.5 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] rounded-full py-2 px-4 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
           >
             <span className="material-symbols-rounded text-[18px]">search</span>
-            <span className="text-xs sm:text-sm">Search shows, movies, actors...</span>
+            <span className="text-xs sm:text-sm">Search shows, movies...</span>
           </Link>
         </div>
       </header>
 
       <div className="max-w-7xl mx-auto">
-        {/* Featured Spotlight Hero (2027 Cinema Banner) */}
+        {/* Featured Spotlight Hero */}
         {spotlight && (
           <div className="px-4 mt-4 mb-5">
-            <div className="relative overflow-hidden rounded-[28px] glass-panel specular-card min-h-[240px] md:min-h-[320px] flex items-end shadow-2xl">
+            <div className="relative overflow-hidden rounded-[28px] glass-panel specular-card min-h-[260px] md:min-h-[360px] flex items-end shadow-2xl">
               <Image
                 src={getImageUrl(spotlight.backdrop_path || spotlight.poster_path, 'w780')}
                 alt={spotlightTitle}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 1200px"
-                className="object-cover opacity-55"
+                className="object-cover object-[50%_20%] opacity-65"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/65 to-transparent" />
+              <div className="absolute inset-0 cinema-grain pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/60 to-transparent" />
               <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#050507]/95 via-[#050507]/45 to-transparent" />
 
-              <div className="relative z-10 p-5 sm:p-7 max-w-2xl space-y-2.5">
+              <div className="relative z-10 p-5 sm:p-8 max-w-2xl space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--md-sys-color-secondary)]/20 text-[var(--md-sys-color-secondary)] border border-[var(--md-sys-color-secondary)]/30">
+                  <span className="font-mono-tech px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/55 backdrop-blur-md text-[var(--md-sys-color-secondary)] border border-white/15">
                     #1 Trending {isMovie ? 'Movie' : 'Series'}
                   </span>
                   {typeof spotlight.vote_average === 'number' && spotlight.vote_average > 0 && (
-                    <span className="text-xs font-bold tabular-nums text-amber-300">
+                    <span className="font-mono-tech text-xs font-bold text-amber-300">
                       ★ {spotlight.vote_average.toFixed(1)}
                     </span>
                   )}
                 </div>
-                <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
+                <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
                   {spotlightTitle}
                 </h2>
                 {spotlight.overview && (
@@ -154,30 +155,30 @@ export default function DiscoverClient({
 
           <section>
             <div className="px-4 mb-3 flex justify-between items-end">
-              <h2 className="text-xl font-medium text-[var(--md-sys-color-on-surface)]">
-                Global Trending {isMovie ? 'Movies' : 'Shows'}
+              <h2 className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] tracking-tight">
+                Top 10 Trending {isMovie ? 'Movies' : 'Shows'}
               </h2>
               <Link
                 href={`/search?type=${activeType}`}
-                className="text-xs text-[var(--md-sys-color-primary)] font-medium hover:underline"
+                className="text-xs text-[var(--md-sys-color-primary)] font-semibold hover:underline"
               >
                 See all
               </Link>
             </div>
-            <div className="flex overflow-x-auto gap-4 px-4 snap-x snap-mandatory hide-scrollbar">
-              {trending.slice(0, 10).map((item: any) => (
-                <ShowCard key={item.id} show={{ ...item, media_type: activeType }} featured />
+            <div className="flex overflow-x-auto gap-3.5 px-4 pb-2 snap-x snap-mandatory hide-scrollbar">
+              {trending.slice(1, 11).map((item: any, idx: number) => (
+                <ShowCard key={item.id} show={{ ...item, media_type: activeType }} rank={idx + 2} />
               ))}
             </div>
           </section>
 
           <section>
-            <div className="px-4 mb-4 flex justify-between items-end">
-              <h2 className="text-xl font-medium text-[var(--md-sys-color-on-surface)] tracking-tight">
+            <div className="px-4 mb-3 flex justify-between items-end">
+              <h2 className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] tracking-tight">
                 Popular Right Now
               </h2>
             </div>
-            <div className="flex overflow-x-auto gap-4 px-4 snap-x snap-mandatory hide-scrollbar">
+            <div className="flex overflow-x-auto gap-3.5 px-4 pb-2 snap-x snap-mandatory hide-scrollbar">
               {popular.slice(0, 10).map((item: any) => (
                 <ShowCard key={item.id} show={{ ...item, media_type: activeType }} />
               ))}
@@ -185,7 +186,9 @@ export default function DiscoverClient({
           </section>
 
           <section className="px-4">
-            <h2 className="text-xl font-medium text-[var(--md-sys-color-on-surface)] mb-4">Browse Genres</h2>
+            <h2 className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] mb-4 tracking-tight">
+              Browse Genres
+            </h2>
             <InfiniteDiscoverRows type={activeType} genres={genres} />
           </section>
         </div>

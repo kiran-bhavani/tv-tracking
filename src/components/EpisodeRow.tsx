@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { canonicalEpisodeId, findWatchedEpisode, getImageUrl } from '@/lib/utils';
 import { logActivity } from '@/lib/activity';
 import Image from 'next/image';
+import AccessibleModal from './ui/AccessibleModal';
 
 interface EpisodeRowProps {
   showId: number;
@@ -81,44 +82,51 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
 
   return (
     <>
-      <div className="group rounded-[var(--radius-xl)] p-3 sm:p-4 flex gap-3 sm:gap-4 items-center transition-colors hover:bg-[var(--md-sys-color-surface-container-highest)] border border-transparent">
+      <div className="group rounded-2xl p-2.5 sm:p-3 flex gap-3 sm:gap-4 items-center transition-colors hover:bg-[var(--bp-glass-pill)] border border-transparent hover:border-[var(--bp-glass-border)]">
         <button
           type="button"
           onClick={onClick}
-          className="flex-1 min-w-0 flex gap-3 sm:gap-4 items-center text-left focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)] rounded-[var(--radius-lg)]"
+          className="flex-1 min-w-0 flex gap-3 sm:gap-4 items-center text-left focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)] rounded-xl"
         >
-          {episode.still_path ? (
-            <div className="w-24 sm:w-32 aspect-video relative rounded-[var(--radius-md)] overflow-hidden flex-shrink-0 bg-[var(--md-sys-color-surface-container-high)] shadow-sm">
+          <div className="w-28 sm:w-36 aspect-video relative rounded-xl overflow-hidden flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--bp-glass-border)] shadow-sm">
+            {episode.still_path ? (
               <Image
                 src={getImageUrl(episode.still_path, 'w500')}
                 alt={spoilerHidden ? `Episode ${episodeNumber} still hidden` : episode.name}
                 fill
-                sizes="(max-width: 640px) 96px, 128px"
-                className={`object-cover transition-all duration-[var(--motion-duration-long2)] group-hover:scale-105 ${
+                sizes="(max-width: 640px) 112px, 144px"
+                className={`object-cover transition-all duration-500 group-hover:scale-105 ${
                   spoilerHidden ? 'blur-md scale-110 opacity-60' : ''
                 }`}
               />
-            </div>
-          ) : null}
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]/40">
+                <span className="material-symbols-rounded text-[24px]">movie</span>
+              </div>
+            )}
+            <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-bold font-mono-tech text-white border border-white/10">
+              S{String(seasonNumber).padStart(2, '0')}·E{String(episodeNumber).padStart(2, '0')}
+            </span>
+          </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-[var(--md-sys-color-on-surface)] text-[15px] sm:text-[16px] truncate">
-              {episodeNumber}. {spoilerHidden ? `Episode ${episodeNumber}` : episode.name}
+            <h4 className="font-semibold text-[var(--md-sys-color-on-surface)] text-[14px] sm:text-[15px] truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors">
+              {spoilerHidden ? `Episode ${episodeNumber}` : episode.name}
             </h4>
             <div className="flex items-center gap-2 mt-1">
               <p className="text-[12px] text-[var(--md-sys-color-primary)] font-medium">
-                {episode.air_date ? new Date(episode.air_date).toLocaleDateString() : 'TBA'}
+                {episode.air_date ? new Date(`${episode.air_date}T00:00:00`).toLocaleDateString() : 'TBA'}
               </p>
               {episode.runtime ? (
                 <>
                   <span className="w-1 h-1 rounded-full bg-[var(--md-sys-color-outline-variant)]" />
-                  <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] truncate">
-                    {episode.runtime} min
+                  <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-mono-tech truncate">
+                    {episode.runtime}m
                   </p>
                 </>
               ) : null}
             </div>
             {episode.overview && !spoilerHidden && (
-              <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-1.5 line-clamp-2 leading-relaxed">
+              <p className="text-[12px] sm:text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-1.5 line-clamp-2 leading-relaxed">
                 {episode.overview}
               </p>
             )}
@@ -153,42 +161,50 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
         </button>
       </div>
 
-      {showPrompt && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-2xl)] p-6 max-w-sm w-full border border-[var(--md-sys-color-outline-variant)]/50 shadow-sm">
-            <h3 className="text-[20px] font-medium text-[var(--md-sys-color-on-surface)] mb-2">Catch up?</h3>
-            <p className="text-[var(--md-sys-color-on-surface-variant)] text-[14px] mb-6">
-              You are about to mark episode {episodeNumber} as watched. Mark all previous episodes in this season as watched too?
-            </p>
-            <div className="flex flex-col gap-3">
-              <button
-                type="button"
-                onClick={handleCatchUp}
-                className="w-full py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-medium rounded-[var(--radius-full)] text-[14px] hover:opacity-90 transition-colors"
-              >
-                Yes, mark all previous
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPrompt(false);
-                  executeToggle();
-                }}
-                className="w-full py-3 bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] font-medium rounded-[var(--radius-full)] text-[14px] hover:opacity-90 transition-colors"
-              >
-                No, just this one
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowPrompt(false)}
-                className="w-full py-3 bg-transparent text-[var(--md-sys-color-on-surface)] font-medium rounded-[var(--radius-full)] text-[14px] hover:bg-[var(--md-sys-color-surface-container-highest)] transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
+      <AccessibleModal
+        open={showPrompt}
+        onClose={() => setShowPrompt(false)}
+        labelledBy={`catchup-title-${showId}-${seasonNumber}-${episodeNumber}`}
+        variant="dialog"
+      >
+        <div className="glass-panel rounded-[28px] p-6 max-w-sm w-full border border-[var(--bp-glass-border)] shadow-2xl">
+          <h3
+            id={`catchup-title-${showId}-${seasonNumber}-${episodeNumber}`}
+            className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] mb-2"
+          >
+            Catch up?
+          </h3>
+          <p className="text-[var(--md-sys-color-on-surface-variant)] text-sm mb-6 leading-relaxed">
+            You are about to mark episode {episodeNumber} as watched. Mark all previous episodes in this season as watched too?
+          </p>
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={handleCatchUp}
+              className="w-full py-3 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold rounded-full text-sm shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 transition-all"
+            >
+              Yes, mark all previous
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowPrompt(false);
+                executeToggle();
+              }}
+              className="w-full py-3 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] font-semibold rounded-full text-sm transition-colors"
+            >
+              No, just this one
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPrompt(false)}
+              className="w-full py-2.5 bg-transparent text-[var(--md-sys-color-on-surface-variant)] font-medium rounded-full text-sm hover:text-[var(--md-sys-color-on-surface)] transition-colors"
+            >
+              Cancel
+            </button>
           </div>
         </div>
-      )}
+      </AccessibleModal>
     </>
   );
 }

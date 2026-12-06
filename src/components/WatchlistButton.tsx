@@ -17,6 +17,7 @@ const STATUS_OPTIONS: Array<{ value: LibraryStatus; label: string }> = [
 export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   const [mounted, setMounted] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
 
   const watchlist = useStore((state) => state.watchlist);
   const libraryStatuses = useStore((state) => state.libraryStatuses);
@@ -30,7 +31,7 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
 
   if (!mounted) {
     return (
-      <div className="flex-1 min-w-[180px] h-[56px] rounded-[16px] bg-[var(--md-sys-color-surface-variant)] animate-pulse" />
+      <div className="flex-1 min-w-[180px] h-[52px] rounded-full bg-[var(--md-sys-color-surface-variant)] animate-pulse" />
     );
   }
 
@@ -38,9 +39,12 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   const currentStatus =
     libraryStatuses[getMediaKey(show.id, show.type)] ||
     (show.type === 'movie' ? 'plan_to_watch' : 'watching');
+  const currentStatusLabel =
+    STATUS_OPTIONS.find((opt) => opt.value === currentStatus)?.label || 'Watching';
 
   const toggleWatchlist = () => {
     if (isInWatchlist) {
+      setStatusMenuOpen(false);
       removeFromWatchlist(show.id, show.type);
     } else {
       addToWatchlist(show);
@@ -56,24 +60,24 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
         onMouseLeave={() => setIsHovered(false)}
         whileTap={{ scale: 0.96 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className={`flex-1 min-w-[160px] h-[56px] px-4 rounded-[16px] font-medium text-[15px] flex justify-center items-center gap-2 transition-colors shadow-md ${
+        className={`flex-1 min-w-[160px] h-[52px] px-5 rounded-full font-bold text-[14px] flex justify-center items-center gap-2 transition-all shadow-lg ${
           isInWatchlist
             ? isHovered
-              ? 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
-              : 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
-            : 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:opacity-90'
+              ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+              : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface)] border border-[var(--bp-glass-border)]'
+            : 'bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white shadow-[#F43F5E]/30 hover:brightness-110'
         }`}
         title={isInWatchlist ? "Click to remove from Watchlist" : "Click to add to Watchlist"}
       >
         {isInWatchlist ? (
           isHovered ? (
             <>
-              <span className="material-symbols-rounded">bookmark_remove</span>
+              <span className="material-symbols-rounded text-[19px]">bookmark_remove</span>
               <span>Remove</span>
             </>
           ) : (
             <>
-              <span className="material-symbols-rounded" style={{ fontVariationSettings: "'FILL' 1" }}>
+              <span className="material-symbols-rounded text-[19px] text-[var(--md-sys-color-primary)] filled">
                 bookmark_added
               </span>
               <span>In Watchlist</span>
@@ -81,29 +85,59 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
           )
         ) : (
           <>
-            <span className="material-symbols-rounded">bookmark_add</span>
+            <span className="material-symbols-rounded text-[19px]">bookmark_add</span>
             <span>Add to Watchlist</span>
           </>
         )}
       </motion.button>
 
       {isInWatchlist && (
-        <div className="relative h-[56px]">
-          <select
+        <div className="relative">
+          <button
+            type="button"
+            data-focusable="true"
             aria-label="Library status"
-            value={currentStatus}
-            onChange={(e) => setLibraryStatus(show.id, show.type, e.target.value as LibraryStatus)}
-            className="h-full pl-3.5 pr-8 rounded-[16px] bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)]/60 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] appearance-none outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] cursor-pointer"
+            aria-expanded={statusMenuOpen}
+            onClick={() => setStatusMenuOpen((prev) => !prev)}
+            className="h-[52px] pl-4 pr-3 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-          <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-on-surface-variant)] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
-            expand_more
-          </span>
+            <span>{currentStatusLabel}</span>
+            <span className={`material-symbols-rounded text-[18px] text-[var(--md-sys-color-on-surface-variant)] transition-transform ${statusMenuOpen ? 'rotate-180' : ''}`}>
+              expand_more
+            </span>
+          </button>
+
+          {statusMenuOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setStatusMenuOpen(false)}
+              />
+              <div className="absolute right-0 mt-2 w-44 rounded-2xl glass-panel border border-[var(--bp-glass-border)] shadow-2xl p-1.5 z-50">
+                {STATUS_OPTIONS.map((opt) => {
+                  const active = opt.value === currentStatus;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setLibraryStatus(show.id, show.type, opt.value);
+                        setStatusMenuOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
+                        active
+                          ? 'bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-primary)]'
+                          : 'text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-glass-pill-hover)]'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {active && <span className="material-symbols-rounded text-[15px]">check</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

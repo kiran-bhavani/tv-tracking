@@ -4,37 +4,15 @@ import { useEffect, useState } from 'react';
 import { FastAverageColor } from 'fast-average-color';
 import { useStore } from '@/store/useStore';
 
-function clearDynamicThemeTokens() {
+function clearDynamicAura() {
   if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  root.style.removeProperty('--bp-aura-color');
-  root.style.removeProperty('--md-sys-color-primary');
-  root.style.removeProperty('--md-sys-color-primary-container');
-  root.style.removeProperty('--md-sys-color-on-primary-container');
+  document.documentElement.style.removeProperty('--bp-aura-color');
 }
 
-function clampLuminanceForTheme(r: number, g: number, b: number, isDark: boolean) {
-  // Ensure extracted accent maintains crisp readability against Obsidian dark or Alabaster light
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  if (isDark && lum < 0.48) {
-    const boost = 0.56 / Math.max(lum, 0.12);
-    return {
-      r: Math.min(255, Math.round(r * boost + 36)),
-      g: Math.min(255, Math.round(g * boost + 36)),
-      b: Math.min(255, Math.round(b * boost + 36)),
-    };
-  }
-  if (!isDark && lum > 0.62) {
-    const scale = 0.45 / lum;
-    return {
-      r: Math.max(20, Math.round(r * scale)),
-      g: Math.max(20, Math.round(g * scale)),
-      b: Math.max(20, Math.round(b * scale)),
-    };
-  }
-  return { r, g, b };
-}
-
+/**
+ * Extracts a subtle ambient aura glow from poster artwork into `--bp-aura-color`
+ * while keeping all interactive UI buttons, cards, and progress bars locked to Cinema Crimson & Ice.
+ */
 export default function DynamicThemeProvider({
   imageUrl,
   children,
@@ -57,7 +35,7 @@ export default function DynamicThemeProvider({
 
   useEffect(() => {
     if (!imageUrl) {
-      clearDynamicThemeTokens();
+      clearDynamicAura();
       return;
     }
 
@@ -83,21 +61,12 @@ export default function DynamicThemeProvider({
         if (!active) return;
         const color = fac.getColor(img);
         const [rawR, rawG, rawB] = color.value;
-        const { r, g, b } = clampLuminanceForTheme(rawR, rawG, rawB, isDark);
-
-        const root = document.documentElement;
-        root.style.setProperty('--bp-aura-color', `rgba(${rawR}, ${rawG}, ${rawB}, ${isDark ? '0.28' : '0.18'})`);
-        root.style.setProperty('--md-sys-color-primary', `rgb(${r}, ${g}, ${b})`);
-        root.style.setProperty(
-          '--md-sys-color-primary-container',
-          isDark ? `rgba(${rawR}, ${rawG}, ${rawB}, 0.24)` : `rgba(${rawR}, ${rawG}, ${rawB}, 0.14)`
-        );
-        root.style.setProperty(
-          '--md-sys-color-on-primary-container',
-          isDark ? `rgb(${Math.min(255, r + 50)}, ${Math.min(255, g + 50)}, ${Math.min(255, b + 50)})` : `rgb(${r}, ${g}, ${b})`
+        document.documentElement.style.setProperty(
+          '--bp-aura-color',
+          `rgba(${rawR}, ${rawG}, ${rawB}, ${isDark ? '0.26' : '0.16'})`
         );
       } catch {
-        // Silently fall back to Liquid Obsidian Coral defaults
+        // Silently fall back to Crimson & Ice aura default
       } finally {
         if (objectUrl) {
           URL.revokeObjectURL(objectUrl);
@@ -112,7 +81,7 @@ export default function DynamicThemeProvider({
     return () => {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
-      clearDynamicThemeTokens();
+      clearDynamicAura();
     };
   }, [imageUrl, isDark]);
 

@@ -19,7 +19,7 @@ interface ShowCommentsProps {
 function CommentCard({ comment }: { comment: any }) {
   const [revealed, setRevealed] = useState(!comment.isSpoiler);
 
-  const isCritic = comment.isCritic || comment.userDisplayName?.includes('Critic') || comment.userDisplayName?.includes('Rotten Tomatoes');
+  const isCritic = Boolean(comment.isCritic);
 
   return (
     <div className={`p-4 rounded-[var(--radius-xl)] border transition-all ${isCritic ? 'bg-[var(--md-sys-color-tertiary-container)] border-[var(--md-sys-color-tertiary)]/30' : 'bg-[var(--md-sys-color-surface-container)] border-[var(--md-sys-color-outline-variant)]/80'}`}>
@@ -37,13 +37,15 @@ function CommentCard({ comment }: { comment: any }) {
           <span className="font-medium text-[14px] text-[var(--md-sys-color-on-surface)]">{comment.userDisplayName}</span>
           {isCritic && (
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] px-2 py-0.5 rounded-full border border-[var(--md-sys-color-tertiary)]/40">
-              <span className="material-symbols-rounded text-[12px]">verified</span> Top Critic
+              <span className="material-symbols-rounded text-[12px]">verified</span> Critic
             </span>
           )}
         </div>
-        <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
-          {comment.timestamp ? (typeof comment.timestamp.toDate === 'function' ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true }) : 'recently') : 'just now'}
-        </span>
+        {comment.timestamp && typeof comment.timestamp.toDate === 'function' && (
+          <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+            {formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true })}
+          </span>
+        )}
       </div>
 
       <div className={`relative transition-all ${!revealed ? 'cursor-pointer' : ''}`} onClick={() => !revealed && setRevealed(true)}>

@@ -456,26 +456,6 @@ export default function SettingsPage() {
     }
   };
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-[var(--md-sys-color-background)] flex items-center justify-center">
-        <div className="text-center p-8">
-          <div className="w-16 h-16 rounded-[var(--radius-xl)] bg-[var(--md-sys-color-surface-container)] flex items-center justify-center mb-4 mx-auto border border-[var(--md-sys-color-outline-variant)]">
-            <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)]">settings</span>
-          </div>
-          <p className="text-[var(--md-sys-color-on-surface-variant)] mb-5 text-[14px]">Sign in to access settings.</p>
-          <button
-            type="button"
-            onClick={() => router.push('/login')}
-            className="px-8 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-[var(--radius-full)] font-medium text-[14px] hover:opacity-90 transition-opacity"
-          >
-            Sign In
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-16">
       {/* Ambient glow */}
@@ -487,55 +467,75 @@ export default function SettingsPage() {
       </AnimatePresence>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[var(--md-sys-color-background)]/85 backdrop-blur-xl border-b border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-center gap-3">
+      <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3 flex items-center gap-3">
         <button
           type="button"
           onClick={() => router.back()}
-          className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-all active:scale-95"
+          className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-glass-pill-hover)] transition-all active:scale-95"
           aria-label="Go back"
           title="Go back"
         >
           <span className="material-symbols-rounded text-[24px]">arrow_back</span>
         </button>
-        <h1 className="text-[22px] font-medium tracking-tight text-[var(--md-sys-color-on-surface)]">Settings</h1>
+        <h1 className="font-display text-[22px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">Settings</h1>
       </header>
 
       <div className="px-4 pt-4 max-w-lg mx-auto space-y-6">
 
-        {/* ── Profile Card ──────────────────────────────────── */}
-        <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-2xl)] p-5 flex items-center gap-4 shadow-sm">
-          <div className="relative w-16 h-16 rounded-full overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 flex items-center justify-center border border-[var(--md-sys-color-outline-variant)]">
-            {user.photoURL ? (
-              <Image src={user.photoURL} alt="Profile avatar" fill sizes="64px" className="object-cover" />
-            ) : (
-              <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="font-medium text-[var(--md-sys-color-on-surface)] text-[18px] leading-tight truncate">
-              {user.displayName || 'BingePulse Member'}
-            </h2>
-            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] truncate mt-0.5">{user.email}</p>
-            <div className="flex items-center gap-1.5 mt-2">
-              <div className="w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)] animate-pulse" />
-              <span className="text-[12px] font-medium text-[var(--md-sys-color-primary)]">Active</span>
+        {/* ── Profile / Sync Card ────────────────────────────── */}
+        {user ? (
+          <>
+            <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-2xl)] p-5 flex items-center gap-4 shadow-sm">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 flex items-center justify-center border border-[var(--md-sys-color-outline-variant)]">
+                {user.photoURL ? (
+                  <Image src={user.photoURL} alt="Profile avatar" fill sizes="64px" className="object-cover" />
+                ) : (
+                  <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="font-medium text-[var(--md-sys-color-on-surface)] text-[18px] leading-tight truncate">
+                  {user.displayName || 'BingePulse Member'}
+                </h2>
+                <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] truncate mt-0.5">{user.email}</p>
+                <div className="flex items-center gap-1.5 mt-2">
+                  <div className="w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)] animate-pulse" />
+                  <span className="text-[12px] font-medium text-[var(--md-sys-color-primary)]">Cloud Sync Active</span>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* ── Account ───────────────────────────────────────── */}
-        <div>
-          <SectionLabel label="Account" />
-          <Card>
-            <SettingRow
-              icon="logout"
-              iconBg="bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]"
-              label="Sign Out"
-              subtitle="You'll need to log back in"
-              onClick={handleSignOut}
-            />
-          </Card>
-        </div>
+            {/* ── Account ───────────────────────────────────────── */}
+            <div>
+              <SectionLabel label="Account" />
+              <Card>
+                <SettingRow
+                  icon="logout"
+                  iconBg="bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]"
+                  label="Sign Out"
+                  subtitle="You'll need to log back in"
+                  onClick={handleSignOut}
+                />
+              </Card>
+            </div>
+          </>
+        ) : (
+          <div className="glass-panel specular-card rounded-[24px] p-5 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="font-display font-bold text-base text-[var(--md-sys-color-on-surface)]">Guest Mode</h2>
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-0.5">
+                Preferences are saved locally. Sign in to sync across devices.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push('/login')}
+              className="shrink-0 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold text-xs shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 transition-all"
+            >
+              Sign In
+            </button>
+          </div>
+        )}
 
         {/* ── Preferences ───────────────────────────────────── */}
         <div>
@@ -748,20 +748,22 @@ export default function SettingsPage() {
         </div>
 
         {/* ── Danger Zone ────────────────────────────────────── */}
-        <div>
-          <SectionLabel label="Danger Zone" />
-          <Card>
-            <SettingRow
-              icon={deleting ? 'sync' : 'delete'}
-              iconBg="bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)]"
-              label="Delete Account"
-              subtitle="Permanently erase all data"
-              onClick={() => setShowConfirm(true)}
-              destructive
-              disabled={deleting}
-            />
-          </Card>
-        </div>
+        {user && (
+          <div>
+            <SectionLabel label="Danger Zone" />
+            <Card>
+              <SettingRow
+                icon={deleting ? 'sync' : 'delete'}
+                iconBg="bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)]"
+                label="Delete Account"
+                subtitle="Permanently erase all data"
+                onClick={() => setShowConfirm(true)}
+                destructive
+                disabled={deleting}
+              />
+            </Card>
+          </div>
+        )}
 
         {/* Footer & Attributions */}
         <div className="pt-6 pb-12 flex flex-col items-center gap-6">

@@ -16,55 +16,65 @@ interface ShowCardProps {
     overview?: string;
   };
   featured?: boolean;
+  rank?: number;
   className?: string;
 }
 
-export default function ShowCard({ show, className = '' }: ShowCardProps) {
-  const imageUrl = getImageUrl(show.poster_path || '');
-  const displayName = show.name || show.title;
+export default function ShowCard({ show, rank, className = '' }: ShowCardProps) {
+  const imageUrl = getImageUrl(show.poster_path || '', 'w342');
+  const displayName = show.name || show.title || 'Untitled';
   const isMovie = show.media_type === 'movie' || show.type === 'movie' || !!show.title;
   const linkPath = isMovie ? `/movie/${show.id}` : `/show/${show.id}`;
-  
+
   const releaseDate = show.first_air_date || show.release_date;
-  const year = releaseDate ? new Date(releaseDate).getFullYear() : null;
+  const parsedYear = releaseDate ? new Date(releaseDate).getFullYear() : null;
+  const year = parsedYear && !Number.isNaN(parsedYear) ? parsedYear : null;
+  const rating = typeof show.vote_average === 'number' && show.vote_average > 0 ? show.vote_average.toFixed(1) : null;
 
   return (
-    <Link 
-      href={linkPath} 
-      className={`block flex-shrink-0 relative rounded-[var(--radius-lg)] overflow-hidden aspect-[2/3] snap-center bg-[var(--md-sys-color-surface-container-low)] shadow-md hover:shadow-lg transition-shadow group border border-[var(--md-sys-color-outline-variant)]/30 ${className || 'w-[140px] sm:w-[160px]'}`}
+    <Link
+      href={linkPath}
+      data-focusable="true"
+      className={`group flex flex-col flex-shrink-0 snap-start active:scale-[0.98] transition-transform ${
+        className || 'w-[144px] sm:w-[164px]'
+      }`}
     >
-      <Image
-        src={imageUrl}
-        alt={displayName || 'Unknown'}
-        fill
-        className="object-cover transition-transform duration-500 group-hover:scale-105"
-        sizes="(max-width: 640px) 160px, 176px"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-3">
-        <h3 className="font-medium text-white text-[14px] leading-[20px] drop-shadow-md line-clamp-2 mb-1">
+      {/* Pure-Art 2:3 Poster Frame */}
+      <div className="relative w-full aspect-[2/3] rounded-[18px] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] specular-card shadow-md group-hover:shadow-xl transition-all">
+        <Image
+          src={imageUrl}
+          alt={displayName}
+          fill
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          sizes="(max-width: 640px) 150px, 180px"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity" />
+
+        {typeof rank === 'number' && (
+          <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 font-display font-extrabold text-xs text-white shadow">
+            #{rank}
+          </div>
+        )}
+
+        {rating && (
+          <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-bold text-amber-300 flex items-center gap-0.5">
+            <span className="material-symbols-rounded text-[11px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+              star
+            </span>
+            {rating}
+          </div>
+        )}
+      </div>
+
+      {/* Clean Metadata Below Artwork */}
+      <div className="pt-2 px-0.5 min-w-0">
+        <h3 className="font-semibold text-[13px] leading-snug text-[var(--md-sys-color-on-surface)] line-clamp-1 group-hover:text-[var(--md-sys-color-primary)] transition-colors">
           {displayName}
         </h3>
-        
-        <div className="flex flex-wrap items-center gap-1.5 mb-2">
-          {year && (
-            <span className="text-[11px] font-medium text-white/90 bg-white/20 px-1.5 py-0.5 rounded-[4px]">
-              {year}
-            </span>
-          )}
-          <span className="text-[11px] font-medium text-white/90 bg-white/20 px-1.5 py-0.5 rounded-[4px] uppercase">
-            {isMovie ? 'Movie' : 'TV'}
-          </span>
-          <span className="text-[var(--md-sys-color-primary)] font-bold drop-shadow-md text-[12px] ml-auto flex items-center gap-0.5">
-            <span className="material-symbols-rounded text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-            {show.vote_average?.toFixed(1) || 'N/A'}
-          </span>
-        </div>
-        
-        {show.overview && (
-          <p className="text-[11px] text-white/70 line-clamp-2 leading-[16px]">
-            {show.overview}
-          </p>
-        )}
+        <p className="font-mono-tech text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-0.5 truncate">
+          {year ? `${year} · ` : ''}
+          {isMovie ? 'Movie' : 'Series'}
+        </p>
       </div>
     </Link>
   );

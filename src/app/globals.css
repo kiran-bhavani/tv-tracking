@@ -64,12 +64,19 @@
   --motion-duration-long1: 450ms;
   --motion-duration-long2: 500ms;
 
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
   color-scheme: light dark;
-  --bp-aura-color: light-dark(rgba(225, 29, 72, 0.16), rgba(244, 63, 94, 0.22));
+  --bp-aura-color: light-dark(rgba(225, 29, 72, 0.16), rgba(244, 63, 94, 0.24));
+  --bp-glass-pill: light-dark(rgb(15 17 23 / 0.06), rgb(255 255 255 / 0.07));
+  --bp-glass-pill-hover: light-dark(rgb(15 17 23 / 0.11), rgb(255 255 255 / 0.13));
+  --bp-glass-border: light-dark(rgb(15 17 23 / 0.11), rgb(255 255 255 / 0.11));
+  --bp-track-bg: light-dark(rgb(15 17 23 / 0.10), rgb(255 255 255 / 0.12));
+  --bp-header-scrim: light-dark(rgb(246 247 250 / 0.88), rgb(5 5 7 / 0.86));
   --md-sys-color-primary: light-dark(#E11D48, #F43F5E);
   --md-sys-color-on-primary: light-dark(#FFFFFF, #FFFFFF);
   --md-sys-color-primary-container: light-dark(#FFE4E8, #3D101B);
@@ -146,7 +153,7 @@ body {
 
 @media (min-width: 1280px) {
   body:has(nav[aria-label="Primary"]) {
-    padding-left: 14.5rem;
+    padding-left: 13.75rem;
   }
 }
 
@@ -169,28 +176,41 @@ body {
 
 /* ── 2027 Liquid Glass & Specular Surfaces ───────────────────────────────────── */
 .glass-panel {
-  background: light-dark(rgb(255 255 255 / 0.8), rgb(18 20 28 / 0.68));
+  background: light-dark(rgb(255 255 255 / 0.84), rgb(18 20 28 / 0.72));
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid light-dark(rgb(15 17 23 / 0.08), rgb(255 255 255 / 0.09));
+  border: 1px solid var(--bp-glass-border);
   box-shadow:
-    0 16px 36px -14px rgb(0 0 0 / 0.45),
-    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08));
+    0 16px 36px -14px light-dark(rgb(15 17 23 / 0.12), rgb(0 0 0 / 0.48)),
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.08));
 }
 
 .glass-dock {
-  background: light-dark(rgb(255 255 255 / 0.86), rgb(16 18 25 / 0.78));
+  background: light-dark(rgb(255 255 255 / 0.90), rgb(14 16 23 / 0.84));
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid light-dark(rgb(15 17 23 / 0.09), rgb(255 255 255 / 0.11));
+  border: 1px solid var(--bp-glass-border);
   box-shadow:
-    0 20px 44px -12px rgb(0 0 0 / 0.55),
-    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.12));
+    0 20px 44px -12px light-dark(rgb(15 17 23 / 0.16), rgb(0 0 0 / 0.6)),
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.12));
 }
 
 .specular-card {
-  border: 1px solid light-dark(rgb(15 17 23 / 0.08), rgb(255 255 255 / 0.08));
-  box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.06));
+  border: 1px solid var(--bp-glass-border);
+  box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cinema-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
 .aura-glow {

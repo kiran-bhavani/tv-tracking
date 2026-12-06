@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import { Play, Film } from 'lucide-react';
 import { getImageUrl } from '@/lib/utils';
 import { cacheManager } from '@/lib/cache';
 
@@ -52,15 +51,16 @@ const TRAILERS_CACHE_KEY = 'trending_trailers_v2';
 const TRAILERS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 export default function TrendingTrailersCarousel() {
-  const [trailers, setTrailers] = useState<any[]>(() => {
-    return cacheManager.get<any[]>(TRAILERS_CACHE_KEY) || FALLBACK_TRAILERS;
-  });
+  const [trailers, setTrailers] = useState<any[]>(FALLBACK_TRAILERS);
   const [selectedVideo, setSelectedVideo] = useState<{ key: string; title: string } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
     const cached = cacheManager.get<any[]>(TRAILERS_CACHE_KEY);
-    if (cached && cached.length > 0) return;
+    if (cached && cached.length > 0) {
+      setTrailers(cached);
+      return;
+    }
 
     async function loadTrailers() {
       try {
@@ -120,8 +120,9 @@ export default function TrendingTrailersCarousel() {
   return (
     <div className="flex flex-col gap-3 my-4">
       <div className="px-4 flex items-center justify-between">
-        <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-base flex items-center gap-1.5">
-          <Film className="w-4 h-4 text-[var(--md-sys-color-primary)]" /> Trending Trailers & Clips
+        <h3 className="font-display font-bold text-[var(--md-sys-color-on-surface)] text-lg flex items-center gap-1.5">
+          <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">movie</span>
+          Trending Trailers & Clips
         </h3>
         <span className="text-[10px] font-black text-[var(--md-sys-color-primary)] uppercase tracking-wider bg-[var(--md-sys-color-primary)]/15 px-2 py-0.5 rounded-full border border-[var(--md-sys-color-primary)]/20">
           HD Videos
@@ -153,8 +154,10 @@ export default function TrendingTrailersCarousel() {
 
             {/* Play Button Overlay */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-primary)]/90 text-[var(--md-sys-color-on-primary)] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                <Play className="w-6 h-6 fill-current ml-0.5" />
+              <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-primary)]/90 text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                <span className="material-symbols-rounded text-[28px] ml-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  play_arrow
+                </span>
               </div>
             </div>
 

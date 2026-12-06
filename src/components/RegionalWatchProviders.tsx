@@ -100,16 +100,23 @@ export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }
           const isMine = myProviders.includes(p.provider_id);
           if (editing) {
             return (
-              <button
+                <button
                 key={p.provider_id}
                 type="button"
                 onClick={() => toggleMyProvider(p.provider_id)}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold flex-shrink-0 border transition-colors flex items-center gap-1.5 ${
+                className={`pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold flex-shrink-0 border transition-colors flex items-center gap-2 ${
                   isMine
                     ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] border-[var(--md-sys-color-primary)]'
-                    : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)]'
+                    : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface)] border-[var(--bp-glass-border)]'
                 }`}
               >
+                {p.logo_path && (
+                  <img
+                    src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
+                    alt=""
+                    className="w-5 h-5 rounded-full object-cover"
+                  />
+                )}
                 <span>{isMine ? '✓' : '+'}</span>
                 {p.provider_name}
               </button>
@@ -120,12 +127,20 @@ export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }
             <Link
               key={p.provider_id}
               href={`/search?provider=${p.provider_id}&providerName=${encodeURIComponent(p.provider_name)}&type=${isMovie ? 'movie' : 'tv'}`}
-              className={`px-3.5 py-2 border text-xs font-bold rounded-full flex-shrink-0 transition-colors ${
+              data-focusable="true"
+              className={`pl-2 pr-3.5 py-1.5 border text-xs font-bold rounded-full flex-shrink-0 transition-colors flex items-center gap-2 ${
                 isMine
                   ? 'bg-[var(--md-sys-color-primary-container)] border-[var(--md-sys-color-primary)]/40 text-[var(--md-sys-color-on-primary-container)]'
-                  : 'bg-[var(--md-sys-color-surface-container)] hover:bg-[var(--md-sys-color-primary)]/15 border-border hover:border-[var(--md-sys-color-primary)]/30 text-[var(--md-sys-color-on-surface)]'
+                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)]'
               }`}
             >
+              {p.logo_path && (
+                <img
+                  src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
+                  alt=""
+                  className="w-5 h-5 rounded-full object-cover"
+                />
+              )}
               {p.provider_name}
             </Link>
           );

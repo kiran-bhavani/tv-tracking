@@ -56,7 +56,7 @@ export default function OverviewText({
 
   return (
     <div className="px-4 mt-8">
-      <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] mb-2 flex items-center gap-2">
+      <h3 className="font-display text-lg font-bold text-[var(--md-sys-color-on-surface)] mb-2 flex items-center gap-2">
         Overview
         {generatedSource === 'ai' && <span className="text-[10px] bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] px-1.5 py-0.5 rounded flex items-center gap-1"><Sparkles className="w-3 h-3"/> AI Generated</span>}
         {generatedSource === 'wikipedia' && <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded flex items-center gap-1"><BookOpen className="w-3 h-3"/> Wikipedia</span>}
@@ -68,7 +68,7 @@ export default function OverviewText({
           <button 
             onClick={handleGenerate}
             disabled={generating}
-            className="bg-[var(--md-sys-color-primary)] text-background font-bold text-sm px-4 py-2 rounded-full flex items-center gap-2 hover:bg-[var(--md-sys-color-primary)]/90 transition-colors disabled:opacity-50"
+            className="bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold text-sm px-4 py-2 rounded-full flex items-center gap-2 hover:bg-[var(--md-sys-color-primary)]/90 transition-colors disabled:opacity-50"
           >
             {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {generating ? "Searching the web & AI..." : "Generate Overview"}

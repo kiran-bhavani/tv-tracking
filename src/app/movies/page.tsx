@@ -71,10 +71,10 @@ export default function MoviesWatchlistPage() {
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
       {/* Single Clean 2027 Glass Header */}
-      <header className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
               Movies
             </h1>
             {mounted && (
@@ -84,7 +84,7 @@ export default function MoviesWatchlistPage() {
             )}
           </div>
 
-          <div className="hidden md:flex items-center bg-white/[0.04] p-1 rounded-full border border-white/10">
+          <div className="hidden md:flex items-center bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
             <button
               type="button"
               data-focusable="true"
@@ -136,10 +136,10 @@ export default function MoviesWatchlistPage() {
                 window.dispatchEvent(new CustomEvent('bp:open-search'));
               }}
               aria-label="Quick Search"
-              className="flex items-center gap-1.5 h-10 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+              className="hidden sm:flex items-center gap-1.5 h-10 px-3 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors"
             >
               <span className="material-symbols-rounded text-[18px]">search</span>
-              <span className="hidden sm:inline">Search...</span>
+              <span>Search...</span>
             </button>
 
             <button
@@ -150,7 +150,7 @@ export default function MoviesWatchlistPage() {
                 setFilterSheetOpen(true);
               }}
               aria-label="Filter & View options"
-              className="relative h-10 px-3 rounded-full flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors"
+              className="relative h-10 px-3 rounded-full flex items-center gap-1.5 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-xs font-semibold text-[var(--md-sys-color-on-surface)] transition-colors"
             >
               <span className="material-symbols-rounded text-[18px]">tune</span>
               <span className="hidden sm:inline">Filter</span>
@@ -163,7 +163,7 @@ export default function MoviesWatchlistPage() {
 
         {/* Mobile Always-Visible To Watch | Watched Tabs */}
         <div className="md:hidden px-4 pb-2.5">
-          <div className="grid grid-cols-2 bg-white/[0.04] p-1 rounded-full border border-white/10">
+          <div className="grid grid-cols-2 bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
             <button
               type="button"
               onClick={() => setActiveTab('watchlist')}
@@ -190,15 +190,18 @@ export default function MoviesWatchlistPage() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-4">
+      <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-5">
         {!mounted ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 py-4">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-32 rounded-[22px] bg-[var(--md-sys-color-surface-container)] animate-pulse"
-              />
-            ))}
+          <div className="flex flex-col gap-5 py-2">
+            <div className="h-[260px] sm:h-[320px] rounded-[28px] bg-[var(--md-sys-color-surface-container)] animate-pulse" />
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div
+                  key={i}
+                  className="aspect-[2/3] rounded-2xl bg-[var(--md-sys-color-surface-container)] animate-pulse"
+                />
+              ))}
+            </div>
           </div>
         ) : (
           <>
@@ -229,9 +232,82 @@ export default function MoviesWatchlistPage() {
                 );
               }
 
-              return viewMode === 'grid' ? (
+              const heroPick = activeTab === 'watchlist' ? currentList[0] : null;
+              const remainingList = heroPick ? currentList.slice(1) : currentList;
+
+              return (
+                <div className="flex flex-col gap-6">
+                  {heroPick && (
+                    <section className="relative rounded-[28px] overflow-hidden border border-[var(--bp-glass-border)] shadow-2xl min-h-[270px] sm:min-h-[330px] flex flex-col justify-end group">
+                      <Image
+                        src={getImageUrl(heroPick.backdrop_path || heroPick.poster_path, 'original')}
+                        alt={heroPick.name}
+                        fill
+                        priority
+                        sizes="(max-width: 1280px) 100vw, 1200px"
+                        className="object-cover object-[50%_20%] group-hover:scale-[1.03] transition-transform duration-700"
+                      />
+                      <div className="cinema-grain" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/60 to-[#050507]/20" />
+
+                      <div className="relative z-10 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div className="flex flex-col gap-2 max-w-xl">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#F43F5E]/25 to-[#FB7185]/25 border border-[#FB7185]/40 text-[#FB7185] text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-md">
+                              <span className="material-symbols-rounded text-[13px] filled">movie</span>
+                              Tonight&apos;s Pick
+                            </span>
+                            {heroPick.runtime ? (
+                              <span className="font-mono-tech text-[11px] font-bold text-white/75">
+                                {heroPick.runtime}m
+                              </span>
+                            ) : null}
+                          </div>
+                          <Link href={`/movie/${heroPick.id}`} data-focusable="true">
+                            <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-[1.05] hover:text-[#FB7185] transition-colors">
+                              {heroPick.name}
+                            </h2>
+                          </Link>
+                          {heroPick.genres && heroPick.genres.length > 0 && (
+                            <p className="text-xs sm:text-sm text-white/75 line-clamp-1 leading-relaxed">
+                              {heroPick.genres.slice(0, 3).map((g) => g.name).join(' · ')}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <button
+                            type="button"
+                            data-focusable="true"
+                            onClick={() => handleToggleWatched(heroPick)}
+                            className="flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#F43F5E]/30 hover:brightness-110 active:scale-95 transition-all"
+                          >
+                            <span className="material-symbols-rounded text-[18px]">check_circle</span>
+                            Mark Watched
+                          </button>
+                          {activeMovies.length > 1 && (
+                            <button
+                              type="button"
+                              data-focusable="true"
+                              onClick={() => {
+                                triggerHaptic('light');
+                                setShowRoulette(true);
+                              }}
+                              className="flex items-center gap-1.5 px-4 py-3 rounded-full bg-black/50 hover:bg-black/70 border border-white/20 text-white font-semibold text-xs sm:text-sm backdrop-blur-md active:scale-95 transition-all"
+                            >
+                              <span className="material-symbols-rounded text-[18px]">casino</span>
+                              Spin Pick
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {remainingList.length > 0 && (
+                    viewMode === 'grid' ? (
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 2xl:grid-cols-7 gap-3">
-                  {currentList.map((show) => (
+                  {remainingList.map((show) => (
                     <div
                       key={show.id}
                       className="group relative flex flex-col rounded-2xl overflow-hidden glass-panel specular-card shadow-lg"
@@ -284,7 +360,7 @@ export default function MoviesWatchlistPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   <AnimatePresence>
-                    {currentList.map((show) => (
+                    {remainingList.map((show) => (
                       <motion.div
                         key={show.id}
                         layout
@@ -347,7 +423,7 @@ export default function MoviesWatchlistPage() {
                                     className={`w-10 h-10 rounded-full flex justify-center items-center border transition-all active:scale-95 ${
                                       isMovieWatched(show.id)
                                         ? 'bg-[var(--md-sys-color-primary)]/15 border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)]'
-                                        : 'bg-white/10 border-white/15 text-[var(--md-sys-color-on-surface)] hover:bg-emerald-500/20 hover:border-emerald-500/45 hover:text-emerald-400'
+                                        : 'bg-[var(--bp-glass-pill)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] hover:bg-emerald-500/20 hover:border-emerald-500/45 hover:text-emerald-400'
                                     }`}
                                   >
                                     <span className="material-symbols-rounded text-[20px]">
@@ -360,7 +436,7 @@ export default function MoviesWatchlistPage() {
                                     onClick={() => removeFromWatchlist(show.id, 'movie')}
                                     aria-label={`Remove ${show.name} from watchlist`}
                                     title="Remove from watchlist"
-                                    className="hidden sm:flex w-10 h-10 bg-white/[0.06] rounded-full justify-center items-center border border-white/10 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white hover:border-rose-500 transition-all"
+                                    className="hidden sm:flex w-10 h-10 bg-[var(--bp-glass-pill)] rounded-full justify-center items-center border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white hover:border-rose-500 transition-all"
                                   >
                                     <span className="material-symbols-rounded text-[18px]">close</span>
                                   </button>
@@ -372,6 +448,8 @@ export default function MoviesWatchlistPage() {
                       </motion.div>
                     ))}
                   </AnimatePresence>
+                </div>
+                  ))}
                 </div>
               );
             })()}

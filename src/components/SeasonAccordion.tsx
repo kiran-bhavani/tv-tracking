@@ -10,7 +10,6 @@ import EpisodeRow from "./EpisodeRow";
 import { useStore, WatchedEpisode } from "@/store/useStore";
 
 const EpisodeDetailsModal = dynamic(() => import("./EpisodeDetailsModal"), { ssr: false });
-import { cacheManager } from "@/lib/cache";
 
 interface SeasonAccordionProps {
   showId: number;
@@ -34,16 +33,12 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
   const sortedSeasons = [...regularSeasons, ...specialSeasons];
 
   const fetchSeason = async (seasonNumber: number) => {
-    const cacheKey = `season_${showId}_${seasonNumber}`;
     setLoadingSeason(seasonNumber);
     setSeasonErrors((prev) => ({ ...prev, [seasonNumber]: false }));
 
     try {
       const data = await getSeasonDetails(showId, seasonNumber);
       setSeasonDataCache((prev) => ({ ...prev, [seasonNumber]: data }));
-      if (data && Array.isArray(data.episodes) && data.episodes.length > 0) {
-        cacheManager.set(cacheKey, data);
-      }
     } catch (error) {
       console.error(`Failed to fetch season ${seasonNumber} details:`, error);
       setSeasonErrors((prev) => ({ ...prev, [seasonNumber]: true }));
@@ -62,14 +57,7 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
 
     const existing = seasonDataCache[seasonNumber];
     if (!existing || !Array.isArray(existing.episodes)) {
-      const cacheKey = `season_${showId}_${seasonNumber}`;
-      const cached = cacheManager.get<any>(cacheKey);
-
-      if (cached && Array.isArray(cached.episodes) && cached.episodes.length > 0) {
-        setSeasonDataCache((prev) => ({ ...prev, [seasonNumber]: cached }));
-      } else {
-        await fetchSeason(seasonNumber);
-      }
+      await fetchSeason(seasonNumber);
     }
   };
 
@@ -79,21 +67,11 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
     const runMarkWatched = async () => {
       let episodes = seasonDataCache[seasonNumber]?.episodes;
       if (!episodes || !Array.isArray(episodes)) {
-        const cacheKey = `season_${showId}_${seasonNumber}`;
-        const cached = cacheManager.get<any>(cacheKey);
-
         let data;
-        if (cached && Array.isArray(cached.episodes)) {
-          data = cached;
-        } else {
-          try {
-            data = await getSeasonDetails(showId, seasonNumber);
-            if (data && Array.isArray(data.episodes)) {
-              cacheManager.set(cacheKey, data);
-            }
-          } catch {
-            data = null;
-          }
+        try {
+          data = await getSeasonDetails(showId, seasonNumber);
+        } catch {
+          data = null;
         }
 
         if (data && Array.isArray(data.episodes)) {
@@ -204,11 +182,16 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                 >
                   <div className="flex flex-col border-t border-border">
                     {loadingSeason === season.season_number && !seasonDetails ? (
-                      <div className="flex flex-col items-center justify-center py-8 gap-2">
-                        <span className="material-symbols-rounded text-[24px] animate-spin text-[var(--md-sys-color-primary)]">
-                          progress_activity
-                        </span>
-                        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">Loading episodes...</p>
+                      <div className="p-4 flex flex-col gap-3">
+                        {[1, 2, 3].map((i) => (
+                          <div key={i} className="flex gap-3 sm:gap-4 items-center p-2">
+                            <div className="w-28 sm:w-36 aspect-video rounded-xl bg-[var(--md-sys-color-surface-container-highest)] animate-pulse shrink-0" />
+                            <div className="flex-1 flex flex-col gap-2">
+                              <div className="h-4 w-2/3 rounded-md bg-[var(--md-sys-color-surface-container-highest)] animate-pulse" />
+                              <div className="h-3 w-1/3 rounded-md bg-[var(--md-sys-color-surface-container-highest)] animate-pulse" />
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     ) : seasonDetails ? (
                       <>

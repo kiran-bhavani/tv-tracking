@@ -77,9 +77,10 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
             alt={movie.title}
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-cover object-[50%_20%]"
             priority
           />
+          <div className="cinema-grain" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/45 to-black/30" />
           <BackButton />
         </div>
@@ -98,7 +99,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
             </div>
 
             <div className="pt-8 flex flex-col justify-end pb-2 min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-black text-[var(--md-sys-color-on-surface)] leading-tight truncate">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] leading-tight truncate">
                 {movie.title}
               </h1>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)]">
@@ -143,18 +144,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                 </div>
               )}
 
-              <div className="px-4">
-                <MdlBadges
-                  title={movie.title}
-                  originalName={movie.original_title}
-                  originalLanguage={movie.original_language}
-                  mediaType="movie"
-                  translationLanguages={(movie.translations?.translations || []).map((t: any) => t.english_name || t.name)}
-                  keywords={movie.keywords?.keywords || []}
-                />
-              </div>
-
-              <div className="px-4 mt-6 flex flex-wrap gap-3">
+              <div className="px-4 mt-5 flex flex-wrap gap-3">
                 <WatchlistButton
                   show={{
                     id: movie.id,
@@ -196,6 +186,17 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
               </div>
 
               <ShowProgress showId={movie.id} totalEpisodes={1} mediaType="movie" />
+
+              <div className="px-4">
+                <MdlBadges
+                  title={movie.title}
+                  originalName={movie.original_title}
+                  originalLanguage={movie.original_language}
+                  mediaType="movie"
+                  translationLanguages={(movie.translations?.translations || []).map((t: any) => t.english_name || t.name)}
+                  keywords={movie.keywords?.keywords || []}
+                />
+              </div>
 
               <div className="px-4">
                 <WatchProviders providersData={movie["watch/providers"]} />
