@@ -107,13 +107,13 @@ export default function SwipeableActionCard({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-[22px] touch-pan-y ${className}`}>
+    <div className={`relative overflow-hidden rounded-xl touch-pan-y ${className}`}>
       {/* Right Swipe Backdrop (Mark Watched) */}
       {onSwipeRight && (
         <motion.div
           aria-hidden="true"
           style={{ opacity: rightRevealOpacity }}
-          className="absolute inset-0 flex items-center justify-start pl-5 rounded-[22px] bg-gradient-to-r from-emerald-500/90 via-emerald-500/75 to-teal-500/60 text-white pointer-events-none"
+          className="absolute inset-0 flex items-center justify-start pl-5 rounded-xl bg-gradient-to-r from-emerald-500/90 via-emerald-500/75 to-teal-500/60 text-white pointer-events-none"
         >
           <motion.div style={{ scale: rightIconScale }} className="flex items-center gap-2 font-semibold text-sm">
             <span className="material-symbols-rounded text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -129,7 +129,7 @@ export default function SwipeableActionCard({
         <motion.div
           aria-hidden={!trayOpen}
           style={{ opacity: leftRevealOpacity }}
-          className="absolute inset-y-0 right-0 flex items-center justify-end gap-1.5 pr-2.5 pl-6 rounded-[22px] bg-gradient-to-l from-zinc-900/95 via-zinc-900/80 to-transparent"
+          className="absolute inset-y-0 right-0 flex items-center justify-end gap-1.5 pr-2.5 pl-6 rounded-xl bg-gradient-to-l from-zinc-900/95 via-zinc-900/80 to-transparent"
         >
           {leftActions?.map((action) => {
             const toneClass =

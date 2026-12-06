@@ -70,7 +70,7 @@ export default function AchievementBadges() {
           return (
             <div
               key={badge.id}
-              className={`p-4 rounded-[22px] glass-panel specular-card flex items-center gap-3.5 transition-all ${
+              className={`p-4 rounded-xl glass-panel specular-card flex items-center gap-3.5 transition-all ${
                 badge.unlocked ? 'opacity-100' : 'opacity-55 grayscale'
               }`}
             >

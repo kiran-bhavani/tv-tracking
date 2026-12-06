@@ -520,7 +520,7 @@ export default function SettingsPage() {
             </div>
           </>
         ) : (
-          <div className="glass-panel specular-card rounded-[24px] p-5 flex items-center justify-between gap-4">
+          <div className="glass-panel specular-card rounded-2xl p-5 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h2 className="font-display font-bold text-base text-[var(--md-sys-color-on-surface)]">Guest Mode</h2>
               <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-0.5">

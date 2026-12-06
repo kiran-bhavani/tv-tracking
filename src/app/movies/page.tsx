@@ -193,12 +193,12 @@ export default function MoviesWatchlistPage() {
       <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-5">
         {!mounted ? (
           <div className="flex flex-col gap-5 py-2">
-            <div className="h-[260px] sm:h-[320px] rounded-[28px] bg-[var(--md-sys-color-surface-container)] animate-pulse" />
+            <div className="h-[260px] sm:h-[320px] rounded-2xl bg-[var(--md-sys-color-surface-container)] animate-pulse" />
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="aspect-[2/3] rounded-2xl bg-[var(--md-sys-color-surface-container)] animate-pulse"
+                  className="aspect-[2/3] rounded-xl bg-[var(--md-sys-color-surface-container)] animate-pulse"
                 />
               ))}
             </div>
@@ -209,7 +209,7 @@ export default function MoviesWatchlistPage() {
               const currentList = activeTab === 'watchlist' ? activeMovies : finishedMovies;
               if (currentList.length === 0) {
                 return (
-                  <div className="glass-panel specular-card rounded-[28px] p-8 my-4 text-center flex flex-col items-center gap-3">
+                  <div className="glass-panel specular-card rounded-2xl p-8 my-4 text-center flex flex-col items-center gap-3">
                     <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
                       <span className="material-symbols-rounded text-[32px]">movie</span>
                     </div>
@@ -238,7 +238,7 @@ export default function MoviesWatchlistPage() {
               return (
                 <div className="flex flex-col gap-6">
                   {heroPick && (
-                    <section className="relative rounded-[28px] overflow-hidden border border-[var(--bp-glass-border)] shadow-2xl min-h-[270px] sm:min-h-[330px] flex flex-col justify-end group">
+                    <section className="relative rounded-2xl overflow-hidden border border-[var(--bp-glass-border)] shadow-2xl min-h-[270px] sm:min-h-[330px] flex flex-col justify-end group">
                       <Image
                         src={getImageUrl(heroPick.backdrop_path || heroPick.poster_path, 'original')}
                         alt={heroPick.name}
@@ -310,7 +310,7 @@ export default function MoviesWatchlistPage() {
                   {remainingList.map((show) => (
                     <div
                       key={show.id}
-                      className="group relative flex flex-col rounded-2xl overflow-hidden glass-panel specular-card shadow-lg"
+                      className="group relative flex flex-col rounded-xl overflow-hidden glass-panel specular-card shadow-lg"
                     >
                       <Link
                         href={`/movie/${show.id}`}
@@ -381,7 +381,7 @@ export default function MoviesWatchlistPage() {
                             },
                           ]}
                         >
-                          <div className="glass-panel specular-card rounded-[22px] overflow-hidden flex group">
+                          <div className="glass-panel specular-card rounded-xl overflow-hidden flex group">
                             <Link
                               href={`/movie/${show.id}`}
                               data-focusable="true"

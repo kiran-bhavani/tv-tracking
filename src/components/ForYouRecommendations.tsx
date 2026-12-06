@@ -119,7 +119,7 @@ export default function ForYouRecommendations({ type }: ForYouRecommendationsPro
         <div className="flex gap-3 overflow-hidden -mx-4 px-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="w-[144px] sm:w-[164px] shrink-0 space-y-2">
-              <div className="aspect-[2/3] rounded-[18px] bg-[var(--bp-track-bg)] animate-pulse" />
+              <div className="aspect-[2/3] rounded-xl bg-[var(--bp-track-bg)] animate-pulse" />
               <div className="h-3.5 w-3/4 rounded bg-[var(--bp-track-bg)] animate-pulse" />
             </div>
           ))}

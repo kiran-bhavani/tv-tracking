@@ -166,7 +166,7 @@ export default function ReleaseCalendarPage() {
             return (
               <div
                 key={`${item.showId}_S${item.season}E${item.episode}`}
-                className="glass-panel specular-card rounded-[22px] p-3.5 sm:p-4 flex items-center justify-between gap-4 group hover:border-[var(--md-sys-color-primary)]/35 transition-colors"
+                className="glass-panel specular-card rounded-xl p-3.5 sm:p-4 flex items-center justify-between gap-4 group hover:border-[var(--md-sys-color-primary)]/35 transition-colors"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <Link
@@ -225,7 +225,7 @@ export default function ReleaseCalendarPage() {
       <div className="max-w-5xl mx-auto pt-6 flex flex-col gap-6">
         {mounted && activeShowIdsKey && (
           <div className="px-4">
-            <div className="glass-panel rounded-[22px] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="glass-panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                   Add to Your Personal Calendar
@@ -253,7 +253,7 @@ export default function ReleaseCalendarPage() {
           </div>
         ) : visibleItems.length === 0 ? (
           <div className="px-4">
-            <div className="glass-panel specular-card rounded-[28px] p-8 my-2 text-center flex flex-col items-center gap-3">
+            <div className="glass-panel specular-card rounded-2xl p-8 my-2 text-center flex flex-col items-center gap-3">
               <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
                 <span className="material-symbols-rounded text-[32px]">calendar_month</span>
               </div>

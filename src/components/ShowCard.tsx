@@ -40,7 +40,7 @@ export default function ShowCard({ show, rank, className = '' }: ShowCardProps) 
       }`}
     >
       {/* Pure-Art 2:3 Poster Frame */}
-      <div className="relative w-full aspect-[2/3] rounded-[18px] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] specular-card shadow-md group-hover:shadow-xl transition-all">
+      <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] specular-card shadow-md group-hover:shadow-xl transition-all">
         <Image
           src={imageUrl}
           alt={displayName}

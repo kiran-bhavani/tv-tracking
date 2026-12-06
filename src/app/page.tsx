@@ -233,10 +233,10 @@ export default function WatchlistPage() {
       <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-5">
         {!mounted ? (
           <div className="space-y-6">
-            <div className="h-[340px] sm:h-[400px] rounded-[28px] bg-[var(--bp-track-bg)] animate-pulse" />
+            <div className="h-[340px] sm:h-[400px] rounded-2xl bg-[var(--bp-track-bg)] animate-pulse" />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-28 rounded-[22px] bg-[var(--bp-track-bg)] animate-pulse" />
+                <div key={i} className="h-28 rounded-xl bg-[var(--bp-track-bg)] animate-pulse" />
               ))}
             </div>
           </div>
@@ -268,7 +268,7 @@ export default function WatchlistPage() {
                   return (
                     <div
                       key={show.id}
-                      className="group relative flex flex-col rounded-[18px] overflow-hidden glass-panel specular-card shadow-md"
+                      className="group relative flex flex-col rounded-xl overflow-hidden glass-panel specular-card shadow-md"
                     >
                       <Link
                         href={`/show/${show.id}`}
@@ -376,7 +376,7 @@ export default function WatchlistPage() {
                             },
                           ]}
                         >
-                          <div className="glass-panel specular-card rounded-[22px] overflow-hidden flex group">
+                          <div className="glass-panel specular-card rounded-xl overflow-hidden flex group">
                             <Link
                               href={`/show/${show.id}`}
                               data-focusable="true"
@@ -456,7 +456,7 @@ export default function WatchlistPage() {
             ) : null}
 
             {activeShows.length === 0 && (
-              <div className="glass-panel specular-card rounded-[28px] p-8 my-4 text-center flex flex-col items-center gap-3">
+              <div className="glass-panel specular-card rounded-2xl p-8 my-4 text-center flex flex-col items-center gap-3">
                 <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
                   <span className="material-symbols-rounded text-[32px]">tv</span>
                 </div>
@@ -511,7 +511,7 @@ export default function WatchlistPage() {
                     return (
                       <div
                         key={show.id}
-                        className="glass-panel rounded-[22px] overflow-hidden flex group opacity-85 hover:opacity-100 transition-opacity"
+                        className="glass-panel rounded-xl overflow-hidden flex group opacity-85 hover:opacity-100 transition-opacity"
                       >
                         <Link
                           href={`/show/${show.id}`}

@@ -97,7 +97,7 @@ export default function DiscoverClient({
         {/* Featured Spotlight Hero */}
         {spotlight && (
           <div className="px-4 mt-4 mb-5">
-            <div className="relative overflow-hidden rounded-[28px] glass-panel specular-card min-h-[260px] md:min-h-[360px] flex items-end shadow-2xl">
+            <div className="relative overflow-hidden rounded-2xl glass-panel specular-card min-h-[260px] md:min-h-[360px] flex items-end shadow-2xl">
               <Image
                 src={getImageUrl(spotlight.backdrop_path || spotlight.poster_path, 'w780')}
                 alt={spotlightTitle}

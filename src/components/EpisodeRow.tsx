@@ -167,7 +167,7 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
         labelledBy={`catchup-title-${showId}-${seasonNumber}-${episodeNumber}`}
         variant="dialog"
       >
-        <div className="glass-panel rounded-[28px] p-6 max-w-sm w-full border border-[var(--bp-glass-border)] shadow-2xl">
+        <div className="glass-panel rounded-2xl p-6 max-w-sm w-full border border-[var(--bp-glass-border)] shadow-2xl">
           <h3
             id={`catchup-title-${showId}-${seasonNumber}-${episodeNumber}`}
             className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] mb-2"

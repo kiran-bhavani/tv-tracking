@@ -227,7 +227,7 @@ export default function ProfilePage() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="md:col-span-7 glass-panel specular-card rounded-[26px] p-5 flex flex-col justify-between gap-4"
+            className="md:col-span-7 glass-panel specular-card rounded-2xl p-5 flex flex-col justify-between gap-4"
           >
             <h3 className="font-display text-base font-bold text-[var(--md-sys-color-on-surface)] flex items-center gap-2">
               <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">
@@ -263,7 +263,7 @@ export default function ProfilePage() {
             transition={{ delay: 0.15 }}
             className="md:col-span-5 grid grid-cols-2 md:grid-cols-1 gap-4"
           >
-            <div className="glass-panel specular-card rounded-[22px] p-4 flex items-center gap-4">
+            <div className="glass-panel specular-card rounded-xl p-4 flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/25 flex items-center justify-center flex-shrink-0">
                 <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-primary)]">
                   tv
@@ -277,7 +277,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="glass-panel specular-card rounded-[22px] p-4 flex items-center gap-4">
+            <div className="glass-panel specular-card rounded-xl p-4 flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-secondary)]/15 border border-[var(--md-sys-color-secondary)]/25 flex items-center justify-center flex-shrink-0">
                 <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-secondary)]">
                   movie
