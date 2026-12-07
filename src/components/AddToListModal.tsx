@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useStore, MediaType, normalizeCustomListItems } from '@/store/useStore';
-import { motion, AnimatePresence } from 'framer-motion';
+import AccessibleModal from './ui/AccessibleModal';
 
 interface AddToListModalProps {
   isOpen: boolean;
@@ -23,45 +23,38 @@ export default function AddToListModal({ isOpen, onClose, showId, mediaType = 't
   const [newListDesc, setNewListDesc] = useState('');
 
   useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    if (!isOpen) {
+      setIsCreating(false);
+      setNewListName('');
+      setNewListDesc('');
+    }
+  }, [isOpen]);
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newListName.trim()) return;
-    createList(newListName.trim(), newListDesc.trim(), [{ id: showId, mediaType }]);
+    createList(newListName.trim().slice(0, 120), newListDesc.trim().slice(0, 1000), [{ id: showId, mediaType }]);
     setIsCreating(false);
     setNewListName('');
     setNewListDesc('');
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="bg-[var(--md-sys-color-surface-container)] w-full sm:max-w-md rounded-[var(--radius-xl)] sm:rounded-[var(--radius-2xl)] overflow-hidden flex flex-col max-h-[80vh] shadow-sm relative border border-[var(--md-sys-color-outline-variant)]/50"
+    <AccessibleModal open={isOpen} onClose={onClose} labelledBy="add-to-list-title" variant="sheet">
+      <div className="w-full flex flex-col overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-[var(--md-sys-color-outline-variant)]/50 flex justify-between items-center">
+          <h2 id="add-to-list-title" className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)]">
+            Save to List
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="w-10 h-10 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors"
           >
-            <div className="p-6 border-b border-[var(--md-sys-color-outline-variant)]/50 flex justify-between items-center bg-[var(--md-sys-color-surface)]">
-              <h2 className="text-xl font-medium text-[var(--md-sys-color-on-surface)]">Save to List</h2>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close modal"
-                className="w-10 h-10 rounded-full bg-[var(--md-sys-color-surface-container-high)] flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors"
-              >
-                <span className="material-symbols-rounded text-[20px]">close</span>
-              </button>
-            </div>
+            <span className="material-symbols-rounded text-[20px]">close</span>
+          </button>
+        </div>
 
             <div className="overflow-y-auto p-4 flex flex-col gap-3">
               {customLists.length === 0 && !isCreating && (
@@ -167,9 +160,7 @@ export default function AddToListModal({ isOpen, onClose, showId, mediaType = 't
                 </form>
               )}
             </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      </div>
+    </AccessibleModal>
   );
 }

@@ -19,7 +19,10 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
     try {
       const regularSeasons = seasons.filter((s) => s.season_number > 0);
       const seasonPromises = regularSeasons.map((s) => getSeasonDetails(showId, s.season_number));
-      const seasonsData = await Promise.all(seasonPromises);
+      const settled = await Promise.allSettled(seasonPromises);
+      const seasonsData = settled
+        .filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled')
+        .map((r) => r.value);
 
       const todayIso = getLocalIsoDate();
       const airedEpisodes: WatchedEpisode[] = [];
@@ -69,7 +72,7 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
       </button>
 
       <AccessibleModal open={showConfirm} onClose={() => setShowConfirm(false)} labelledBy="catch-up-title">
-        <div className="w-[min(92vw,24rem)] glass-panel rounded-[28px] p-6 shadow-2xl">
+        <div className="w-[min(92vw,24rem)] glass-panel rounded-2xl p-6 shadow-2xl">
           <div className="w-14 h-14 rounded-2xl bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center mb-4 mx-auto">
             <span className="material-symbols-rounded text-[28px] text-[var(--md-sys-color-primary)]">done_all</span>
           </div>
@@ -83,7 +86,7 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
             <button
               type="button"
               onClick={() => setShowConfirm(false)}
-              className="flex-1 py-3 bg-white/[0.08] hover:bg-white/[0.12] text-[var(--md-sys-color-on-surface)] font-bold rounded-full text-sm transition-colors"
+              className="flex-1 py-3 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] font-bold rounded-full text-sm transition-colors"
             >
               Cancel
             </button>

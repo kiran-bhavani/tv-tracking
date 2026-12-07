@@ -39,6 +39,7 @@ export default function CommandPaletteModal({
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const debouncedQuery = useDebounce(query, 250);
 
   const watchlist = useStore((s) => s.watchlist);
@@ -69,7 +70,10 @@ export default function CommandPaletteModal({
     setSearching(true);
     searchMulti(trimmed)
       .then((data) => {
-        if (active) setResults((data?.results || []).slice(0, 6));
+        if (active) {
+          setResults((data?.results || []).slice(0, 6));
+          setSelectedIndex(0);
+        }
       })
       .catch(() => {})
       .finally(() => {
@@ -137,6 +141,24 @@ export default function CommandPaletteModal({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (results.length === 0) return;
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setSelectedIndex((prev) => (prev + 1) % results.length);
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setSelectedIndex((prev) => (prev - 1 + results.length) % results.length);
+              } else if (e.key === 'Enter') {
+                const chosen = results[selectedIndex];
+                if (chosen) {
+                  e.preventDefault();
+                  const isPerson = chosen.media_type === 'person';
+                  const isMovie = chosen.media_type === 'movie';
+                  navigateTo(isPerson ? `/person/${chosen.id}` : isMovie ? `/movie/${chosen.id}` : `/show/${chosen.id}`);
+                }
+              }
+            }}
             placeholder="Search shows, movies, people, or pages..."
             className="flex-1 bg-transparent py-2 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none"
           />
@@ -156,17 +178,23 @@ export default function CommandPaletteModal({
                 Search Results
               </p>
               <div className="space-y-1">
-                {results.map((item) => {
+                {results.map((item, idx) => {
                   const isPerson = item.media_type === 'person';
                   const isMovie = item.media_type === 'movie';
                   const title = item.title || item.name;
                   const path = isPerson ? `/person/${item.id}` : isMovie ? `/movie/${item.id}` : `/show/${item.id}`;
+                  const isSelected = idx === selectedIndex;
                   return (
                     <button
                       key={`${item.media_type}_${item.id}`}
                       type="button"
+                      onMouseEnter={() => setSelectedIndex(idx)}
                       onClick={() => navigateTo(path)}
-                      className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--md-sys-color-surface-container-high)] text-left transition-colors"
+                      className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors ${
+                        isSelected
+                          ? 'bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/35'
+                          : 'hover:bg-[var(--md-sys-color-surface-container-high)] border border-transparent'
+                      }`}
                     >
                       <div className="w-8 h-11 relative rounded-md overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0">
                         <Image
@@ -191,7 +219,7 @@ export default function CommandPaletteModal({
                 <button
                   type="button"
                   onClick={() => navigateTo(`/search?q=${encodeURIComponent(query.trim())}`)}
-                  className="mt-2 w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-[var(--md-sys-color-primary)] text-center transition-colors"
+                  className="mt-2 w-full py-2 px-3 rounded-xl bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-xs font-semibold text-[var(--md-sys-color-primary)] text-center transition-colors"
                 >
                   See all results &amp; streaming filters →
                 </button>
@@ -238,15 +266,6 @@ export default function CommandPaletteModal({
                   </div>
                 ))}
               </div>
-              {query.trim().length >= 2 && (
-                <button
-                  type="button"
-                  onClick={() => navigateTo(`/search?q=${encodeURIComponent(query.trim())}`)}
-                  className="mt-2 w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-[var(--md-sys-color-primary)] text-center transition-colors"
-                >
-                  See all results &amp; streaming filters →
-                </button>
-              )}
             </div>
           )}
 

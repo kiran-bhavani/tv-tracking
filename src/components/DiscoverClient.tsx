@@ -40,12 +40,15 @@ export default function DiscoverClient({
   const setType = (nextType: 'tv' | 'movie') => {
     const params = new URLSearchParams(searchParams?.toString() || '');
     params.set('type', nextType);
+    params.delete('genre');
     router.replace(`/discover?${params.toString()}`, { scroll: false });
   };
 
   const spotlight = trending?.[0];
   const spotlightTitle = spotlight?.name || spotlight?.title || '';
-  const spotlightHref = spotlight ? `/${activeType}/${spotlight.id}` : '/discover';
+  const spotlightHref = spotlight
+    ? `/${activeType === 'movie' ? 'movie' : 'show'}/${spotlight.id}`
+    : '/discover';
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
@@ -185,8 +188,8 @@ export default function DiscoverClient({
             </div>
           </section>
 
-          <section className="px-4">
-            <h2 className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] mb-4 tracking-tight">
+          <section>
+            <h2 className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] px-4 mb-4 tracking-tight">
               Browse Genres
             </h2>
             <InfiniteDiscoverRows type={activeType} genres={genres} />

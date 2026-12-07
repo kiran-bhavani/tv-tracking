@@ -64,8 +64,8 @@ export async function getPopularMovies() {
   return fetchTMDB('/movie/popular?language=en-US&page=1');
 }
 
-export async function searchMulti(query: string) {
-  return fetchTMDB(`/search/multi?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`);
+export async function searchMulti(query: string, page: number = 1) {
+  return fetchTMDB(`/search/multi?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=${page}`);
 }
 
 export const getShowCredits = async (id: string | number) => {
@@ -135,6 +135,15 @@ export async function getGenres(type: 'tv' | 'movie' = 'tv') {
   return fetchTMDB(`/genre/${type}/list?language=en-US`);
 }
 
+export interface DiscoverExtraParams {
+  maxRuntime?: number;
+  minRuntime?: number;
+  language?: string;
+  dateGte?: string;
+  dateLte?: string;
+  monetization?: string;
+}
+
 export async function getDiscoverByGenre(
   type: 'tv' | 'movie', 
   genreId?: number, 
@@ -143,7 +152,8 @@ export async function getDiscoverByGenre(
   sortBy: string = 'popularity.desc',
   year?: number,
   region?: string,
-  watchProviderId?: string
+  watchProviderId?: string,
+  extra?: DiscoverExtraParams
 ) {
   let queryParams = `page=${page}&sort_by=${sortBy}&language=en-US`;
   if (genreId && genreId > 0) queryParams += `&with_genres=${genreId}`;
@@ -154,6 +164,20 @@ export async function getDiscoverByGenre(
   }
   if (region) queryParams += `&watch_region=${region}`;
   if (watchProviderId) queryParams += `&with_watch_providers=${watchProviderId}`;
+  if (extra?.maxRuntime) queryParams += `&with_runtime.lte=${extra.maxRuntime}`;
+  if (extra?.minRuntime) queryParams += `&with_runtime.gte=${extra.minRuntime}`;
+  if (extra?.language) queryParams += `&with_original_language=${extra.language}`;
+  if (extra?.monetization) queryParams += `&with_watch_monetization_types=${extra.monetization}`;
+  if (extra?.dateGte) {
+    queryParams += type === 'movie'
+      ? `&primary_release_date.gte=${extra.dateGte}`
+      : `&first_air_date.gte=${extra.dateGte}`;
+  }
+  if (extra?.dateLte) {
+    queryParams += type === 'movie'
+      ? `&primary_release_date.lte=${extra.dateLte}`
+      : `&first_air_date.lte=${extra.dateLte}`;
+  }
   
   return fetchTMDB(`/discover/${type}?${queryParams}`);
 }

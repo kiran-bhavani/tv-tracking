@@ -67,8 +67,8 @@ export default function MdlBadges({
       {/* Honest Metadata Badges Row */}
       <div className="flex flex-wrap items-center gap-2">
         {imdbRating && (
-          <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-500/15 border border-amber-500/30 text-amber-400 rounded-full text-xs font-bold shadow-sm">
-            <Star className="w-3.5 h-3.5 fill-current text-amber-400" />
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400 rounded-full text-xs font-bold shadow-sm">
+            <Star className="w-3.5 h-3.5 fill-current" />
             <span>IMDb {imdbRating} / 10</span>
           </div>
         )}

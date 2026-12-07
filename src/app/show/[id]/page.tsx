@@ -51,7 +51,8 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
       : show.similar?.results || [];
 
   let finalOverview = show.overview;
-  let imdbRating = null;
+  let traktRating: string | null = null;
+  let imdbRating: string | null = null;
 
   if (!finalOverview || finalOverview.length < 10) {
     const [traktResult, tvmazeResult, omdbResult] = await Promise.allSettled([
@@ -62,7 +63,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
     if (traktResult.status === 'fulfilled' && traktResult.value?.overview) {
       finalOverview = traktResult.value.overview;
-      imdbRating = traktResult.value.ids?.imdb ? traktResult.value.rating?.toFixed(1) : null;
+      traktRating = traktResult.value.rating ? traktResult.value.rating.toFixed(1) : null;
     } else if (tvmazeResult.status === 'fulfilled' && tvmazeResult.value?.summary) {
       finalOverview = tvmazeResult.value.summary.replace(/<[^>]*>?/gm, '');
     } else if (omdbResult.status === 'fulfilled' && omdbResult.value) {
@@ -132,7 +133,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                 </div>
               )}
 
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] leading-tight truncate">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] leading-tight">
                 {show.name}
               </h1>
 
@@ -141,6 +142,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                   <span className="material-symbols-rounded text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                   {typeof show.vote_average === 'number' ? show.vote_average.toFixed(1) : 'N/A'}
                   {imdbRating && ` • IMDb ${imdbRating}`}
+                  {traktRating && ` • Trakt ${traktRating}`}
                 </span>
                 {tvRating && (
                   <>

@@ -6,7 +6,9 @@ import { db } from '@/lib/firebase';
 import TopNav from '@/components/TopNav';
 import { Loader2, Share2, Trophy } from 'lucide-react';
 import { getMovieDetails, getShowDetails } from '@/lib/tmdb-client';
-import { normalizeCustomListItems } from '@/store/useStore';
+import { normalizeCustomListItems, useStore } from '@/store/useStore';
+import { showAppToast } from '@/components/ui/ToastProvider';
+import Link from 'next/link';
 import ShowCard from '@/components/ShowCard';
 import { motion } from 'framer-motion';
 
@@ -17,6 +19,8 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [cloned, setCloned] = useState(false);
+  const createList = useStore((state) => state.createList);
 
   useEffect(() => {
     async function loadList() {
@@ -75,10 +79,22 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
     loadList();
   }, [id]);
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard?.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
+  const handleClone = () => {
+    if (!listData || cloned) return;
+    const items = normalizeCustomListItems(listData);
+    createList(`${listData.name} (Copy)`.slice(0, 120), listData.description || '', items);
+    setCloned(true);
+    showAppToast(`Saved "${listData.name}" to your lists!`, 'success');
   };
 
   if (loading) {
@@ -134,20 +150,38 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="flex items-center justify-between mt-6"
+            className="flex flex-wrap items-center justify-between gap-3 mt-6"
           >
             <div className="text-sm font-bold text-[var(--md-sys-color-primary)]">
-              Curated by {listData.authorName || 'a BingePulse Viewer'}
+              Curated by{' '}
+              {listData.authorId ? (
+                <Link href={`/user/${listData.authorId}`} className="underline-offset-2 hover:underline">
+                  {listData.authorName || 'a BingePulse Viewer'}
+                </Link>
+              ) : (
+                listData.authorName || 'a BingePulse Viewer'
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-sm font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
-            >
-              <Share2 className="w-4 h-4" />
-              {copied ? 'Copied!' : 'Share'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleClone}
+                disabled={cloned}
+                className="flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-sm font-bold transition-colors disabled:opacity-60"
+              >
+                <span className="material-symbols-rounded text-[16px]">{cloned ? 'check' : 'content_copy'}</span>
+                {cloned ? 'Cloned' : 'Clone List'}
+              </button>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="flex items-center gap-2 px-4 py-2 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-sm font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
+              >
+                <Share2 className="w-4 h-4" />
+                {copied ? 'Copied!' : 'Share'}
+              </button>
+            </div>
           </motion.div>
         </div>
 
@@ -165,7 +199,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
                 transition={{ delay: idx * 0.04 }}
                 className="relative"
               >
-                <ShowCard show={{ ...show, media_type: show.media_type || (show.title ? 'movie' : 'tv') }} />
+                <ShowCard show={{ ...show, media_type: show.media_type || (show.title ? 'movie' : 'tv') }} className="w-full" />
 
                 {listData.isRanked && (
                   <div

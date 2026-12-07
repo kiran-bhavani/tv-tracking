@@ -20,15 +20,11 @@ export default function TVFocusProvider({ children }: { children: React.ReactNod
         setIsTvLayout(false);
         return;
       }
-      const wideScreen = window.matchMedia('(min-width: 1536px)').matches;
       const tvAgent = SMART_TV_UA_REGEX.test(navigator.userAgent || '');
-      setIsTvLayout(wideScreen || tvAgent);
+      setIsTvLayout(tvAgent);
     };
 
     computeLayout();
-    const mq = window.matchMedia('(min-width: 1536px)');
-    mq.addEventListener('change', computeLayout);
-    return () => mq.removeEventListener('change', computeLayout);
   }, [tvModePreference]);
 
   useEffect(() => {

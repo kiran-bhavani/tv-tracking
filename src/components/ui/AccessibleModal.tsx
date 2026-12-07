@@ -108,7 +108,7 @@ export default function AccessibleModal({
           dragConstraints={{ top: 0, bottom: 320 }}
           dragElastic={{ top: 0.04, bottom: 0.45 }}
           onDragEnd={handleSheetDragEnd}
-          className="relative flex flex-col w-full max-h-[92dvh] sm:max-h-[88dvh] rounded-t-[28px] sm:rounded-[28px] bg-[var(--md-sys-color-surface)]/95 backdrop-blur-2xl border border-white/12 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]"
+          className="relative flex flex-col w-full max-h-[92dvh] sm:max-h-[88dvh] rounded-t-2xl sm:rounded-2xl bg-[var(--md-sys-color-surface)]/95 backdrop-blur-2xl border border-[var(--bp-glass-border)] shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]"
         >
           {/* Native Pull-Down Handle (Mobile Sheet) */}
           <div

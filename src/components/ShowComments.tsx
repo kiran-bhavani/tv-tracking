@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, addDoc, query, where, limit, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
-import { fetchRedditComments, fetchMetacriticCriticReviews } from '@/lib/audienceReviews';
+import { fetchRedditComments } from '@/lib/audienceReviews';
 import { fetchJikanAnimeReviews } from '@/lib/additionalReviews';
 import { fetchSocialComments } from '@/lib/socialComments';
+import { showAppToast } from './ui/ToastProvider';
+import Link from 'next/link';
 
 interface ShowCommentsProps {
   id: number;
@@ -48,17 +50,28 @@ function CommentCard({ comment }: { comment: any }) {
         )}
       </div>
 
-      <div className={`relative transition-all ${!revealed ? 'cursor-pointer' : ''}`} onClick={() => !revealed && setRevealed(true)}>
+      <div className="relative">
         <div className={!revealed ? 'blur-md opacity-40 select-none' : ''}>
-          <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed break-words">{comment.text}</p>
+          {comment.text && (
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed break-words">{comment.text}</p>
+          )}
+          {comment.mediaUrl && (
+            <div className="mt-2 relative rounded-xl overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 inline-block max-w-[240px]">
+              <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
+            </div>
+          )}
         </div>
 
         {!revealed && (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => setRevealed(true)}
+            className="absolute inset-0 w-full flex items-center justify-center"
+          >
             <div className="bg-[var(--md-sys-color-surface-container-high)]/90 border border-[var(--md-sys-color-outline-variant)] px-3 py-1 rounded-full text-[12px] font-medium flex items-center gap-1.5 shadow-sm text-[var(--md-sys-color-on-surface)]">
               <span className="material-symbols-rounded text-[14px]">visibility</span> Tap to Reveal Spoiler
             </div>
-          </div>
+          </button>
         )}
       </div>
     </div>
@@ -73,16 +86,22 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isCancelled = false;
     let firestoreComments: any[] = [];
     let externalReviews: any[] = [];
 
+    function combine() {
+      if (isCancelled) return;
+      setComments([...firestoreComments, ...externalReviews]);
+      setLoading(false);
+    }
+
     async function loadExternal() {
       try {
-        const [reddit, trakt, anime, meta] = await Promise.all([
+        const [reddit, trakt, anime] = await Promise.all([
           fetchRedditComments(title),
           fetchSocialComments(type, title, id),
-          isAnime ? fetchJikanAnimeReviews(title) : Promise.resolve([]),
-          fetchMetacriticCriticReviews(title, type, id)
+          isAnime ? fetchJikanAnimeReviews(title) : Promise.resolve([])
         ]);
 
         const mappedReddit = reddit.map(r => ({
@@ -112,45 +131,38 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
           isCritic: false
         }));
 
-        const mappedMeta = meta.map(m => ({
-          id: m.id,
-          userDisplayName: m.author,
-          text: m.text,
-          isSpoiler: m.isSpoiler,
-          isCritic: true
-        }));
-
-        externalReviews = [...mappedReddit, ...mappedTrakt, ...mappedAnime, ...mappedMeta];
+        externalReviews = [...mappedReddit, ...mappedTrakt, ...mappedAnime];
         combine();
       } catch (err) {
         console.error("External reviews load error:", err);
+        combine();
       }
-    }
-
-    function combine() {
-      setComments([...firestoreComments, ...externalReviews]);
-      setLoading(false);
     }
 
     loadExternal();
 
+    const targetMediaType = type === 'movie' ? 'movie' : 'tv';
     const q = query(
       collection(db, 'comments'),
       where('showId', '==', id),
+      where('mediaType', '==', targetMediaType),
+      where('seasonNumber', '==', 0),
+      orderBy('timestamp', 'desc'),
       limit(50)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      firestoreComments = snapshot.docs
-        .map(doc => ({ id: doc.id, ...doc.data() }))
-        .filter((c: any) => !c.seasonNumber || c.seasonNumber === 0);
+      firestoreComments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       combine();
     }, (err) => {
       console.error("Firestore show comments error:", err);
-      setLoading(false);
+      if (!isCancelled) setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      isCancelled = true;
+      unsubscribe();
+    };
   }, [id, type, title, isAnime]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -172,8 +184,10 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
       });
       setNewComment('');
       setIsSpoiler(false);
+      showAppToast('Review posted!', 'success');
     } catch (err) {
       console.error("Error submitting show comment:", err);
+      showAppToast('Could not post review. Please try again.', 'error');
     }
   };
 
@@ -184,7 +198,7 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
         <h3 className="font-medium text-[var(--md-sys-color-on-surface)] text-xl">Reviews & Audience Comments ({comments.length})</h3>
       </div>
 
-      {user && (
+      {user ? (
         <form onSubmit={handleSubmit} className="mb-6 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/80 p-3.5 rounded-[var(--radius-xl)] shadow-sm">
           <input
             type="text"
@@ -204,6 +218,18 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
             </button>
           </div>
         </form>
+      ) : (
+        <div className="mb-6 glass-panel rounded-xl p-4 flex items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-[var(--md-sys-color-on-surface-variant)]">
+            Sign in to share your review or join the discussion.
+          </p>
+          <Link
+            href="/login"
+            className="shrink-0 px-4 py-1.5 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
+          >
+            Sign In
+          </Link>
+        </div>
       )}
 
       <div className="space-y-3">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { useStore, ShowPlaylist } from '@/store/useStore';
+import { useStore } from '@/store/useStore';
 import dynamic from 'next/dynamic';
 import { Plus, Trash2, Play, CheckCircle } from 'lucide-react';
 import { showAppToast } from '@/components/ui/ToastProvider';
@@ -28,7 +28,8 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [episodesPerVideo, setEpisodesPerVideo] = useState<number>(1);
-  const [activePlaylist, setActivePlaylist] = useState<ShowPlaylist | null>(null);
+  const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
+  const activePlaylist = playlists.find((p) => p.id === activePlaylistId) || null;
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -180,7 +181,7 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActivePlaylist(playlist)}
+                    onClick={() => setActivePlaylistId(playlist.id)}
                     aria-label={`Play ${playlist.name}`}
                     className="w-9 h-9 flex items-center justify-center bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full transition-transform active:scale-95"
                   >
@@ -198,7 +199,7 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
           playlistId={activePlaylist.playlistId}
           startPlaylistIndex={activePlaylist.lastWatchedIndex}
           startSeconds={activePlaylist.lastWatchedSeconds || 0}
-          onClose={() => setActivePlaylist(null)}
+          onClose={() => setActivePlaylistId(null)}
           onAutoTrack={(newIndex, secs) => {
             if (newIndex !== undefined) {
               updatePlaylistProgress(showId, activePlaylist.id, newIndex, secs);

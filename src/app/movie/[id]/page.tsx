@@ -49,7 +49,8 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
       : movie.similar?.results || [];
 
   let finalOverview = movie.overview;
-  let imdbRating = null;
+  let traktRating: string | null = null;
+  let imdbRating: string | null = null;
 
   if (!finalOverview || finalOverview.length < 10) {
     const [traktResult, omdbResult] = await Promise.allSettled([
@@ -59,7 +60,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
 
     if (traktResult.status === 'fulfilled' && traktResult.value?.overview) {
       finalOverview = traktResult.value.overview;
-      imdbRating = traktResult.value.ids?.imdb ? traktResult.value.rating?.toFixed(1) : null;
+      traktRating = traktResult.value.rating ? traktResult.value.rating.toFixed(1) : null;
     } else if (omdbResult.status === 'fulfilled' && omdbResult.value) {
       finalOverview = omdbResult.value.overview || finalOverview;
       imdbRating = omdbResult.value.imdbRating;
@@ -99,7 +100,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
             </div>
 
             <div className="pt-8 flex flex-col justify-end pb-2 min-w-0">
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] leading-tight truncate">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] leading-tight">
                 {movie.title}
               </h1>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)]">
@@ -107,6 +108,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                   <span className="material-symbols-rounded text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                   {typeof movie.vote_average === 'number' ? movie.vote_average.toFixed(1) : 'N/A'}
                   {imdbRating && ` • IMDb ${imdbRating}`}
+                  {traktRating && ` • Trakt ${traktRating}`}
                 </span>
                 {movieRating && (
                   <>

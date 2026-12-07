@@ -15,8 +15,9 @@ import EpisodeComments from './EpisodeComments';
 import EpisodeReactions from './EpisodeReactions';
 import { fetchOmdbEpisodeDetails } from '@/lib/omdb-client';
 import { fetchTraktEpisodeAction } from '@/app/actions/trakt';
-import { fetchTvmazeEpisode } from '@/lib/tvmaze';
-import { getEpisodeDetails as fetchTmdbEpisode } from '@/lib/tmdb-client';
+import { fetchTvmazeEpisodeAction } from '@/app/actions/tvmaze';
+import { getEpisodeDetails as fetchTmdbEpisode, getShowDetails } from '@/lib/tmdb-client';
+import { showAppToast } from './ui/ToastProvider';
 import OverviewText from './OverviewText';
 import MediaGallery from './MediaGallery';
 
@@ -49,6 +50,7 @@ export default function EpisodeDetailsModal({
 
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
   const watchlist = useStore((state) => state.watchlist);
+  const hideSpoilers = useStore((state) => state.hideSpoilers);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
   const rateEpisode = useStore((state) => state.rateEpisode);
   const setEpisodeNote = useStore((state) => state.setEpisodeNote);
@@ -57,17 +59,37 @@ export default function EpisodeDetailsModal({
   const updatePlaylistProgress = useStore((state) => state.updatePlaylistProgress);
 
   const showEntry = findWatchlistItem(watchlist, showId, 'tv');
-  const showName = showEntry?.name || 'Unknown Show';
+  const [resolvedShowName, setResolvedShowName] = useState<string>(showEntry?.name || '');
+  const [resolvedLanguage, setResolvedLanguage] = useState<string>(showEntry?.original_language || 'en');
+  const showName = showEntry?.name || resolvedShowName || 'Unknown Show';
   const matchedEpisode = episode
     ? findWatchedEpisode(watchedEpisodes[showId], seasonNumber, episodeNumber, episode.id)
     : undefined;
   const isWatched = Boolean(matchedEpisode);
+  const spoilerHidden = hideSpoilers && !isWatched;
   const episodeRating = matchedEpisode?.rating ?? 0;
   const [noteInput, setNoteInput] = useState('');
 
   useEffect(() => {
     setNoteInput(matchedEpisode?.note || '');
   }, [matchedEpisode?.note, seasonNumber, episodeNumber]);
+
+  useEffect(() => {
+    let active = true;
+    if (!showEntry?.name) {
+      getShowDetails(showId)
+        .then((d) => {
+          if (active && d?.name) {
+            setResolvedShowName(d.name);
+            if (d.original_language) setResolvedLanguage(d.original_language);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+    };
+  }, [showId, showEntry?.name]);
 
   useEffect(() => {
     let isMounted = true;
@@ -81,9 +103,10 @@ export default function EpisodeDetailsModal({
           return;
         }
 
-        const tvmaze = await fetchTvmazeEpisode(showName, seasonNumber, episodeNumber).catch(() => null);
-        if (isMounted && tvmaze?.overview) {
-          setOmdbData({ overview: tvmaze.overview, imdbRating: null });
+        const tvmaze = await fetchTvmazeEpisodeAction(showName, seasonNumber, episodeNumber).catch(() => null);
+        const tvmazeSummary = tvmaze?.overview?.replace(/<[^>]*>?/gm, '').trim();
+        if (isMounted && tvmazeSummary) {
+          setOmdbData({ overview: tvmazeSummary, imdbRating: null });
           return;
         }
 
@@ -258,7 +281,7 @@ export default function EpisodeDetailsModal({
               </div>
 
               <h2 id="episode-modal-title" className="text-3xl sm:text-4xl font-medium text-[var(--md-sys-color-on-surface)] leading-tight">
-                {episode.name}
+                {spoilerHidden ? `Episode ${episodeNumber}` : episode.name}
               </h2>
 
               <div className="flex flex-wrap gap-2 mt-4 text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
@@ -271,7 +294,7 @@ export default function EpisodeDetailsModal({
                 </span>
                 <span className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1.5 rounded-[8px]">
                   <span className="material-symbols-rounded text-[14px]">calendar_month</span>
-                  {episode.air_date ? new Date(episode.air_date).toLocaleDateString() : 'TBA'}
+                  {episode.air_date ? new Date(`${episode.air_date}T00:00:00`).toLocaleDateString() : 'TBA'}
                 </span>
                 {episode.runtime > 0 && (
                   <span className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1.5 rounded-[8px]">
@@ -313,7 +336,7 @@ export default function EpisodeDetailsModal({
                             className={`material-symbols-rounded text-[24px] ${
                               isFull || isHalf
                                 ? 'text-[#F5B400] icon-filled'
-                                : 'text-[var(--md-sys-color-surface-variant)]'
+                                : 'text-[var(--md-sys-color-on-surface-variant)]/35'
                             }`}
                           >
                             {isHalf ? 'star_half' : 'star'}
@@ -332,15 +355,17 @@ export default function EpisodeDetailsModal({
                       type="text"
                       value={noteInput}
                       onChange={(e) => setNoteInput(e.target.value)}
-                      onBlur={() =>
-                        setEpisodeNote(
-                          showId,
-                          episode.id,
-                          noteInput,
-                          seasonNumber,
-                          episodeNumber
-                        )
-                      }
+                      onBlur={() => {
+                        if (noteInput !== (matchedEpisode?.note || '')) {
+                          setEpisodeNote(
+                            showId,
+                            episode.id,
+                            noteInput,
+                            seasonNumber,
+                            episodeNumber
+                          );
+                        }
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                           setEpisodeNote(
@@ -397,8 +422,8 @@ export default function EpisodeDetailsModal({
 
             <div className="-mx-4 -mt-8">
               <OverviewText
-                initialText={omdbData?.overview || episode.overview || ""}
-                language="en"
+                initialText={spoilerHidden ? '' : (omdbData?.overview || episode.overview || '')}
+                language={resolvedLanguage}
                 type="episode"
                 title={showName}
                 season={seasonNumber}
@@ -441,12 +466,14 @@ export default function EpisodeDetailsModal({
               </div>
             </div>
 
-            <EpisodeReactions
-              showId={showId}
-              seasonNumber={seasonNumber}
-              episodeNumber={episodeNumber}
-              cast={episode.guest_stars}
-            />
+            <div onPointerDown={(e) => e.stopPropagation()}>
+              <EpisodeReactions
+                showId={showId}
+                seasonNumber={seasonNumber}
+                episodeNumber={episodeNumber}
+                cast={episode.guest_stars}
+              />
+            </div>
 
             <EpisodeComments
               showId={showId}
@@ -511,6 +538,13 @@ export default function EpisodeDetailsModal({
           onAutoTrack={(idx?: number, secs?: number) => {
             if (activePlaylist && idx !== undefined) {
               updatePlaylistProgress(showId, activePlaylist.id, idx, secs);
+            } else if (!activePlaylist && episode && !isWatched) {
+              toggleEpisodeWatched(showId, {
+                id: canonicalEpisodeId(seasonNumber, episodeNumber, episode.id),
+                season: seasonNumber,
+                episode: episodeNumber,
+              });
+              showAppToast(`Marked S${seasonNumber}E${episodeNumber} as watched!`, 'success');
             }
           }}
           playlistId={activePlaylist?.playlistId}

@@ -32,9 +32,9 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
       if (pendingLink) {
-        if (!userCredential.user.emailVerified && userCredential.user.email?.toLowerCase() !== pendingLink.email.toLowerCase()) {
+        if (!userCredential.user.emailVerified || userCredential.user.email?.toLowerCase() !== pendingLink.email.toLowerCase()) {
           await signOut(auth);
-          setError('Email mismatch during account linking.');
+          setError('Email mismatch or unverified email during account linking.');
           setLoading(false);
           return;
         }
@@ -54,7 +54,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push('/profile');
+      router.push('/');
     } catch (err: any) {
       if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
         setError('Incorrect email or password.');
@@ -72,7 +72,7 @@ export default function LoginPage() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      router.push('/profile');
+      router.push('/');
     } catch (err: any) {
       if (err.code === 'auth/account-exists-with-different-credential') {
         const collisionEmail = err.customData?.email || '';

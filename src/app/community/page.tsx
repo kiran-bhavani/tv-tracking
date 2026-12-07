@@ -35,7 +35,7 @@ function FeedItem({ comment, index }: { comment: any; index: number }) {
               {comment.userDisplayName || 'Anonymous'}
             </Link>
             <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {comment.timestamp ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true }) : 'just now'}
+              {typeof comment.timestamp?.toDate === 'function' ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true }) : 'recently'}
             </span>
           </div>
           {comment.isSpoiler && (
@@ -90,15 +90,27 @@ export default function CommunityPage() {
   const [comments, setComments] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activitiesLoading, setActivitiesLoading] = useState(true);
+  const [activitiesError, setActivitiesError] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('tab') === 'activity') {
         setTab('activity');
+      } else {
+        setTab('reviews');
       }
     }
   }, []);
+
+  const handleTabChange = (nextTab: 'reviews' | 'activity') => {
+    setTab(nextTab);
+    if (typeof window !== 'undefined') {
+      const url = nextTab === 'activity' ? '/community?tab=activity' : '/community';
+      window.history.replaceState(null, '', url);
+    }
+  };
 
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('timestamp', 'desc'), limit(50));
@@ -116,15 +128,22 @@ export default function CommunityPage() {
   useEffect(() => {
     if (!user) {
       setActivities([]);
+      setActivitiesLoading(false);
       return;
     }
+    setActivitiesLoading(true);
+    setActivitiesError(false);
     const q = query(collection(db, 'activityFeed'), orderBy('timestamp', 'desc'), limit(50));
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
         setActivities(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
+        setActivitiesLoading(false);
       },
-      () => {}
+      () => {
+        setActivitiesError(true);
+        setActivitiesLoading(false);
+      }
     );
     return () => unsubscribe();
   }, [user]);
@@ -133,11 +152,11 @@ export default function CommunityPage() {
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
       <TopNav title="Community" />
 
-      <div className="px-4 py-2.5 border-b border-[var(--bp-glass-border)] sticky top-[calc(64px+env(safe-area-inset-top))] bg-[var(--bp-header-scrim)] backdrop-blur-2xl z-10 flex items-center justify-between gap-3">
+      <div className="px-4 py-2.5 border-b border-[var(--bp-glass-border)] sticky top-[calc(65px+env(safe-area-inset-top))] bg-[var(--bp-header-scrim)] backdrop-blur-2xl z-10 flex items-center justify-between gap-3">
         <div className="inline-flex bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
           <button
             type="button"
-            onClick={() => setTab('reviews')}
+            onClick={() => handleTabChange('reviews')}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
               tab === 'reviews'
                 ? 'bg-[var(--md-sys-color-primary)] text-white'
@@ -148,7 +167,7 @@ export default function CommunityPage() {
           </button>
           <button
             type="button"
-            onClick={() => setTab('activity')}
+            onClick={() => handleTabChange('activity')}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
               tab === 'activity'
                 ? 'bg-[var(--md-sys-color-primary)] text-white'
@@ -189,6 +208,14 @@ export default function CommunityPage() {
               Sign In
             </Link>
           </div>
+        ) : activitiesLoading ? (
+          <div className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
+            Loading watch activity...
+          </div>
+        ) : activitiesError ? (
+          <div className="p-12 text-center text-[var(--md-sys-color-error)] text-sm">
+            Could not load watch activity. Please try again later.
+          </div>
         ) : activities.length === 0 ? (
           <div className="p-12 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
             No recent watch activity yet.
@@ -217,7 +244,7 @@ export default function CommunityPage() {
                 </p>
               </div>
               <span className="text-xs text-[var(--md-sys-color-on-surface-variant)] shrink-0">
-                {act.timestamp ? formatDistanceToNow(act.timestamp.toDate(), { addSuffix: true }) : 'just now'}
+                {typeof act.timestamp?.toDate === 'function' ? formatDistanceToNow(act.timestamp.toDate(), { addSuffix: true }) : 'recently'}
               </span>
             </div>
           ))

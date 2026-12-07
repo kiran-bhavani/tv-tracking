@@ -25,7 +25,8 @@ export default function ShowProgress({
 
   if (!mounted) return null;
 
-  const isInWatchlist = Boolean(findWatchlistItem(watchlist, showId, mediaType));
+  const watchlistItem = findWatchlistItem(watchlist, showId, mediaType);
+  const isInWatchlist = Boolean(watchlistItem);
   if (!isInWatchlist) return null;
 
   const totalWatched =
@@ -38,12 +39,24 @@ export default function ShowProgress({
   const progressPercent =
     totalEpisodes > 0 ? Math.min(100, Math.round((totalWatched / totalEpisodes) * 100)) : 0;
 
+  const remainingEpisodes = Math.max(0, totalEpisodes - totalWatched);
+  const remainingMins = remainingEpisodes * (watchlistItem?.runtime || 45);
+  const remHours = Math.floor(remainingMins / 60);
+  const remLabel =
+    remainingEpisodes === 0
+      ? 'Caught up'
+      : remHours >= 24
+        ? `${Math.floor(remHours / 24)}d ${remHours % 24}h left`
+        : remHours > 0
+          ? `${remHours}h left`
+          : `${remainingMins}m left`;
+
   const rewatchPass = (rewatchCounts[showId] || 0) + 1;
   const isFinishedTv = mediaType === 'tv' && totalEpisodes > 0 && totalWatched >= totalEpisodes;
 
   const handleStartRewatch = () => {
     startShowRewatch(showId);
-    showAppToast(`Started Rewatch #${rewatchPass + 1}!`, 'success');
+    showAppToast(`Started Rewatch #${rewatchPass + 1}! Previous watch run archived.`, 'success');
   };
 
   return (
@@ -57,10 +70,17 @@ export default function ShowProgress({
             </span>
           )}
         </div>
-        <span className="text-[var(--md-sys-color-primary)]">
-          {totalWatched}{' '}
-          <span className="text-[var(--md-sys-color-on-surface-variant)] font-normal">/ {totalEpisodes}</span>
-        </span>
+        <div className="flex items-center gap-2">
+          {mediaType === 'tv' && totalEpisodes > 0 && (
+            <span className="font-mono-tech text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {remLabel}
+            </span>
+          )}
+          <span className="text-[var(--md-sys-color-primary)]">
+            {totalWatched}{' '}
+            <span className="text-[var(--md-sys-color-on-surface-variant)] font-normal">/ {totalEpisodes}</span>
+          </span>
+        </div>
       </div>
       <div className="w-full h-2 bg-[var(--md-sys-color-surface-container-highest)] rounded-full overflow-hidden">
         <div

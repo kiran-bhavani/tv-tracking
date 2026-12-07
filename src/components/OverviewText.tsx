@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Sparkles, Loader2, BookOpen } from 'lucide-react';
 import TranslateButton from './TranslateButton';
 import { generateOverviewAction } from '@/app/actions/ai';
+import { showAppToast } from './ui/ToastProvider';
 
 export default function OverviewText({ 
   initialText, 
@@ -25,6 +26,12 @@ export default function OverviewText({
   const [generating, setGenerating] = useState(false);
   const [generatedSource, setGeneratedSource] = useState<'wikipedia' | 'ai' | null>(null);
 
+  useEffect(() => {
+    setText(initialText);
+    setTranslated(false);
+    setGeneratedSource(null);
+  }, [initialText]);
+
   // If there's no text, or it's already english, or we already translated it, don't show the button
   const showTranslate = text && text.length > 10 && language !== 'en' && !translated;
   
@@ -39,7 +46,7 @@ export default function OverviewText({
       const idToken = await auth.currentUser?.getIdToken().catch(() => null);
       const data = await generateOverviewAction(type, title, season, episode, idToken);
       if (data?.source === 'auth_required') {
-        setText(data.overview);
+        showAppToast('Sign in to generate an AI overview.', 'info');
       } else if (data && data.overview) {
         setText(data.overview);
         setGeneratedSource(data.source as 'wikipedia' | 'ai');

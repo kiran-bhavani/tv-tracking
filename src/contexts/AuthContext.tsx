@@ -5,7 +5,26 @@ import { User, onAuthStateChanged, updateProfile } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { cacheManager } from '@/lib/cache';
-import { useStore } from '@/store/useStore';
+import { useStore, ThemePreference } from '@/store/useStore';
+import { dedupeWatchedEpisodes } from '@/lib/utils';
+
+function applyThemeToDom(pref: ThemePreference) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem('bingepulse-color-scheme', pref);
+  } catch {
+    // Ignore storage errors
+  }
+  const resolved =
+    pref === 'system'
+      ? window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark'
+      : pref;
+  document.documentElement.style.colorScheme = resolved;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute('content', resolved);
+}
 
 export interface OnboardingProfileData {
   displayName: string;
@@ -51,17 +70,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (newUser) => {
       const prevUid = currentUidRef.current;
-      const isInitialOrChange = prevUid !== (newUser?.uid ?? null);
+
+      // Skip unverified email/password accounts (e.g. during sign-up before signOut)
+      const isUnverifiedPasswordUser = Boolean(
+        newUser &&
+          !newUser.emailVerified &&
+          newUser.providerData.some((p) => p.providerId === 'password')
+      );
+      if (isUnverifiedPasswordUser) {
+        setLoading(false);
+        return;
+      }
+
+      const nextUid = newUser?.uid ?? null;
+      const isInitialOrChange = prevUid !== nextUid;
 
       if (isInitialOrChange) {
         setLoading(true);
       }
 
-      currentUidRef.current = newUser?.uid || null;
-      setUser(newUser);
-
-      // Clear local watch state & cached user data on explicit sign-out or user switch
-      if (!newUser && prevUid) {
+      // Sign-out or direct account switch (uidA -> uidB): clear previous user's state cleanly
+      if ((prevUid && !nextUid) || (prevUid && nextUid && prevUid !== nextUid)) {
         isHydratingRef.current = true;
         try {
           useStore.getState().resetStore();
@@ -72,36 +101,115 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (newUser && isInitialOrChange) {
+      currentUidRef.current = nextUid;
+
+      if (!newUser) {
+        setUser(null);
+        if (isInitialOrChange) setLoading(false);
+        return;
+      }
+
+      if (isInitialOrChange) {
+        // Snapshot local guest items before hydrating (if signing in from guest mode, prevUid was null)
+        const preAuthState = !prevUid ? useStore.getState() : null;
+        const hasGuestItems = Boolean(
+          preAuthState &&
+            (Object.keys(preAuthState.watchlist).length > 0 ||
+              Object.keys(preAuthState.watchedEpisodes).length > 0 ||
+              Object.keys(preAuthState.watchedMovies).length > 0 ||
+              preAuthState.customLists.length > 0)
+        );
+
         const userRef = doc(db, 'users', newUser.uid);
         const publicProfileRef = doc(db, 'public_profiles', newUser.uid);
+
         try {
           const userSnap = await getDoc(userRef);
           if (userSnap.exists()) {
             const data = userSnap.data();
             setOnboardingComplete(Boolean(data.onboardingComplete));
+
+            const mergedWatchlist = hasGuestItems
+              ? { ...(preAuthState!.watchlist || {}), ...(data.watchlist || {}) }
+              : data.watchlist || {};
+            const mergedWatchedMovies = hasGuestItems
+              ? { ...(preAuthState!.watchedMovies || {}), ...(data.watchedMovies || {}) }
+              : data.watchedMovies || {};
+            const mergedReviews = hasGuestItems
+              ? { ...(preAuthState!.movieReviews || {}), ...(data.movieReviews || {}) }
+              : data.movieReviews || {};
+            const mergedStatuses = hasGuestItems
+              ? { ...(preAuthState!.libraryStatuses || {}), ...(data.libraryStatuses || {}) }
+              : data.libraryStatuses || {};
+            const mergedEpisodes: Record<number, any[]> = { ...(data.watchedEpisodes || {}) };
+            if (hasGuestItems) {
+              Object.entries(preAuthState!.watchedEpisodes || {}).forEach(([sid, eps]) => {
+                const numId = Number(sid);
+                mergedEpisodes[numId] = dedupeWatchedEpisodes([
+                  ...(mergedEpisodes[numId] || []),
+                  ...(eps || []),
+                ]);
+              });
+            }
+            const cloudLists = Array.isArray(data.customLists) ? data.customLists : [];
+            const cloudListIds = new Set(cloudLists.map((l: any) => l.id));
+            const mergedLists = hasGuestItems
+              ? [...cloudLists, ...preAuthState!.customLists.filter((l) => !cloudListIds.has(l.id))]
+              : cloudLists;
+
             isHydratingRef.current = true;
             try {
               useStore.getState().setStoreData(
-                data.watchlist || {},
-                data.watchedEpisodes || {},
-                data.customLists || [],
-                data.movieReviews || {},
+                mergedWatchlist,
+                mergedEpisodes,
+                mergedLists,
+                mergedReviews,
                 {
-                  watchedMovies: data.watchedMovies,
+                  watchedMovies: mergedWatchedMovies,
                   showPlaylists: data.showPlaylists,
-                  libraryStatuses: data.libraryStatuses,
+                  libraryStatuses: mergedStatuses,
                   rewatchCounts: data.rewatchCounts,
                   themePreference: data.themePreference,
                   hideSpoilers: data.hideSpoilers,
                   myProviders: data.myProviders,
                 }
               );
+              if (data.themePreference) {
+                applyThemeToDom(data.themePreference);
+              }
             } finally {
-              // Allow React/Zustand synchronous subscriber flush before unguarding
               queueMicrotask(() => {
                 isHydratingRef.current = false;
               });
+            }
+
+            // Persist merged guest items back to Firestore if guest had local items
+            if (hasGuestItems) {
+              const nowIso = new Date().toISOString();
+              await setDoc(
+                userRef,
+                {
+                  watchlist: mergedWatchlist,
+                  watchedEpisodes: mergedEpisodes,
+                  watchedMovies: mergedWatchedMovies,
+                  customLists: mergedLists,
+                  movieReviews: mergedReviews,
+                  libraryStatuses: mergedStatuses,
+                  updatedAt: nowIso,
+                },
+                { merge: true }
+              ).catch(() => {});
+              await setDoc(
+                publicProfileRef,
+                {
+                  watchlist: mergedWatchlist,
+                  watchedMovies: mergedWatchedMovies,
+                  movieReviews: mergedReviews,
+                  libraryStatuses: mergedStatuses,
+                  updatedAt: nowIso,
+                },
+                { merge: true }
+              ).catch(() => {});
             }
           } else {
             setOnboardingComplete(false);
@@ -148,6 +256,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
+      setUser(newUser);
       if (isInitialOrChange) {
         setLoading(false);
       }
@@ -225,23 +334,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     const flushDirtySync = () => {
+      if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
       if (Object.keys(dirtyPrivate).length === 0 && Object.keys(dirtyPublic).length === 0) return;
 
       const nowIso = new Date().toISOString();
       const displayName = (user.displayName || user.email?.split('@')[0] || 'User').slice(0, 120);
       const photoURL = sanitizePhotoUrl(user.photoURL);
 
+      const snapshotPrivate = { ...dirtyPrivate };
+      const snapshotPublic = { ...dirtyPublic };
+
       const privatePayload: Record<string, unknown> = {
-        ...dirtyPrivate,
+        ...snapshotPrivate,
         uid: user.uid,
         displayName,
         photoURL,
         updatedAt: nowIso,
       };
       const publicPayload: Record<string, unknown> | null =
-        Object.keys(dirtyPublic).length > 0
+        Object.keys(snapshotPublic).length > 0
           ? {
-              ...dirtyPublic,
+              ...snapshotPublic,
               uid: user.uid,
               displayName,
               photoURL,
@@ -249,18 +362,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           : null;
 
-      Object.keys(dirtyPrivate).forEach((k) => delete dirtyPrivate[k]);
-      Object.keys(dirtyPublic).forEach((k) => delete dirtyPublic[k]);
+      Object.keys(snapshotPrivate).forEach((k) => delete dirtyPrivate[k]);
+      Object.keys(snapshotPublic).forEach((k) => delete dirtyPublic[k]);
 
       // Use mergeFields so top-level map replacements actually delete removed/unwatched keys in Firestore
       setDoc(doc(db, 'users', user.uid), privatePayload, {
         mergeFields: Object.keys(privatePayload),
-      }).catch((err) => console.error("Error syncing to Firestore:", err));
+      }).catch((err) => {
+        console.error("Error syncing to Firestore:", err);
+        Object.entries(snapshotPrivate).forEach(([k, v]) => {
+          if (!(k in dirtyPrivate)) dirtyPrivate[k] = v;
+        });
+      });
 
       if (publicPayload) {
         setDoc(doc(db, 'public_profiles', user.uid), publicPayload, {
           mergeFields: Object.keys(publicPayload),
-        }).catch(() => {});
+        }).catch(() => {
+          Object.entries(snapshotPublic).forEach(([k, v]) => {
+            if (!(k in dirtyPublic)) dirtyPublic[k] = v;
+          });
+        });
       }
     };
 
@@ -291,8 +413,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (profileData) {
         const safePhoto = sanitizePhotoUrl(profileData.photoURL);
+        const safeName = (profileData.displayName || 'BingePulse Viewer').trim().slice(0, 120);
         await updateProfile(user, {
-          displayName: profileData.displayName,
+          displayName: safeName,
           photoURL: safePhoto || null,
         });
 
@@ -304,7 +427,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             dob: profileData.dob,
             languages: profileData.languages,
             likedGenres: profileData.genres,
-            displayName: profileData.displayName,
+            displayName: safeName,
             photoURL: safePhoto,
             updatedAt: nowIso,
           },
@@ -315,7 +438,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           publicProfileRef,
           {
             uid: user.uid,
-            displayName: profileData.displayName,
+            displayName: safeName,
             photoURL: safePhoto,
             likedGenres: profileData.genres,
             updatedAt: nowIso,

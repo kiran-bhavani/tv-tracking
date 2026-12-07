@@ -27,6 +27,14 @@ const ALLOWED_QUERY_KEYS = new Set([
   'vote_count.gte',
   'primary_release_year',
   'first_air_date_year',
+  'with_runtime.gte',
+  'with_runtime.lte',
+  'with_original_language',
+  'primary_release_date.gte',
+  'primary_release_date.lte',
+  'first_air_date.gte',
+  'first_air_date.lte',
+  'with_watch_monetization_types',
   'external_source',
 ]);
 
@@ -84,7 +92,7 @@ export async function GET(request: NextRequest) {
           accept: 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(4500),
         next: { revalidate: 86400 },
       });
 

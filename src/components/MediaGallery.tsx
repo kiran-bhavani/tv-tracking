@@ -30,9 +30,10 @@ export default function MediaGallery({ videos = [], images = [], title = "Photos
       <div className="flex overflow-x-auto gap-4 px-4 pb-4 hide-scrollbar snap-x">
         {/* Render Videos First */}
         {youtubeVideos.map((video) => (
-          <div 
-            key={video.id} 
-            className="relative flex-shrink-0 w-64 aspect-video rounded-[var(--radius-xl)] overflow-hidden cursor-pointer group snap-start bg-[var(--md-sys-color-surface-container)] shadow-sm"
+          <button
+            type="button"
+            key={video.id}
+            className="relative flex-shrink-0 w-64 aspect-video rounded-[var(--radius-xl)] overflow-hidden cursor-pointer group snap-start bg-[var(--md-sys-color-surface-container)] shadow-sm text-left"
             onClick={() => setActiveVideo(video.key)}
           >
             <Image
@@ -41,17 +42,17 @@ export default function MediaGallery({ videos = [], images = [], title = "Photos
               fill
               className="object-cover transition-transform duration-[var(--motion-duration-long2)] group-hover:scale-105 opacity-80 group-hover:opacity-100"
             />
-            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
+            <div className="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition-colors" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-[var(--md-sys-color-on-surface)] border border-[var(--md-sys-color-outline-variant)] group-hover:bg-[var(--md-sys-color-primary)] group-hover:text-[var(--md-sys-color-on-primary)] group-hover:border-[var(--md-sys-color-primary)] group-hover:scale-110 transition-all shadow-xl">
-                <span className="material-symbols-rounded text-[24px]">play_arrow</span>
+              <div className="w-12 h-12 rounded-full bg-black/65 backdrop-blur-md flex items-center justify-center text-white border border-white/25 group-hover:bg-[var(--md-sys-color-primary)] group-hover:text-[var(--md-sys-color-on-primary)] group-hover:border-[var(--md-sys-color-primary)] group-hover:scale-110 transition-all shadow-xl">
+                <span className="material-symbols-rounded text-[24px] filled">play_arrow</span>
               </div>
             </div>
             {/* Type badge (Trailer, Featurette, etc) */}
-            <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded text-[10px] font-medium text-[var(--md-sys-color-on-surface)] tracking-wider">
+            <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded text-[10px] font-medium text-white tracking-wider">
               {video.type}
             </div>
-          </div>
+          </button>
         ))}
 
         {/* Render Images Next */}

@@ -32,9 +32,10 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
   }, []);
 
   const showEpisodes = watchedEpisodes[showId];
-  const isWatched = mounted
-    ? Boolean(findWatchedEpisode(showEpisodes, seasonNumber, episodeNumber, episode.id))
-    : false;
+  const matchedEpisode = mounted
+    ? findWatchedEpisode(showEpisodes, seasonNumber, episodeNumber, episode.id)
+    : undefined;
+  const isWatched = Boolean(matchedEpisode);
   const spoilerHidden = mounted && hideSpoilers && !isWatched;
 
   const handleToggle = (e?: React.MouseEvent) => {
@@ -123,6 +124,19 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
                     {episode.runtime}m
                   </p>
                 </>
+              ) : null}
+              {matchedEpisode?.rating ? (
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono-tech text-[10px] font-bold">
+                  ★ {matchedEpisode.rating}
+                </span>
+              ) : null}
+              {matchedEpisode?.note ? (
+                <span
+                  title="Has private note"
+                  className="material-symbols-rounded text-[13px] text-[var(--md-sys-color-secondary)]"
+                >
+                  sticky_note_2
+                </span>
               ) : null}
             </div>
             {episode.overview && !spoilerHidden && (

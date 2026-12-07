@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
-import Image from 'next/image';
+import { useStore, findWatchlistItem } from '@/store/useStore';
 import { fetchSocialComments } from '@/lib/socialComments';
-import { fetchRedditComments, fetchMetacriticCriticReviews } from '@/lib/audienceReviews';
-import { fetchJikanAnimeReviews, fetchRottenTomatoesReviews } from '@/lib/additionalReviews';
+import { fetchRedditComments } from '@/lib/audienceReviews';
+import { fetchJikanAnimeReviews } from '@/lib/additionalReviews';
+import { showAppToast } from './ui/ToastProvider';
 
 const REACTION_GIFS = [
   "https://media.giphy.com/media/26ufdipQqUpiX5LEo/giphy.gif",
@@ -45,7 +46,7 @@ function CommentItem({ comment }: { comment: any }) {
           )}
         </div>
         
-        <div className={`relative transition-all duration-[var(--motion-duration-medium2)] ${!revealed ? 'cursor-pointer group' : ''}`} onClick={() => !revealed && setRevealed(true)}>
+        <div className="relative">
           <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
             {comment.text && (
               <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed bg-[var(--md-sys-color-surface-container)] p-3 rounded-[var(--radius-lg)] rounded-tl-none inline-block border border-[var(--md-sys-color-outline-variant)]/50 break-words max-w-full">
@@ -61,20 +62,22 @@ function CommentItem({ comment }: { comment: any }) {
           </div>
           
           {!revealed && (
-            <div className="absolute inset-0 flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setRevealed(true)}
+              className="absolute inset-0 w-full flex items-center justify-center group"
+            >
               <div className="bg-[var(--md-sys-color-surface-container-high)]/90 backdrop-blur-sm border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm group-hover:scale-105 transition-transform">
                 <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-on-surface)]">visibility</span>
                 <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)]">Tap to Reveal</span>
               </div>
-            </div>
+            </button>
           )}
         </div>
       </div>
     </div>
   );
 }
-
-import { useStore, findWatchlistItem } from '@/store/useStore';
 
 interface EpisodeCommentsProps {
   showId: number;
@@ -95,15 +98,23 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
   const [cooldown, setCooldown] = useState(false);
 
   useEffect(() => {
+    let isCancelled = false;
     let firestoreComments: any[] = [];
     let socialComments: any[] = [];
+
+    function combineComments() {
+      if (isCancelled) return;
+      const all = [...firestoreComments, ...socialComments];
+      setComments(all);
+      setLoading(false);
+    }
 
     async function loadSocial() {
       try {
         const wlItem = findWatchlistItem(useStore.getState().watchlist, showId, 'tv');
         const resolvedIsAnime = Boolean(
           isAnime ||
-            wlItem?.genres?.some((g) => g.id === 16 || g.name.toLowerCase() === 'animation')
+            (wlItem?.genres?.some((g) => g.id === 16) && wlItem?.original_language === 'ja')
         );
 
         const [socialData, redditData, malData] = await Promise.all([
@@ -123,7 +134,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
 
         const mappedReddit = redditData.map(r => ({
           id: r.id,
-          userDisplayName: `${r.author} (Reddit)`,
+          userDisplayName: r.author,
           avatar: r.avatar,
           text: r.text,
           isSpoiler: r.isSpoiler,
@@ -147,13 +158,8 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
         combineComments();
       } catch (err) {
         console.error("Social comments load error", err);
+        combineComments();
       }
-    }
-
-    function combineComments() {
-      const all = [...firestoreComments, ...socialComments];
-      setComments(all);
-      setLoading(false);
     }
 
     loadSocial();
@@ -163,7 +169,8 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
       where('showId', '==', showId),
       where('seasonNumber', '==', seasonNumber),
       where('episodeNumber', '==', episodeNumber),
-      orderBy('timestamp', 'desc')
+      orderBy('timestamp', 'desc'),
+      limit(50)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -174,10 +181,13 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
       combineComments();
     }, (error) => {
       console.error("Error fetching comments", error);
-      setLoading(false);
+      if (!isCancelled) setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      isCancelled = true;
+      unsubscribe();
+    };
   }, [showId, seasonNumber, episodeNumber, showTitle, isAnime]);
 
 
@@ -207,8 +217,10 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
       setSelectedGif(null);
       setIsSpoiler(false);
       setShowGifPicker(false);
+      showAppToast('Comment posted!', 'success');
     } catch (error) {
       console.error("Error posting comment:", error);
+      showAppToast('Could not post comment. Please try again.', 'error');
     }
   };
 
@@ -227,9 +239,11 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
           {selectedGif && (
             <div className="relative inline-block mb-3 group">
               <img src={selectedGif} alt="Selected GIF" className="w-32 rounded-[var(--radius-md)] border border-[var(--md-sys-color-outline-variant)]" />
-              <button 
+              <button
+                type="button"
+                aria-label="Remove selected GIF"
                 onClick={() => setSelectedGif(null)}
-                className="absolute -top-2 -right-2 w-6 h-6 bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                className="absolute -top-2 -right-2 w-6 h-6 bg-[var(--md-sys-color-error)] text-[var(--md-sys-color-on-error)] rounded-full flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shadow-sm"
               >
                 <span className="material-symbols-rounded text-[14px]">close</span>
               </button>

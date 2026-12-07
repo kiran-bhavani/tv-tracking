@@ -67,6 +67,7 @@ export function useNotificationEngine() {
 
     return () => {
       window.clearTimeout(timerId);
+      hasRun.current = false;
     };
   }, []);
 }

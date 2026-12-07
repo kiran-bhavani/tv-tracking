@@ -474,7 +474,7 @@ export default function MoviesWatchlistPage() {
               type="button"
               onClick={() => setFilterSheetOpen(false)}
               aria-label="Close"
-              className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-[var(--md-sys-color-on-surface)]"
+              className="w-9 h-9 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] flex items-center justify-center text-[var(--md-sys-color-on-surface)]"
             >
               <span className="material-symbols-rounded text-[18px]">close</span>
             </button>
@@ -498,7 +498,7 @@ export default function MoviesWatchlistPage() {
                     className={`py-2 px-2 rounded-xl text-xs font-semibold border ${
                       sortMode === mode.id
                         ? 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/40'
-                        : 'bg-white/[0.04] text-[var(--md-sys-color-on-surface-variant)] border-white/10'
+                        : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface-variant)] border-[var(--bp-glass-border)]'
                     }`}
                   >
                     {mode.label}
@@ -518,7 +518,7 @@ export default function MoviesWatchlistPage() {
                   className={`py-2 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 ${
                     viewMode === 'card'
                       ? 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/40'
-                      : 'bg-white/[0.04] text-[var(--md-sys-color-on-surface-variant)] border-white/10'
+                      : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface-variant)] border-[var(--bp-glass-border)]'
                   }`}
                 >
                   <span className="material-symbols-rounded text-[16px]">view_list</span>
@@ -530,7 +530,7 @@ export default function MoviesWatchlistPage() {
                   className={`py-2 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 ${
                     viewMode === 'grid'
                       ? 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/40'
-                      : 'bg-white/[0.04] text-[var(--md-sys-color-on-surface-variant)] border-white/10'
+                      : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface-variant)] border-[var(--bp-glass-border)]'
                   }`}
                 >
                   <span className="material-symbols-rounded text-[16px]">grid_view</span>

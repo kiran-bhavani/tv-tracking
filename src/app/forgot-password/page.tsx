@@ -25,6 +25,10 @@ export default function ForgotPasswordPage() {
     } catch (err: any) {
       if (err.code === 'auth/invalid-email') {
         setError('Please enter a valid email address.');
+      } else if (err.code === 'auth/too-many-requests') {
+        setError('Too many reset attempts. Please wait a few minutes and try again.');
+      } else if (err.code === 'auth/network-request-failed') {
+        setError('Network error. Please check your connection and try again.');
       } else {
         setIsSuccess(true);
       }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
-import { getPopularShows } from '@/lib/tmdb-client';
+import { getPopularShows, getShowDetails } from '@/lib/tmdb-client';
 import { getImageUrl } from '@/lib/utils';
 import Image from 'next/image';
 import { Check, Loader2, ArrowRight, ArrowLeft, Sparkles, Globe, Star, Tv } from 'lucide-react';
@@ -78,18 +78,24 @@ export default function OnboardingPage() {
     }
   }, [user]);
 
-  useEffect(() => {
-    async function loadShows() {
-      try {
-        const data = await getPopularShows();
-        setShows((data.results || []).slice(0, 30));
-      } catch (err) {
-        console.error("Failed to load shows", err);
-      } finally {
-        setLoadingShows(false);
-      }
+  const [showsError, setShowsError] = useState(false);
+
+  const loadPopularShows = async () => {
+    setLoadingShows(true);
+    setShowsError(false);
+    try {
+      const data = await getPopularShows();
+      setShows((data.results || []).slice(0, 30));
+    } catch (err) {
+      console.error("Failed to load shows", err);
+      setShowsError(true);
+    } finally {
+      setLoadingShows(false);
     }
-    loadShows();
+  };
+
+  useEffect(() => {
+    loadPopularShows();
   }, []);
 
   const goTo = (next: number) => {
@@ -138,8 +144,34 @@ export default function OnboardingPage() {
     setSaving(true);
     setSaveError('');
     try {
+      // Hydrate real season counts in parallel so Up Next can advance beyond Season 1
+      const details = await Promise.allSettled(
+        Array.from(selectedShows).map((id) => getShowDetails(id))
+      );
+      details.forEach((res) => {
+        if (res.status === 'fulfilled' && res.value?.id) {
+          const d = res.value;
+          addToWatchlist({
+            id: d.id,
+            name: d.name,
+            poster_path: d.poster_path,
+            backdrop_path: d.backdrop_path,
+            number_of_seasons: d.number_of_seasons || 1,
+            number_of_episodes: d.number_of_episodes,
+            type: 'tv',
+            runtime: d.episode_run_time?.[0] || 45,
+            original_language: d.original_language,
+            genres: d.genres || [],
+            seasons: (d.seasons || []).map((s: any) => ({
+              season_number: s.season_number,
+              episode_count: s.episode_count,
+            })),
+          });
+        }
+      });
+
       await completeOnboarding({
-        displayName: name.trim() || 'BingePulse Viewer',
+        displayName: (name.trim() || 'BingePulse Viewer').slice(0, 120),
         dob,
         photoURL,
         languages: Array.from(selectedLanguages),
@@ -275,6 +307,7 @@ export default function OnboardingPage() {
                   <input
                     id="onboard-name"
                     type="text"
+                    maxLength={120}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors text-sm font-medium"
@@ -411,6 +444,19 @@ export default function OnboardingPage() {
                       Loading popular shows…
                     </p>
                   </div>
+                </div>
+              ) : showsError || shows.length === 0 ? (
+                <div className="glass-panel rounded-2xl p-8 text-center flex flex-col items-center gap-3 my-4">
+                  <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+                    Could not load popular shows right now.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={loadPopularShows}
+                    className="px-5 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
+                  >
+                    Retry
+                  </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">

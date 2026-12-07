@@ -85,6 +85,7 @@ rules_version = '2';
 //   - showId: int (required, > 0)
 //   - seasonNumber: int (optional, 0..500)
 //   - episodeNumber: int (optional, 0..50000)
+//   - mediaType: string (optional, 'tv' | 'movie')
 //   - userId: string (required, immutable, must equal request.auth.uid)
 //   - userDisplayName: string (optional, max 120 chars)
 //   - avatar: string | null (optional, empty or http(s) URL, max 2000 chars)
@@ -340,7 +341,7 @@ service cloud.firestore {
     // Comment Validator (supports text-only, GIF-only, or text + GIF)
     function isValidComment(data) {
       let allowedFields = [
-        'showId', 'seasonNumber', 'episodeNumber', 'userId',
+        'showId', 'seasonNumber', 'episodeNumber', 'mediaType', 'userId',
         'userDisplayName', 'avatar', 'showName', 'text',
         'mediaUrl', 'isSpoiler', 'timestamp'
       ];
@@ -354,6 +355,7 @@ service cloud.firestore {
         data.showId > 0 &&
         (!('seasonNumber' in data) || (data.seasonNumber is int && data.seasonNumber >= 0 && data.seasonNumber <= 500)) &&
         (!('episodeNumber' in data) || (data.episodeNumber is int && data.episodeNumber >= 0 && data.episodeNumber <= 50000)) &&
+        (!('mediaType' in data) || (data.mediaType is string && data.mediaType in ['tv', 'movie'])) &&
         (!('userDisplayName' in data) || isValidString(data.userDisplayName, 0, 120)) &&
         (!('avatar' in data) || data.avatar == null || (isValidString(data.avatar, 0, 2000) && (data.avatar == '' || isValidUrl(data.avatar)))) &&
         (!('showName' in data) || isValidString(data.showName, 0, 300)) &&
@@ -448,16 +450,55 @@ service cloud.firestore {
         isValidOptionalTimestampOrIso(data, 'updatedAt');
     }
 
-    function isValidCharacterVotesCreate(data) {
-      return isValidCharacterVotes(data) &&
-        data.votes.size() <= 2;
+    function isValidCharacterVotesCreateEntries(votes) {
+      let keys = votes.keys();
+      let vals = votes.values();
+      return keys[0] is string && keys[0].matches('^[1-9][0-9]{0,11}$') &&
+        vals[0] is int && vals[0] >= 0 && vals[0] <= 1 &&
+        (votes.size() < 2 || (
+          keys[1] is string && keys[1].matches('^[1-9][0-9]{0,11}$') &&
+          vals[1] is int && vals[1] >= 0 && vals[1] <= 1 &&
+          vals[0] + vals[1] <= 1
+        ));
     }
 
-    function isValidCharacterVotesUpdate(data, oldData) {
-      let oldVotes = ('votes' in oldData && oldData.votes is map) ? oldData.votes : {};
+    function isValidCharacterVotesCreate(data) {
       return isValidCharacterVotes(data) &&
-        data.votes.diff(oldVotes).affectedKeys().size() <= 2 &&
-        data.votes.diff(oldVotes).removedKeys().size() == 0;
+        data.votes.size() <= 2 &&
+        isValidCharacterVotesCreateEntries(data.votes);
+    }
+
+    function isValidCharacterVoteKeyUpdate(newVotes, oldVotes, key) {
+      let oldVal = getMapInt(oldVotes, key);
+      return key in newVotes &&
+        newVotes[key] is int &&
+        newVotes[key] >= 0 &&
+        newVotes[key] - oldVal >= -1 &&
+        newVotes[key] - oldVal <= 1;
+    }
+
+    function isValidCharacterVotesUpdate(data, oldData, docId) {
+      let oldVotes = ('votes' in oldData && oldData.votes is map) ? oldData.votes : {};
+      let votePath = /databases/$(database)/documents/characterVotes/$(docId)/votes/$(request.auth.uid);
+      let hasPrev = exists(votePath);
+      let prevData = hasPrev ? get(votePath).data : {};
+      let hasValidPrev = hasPrev && 'personId' in prevData && prevData.personId is int && prevData.personId > 0;
+      let prevKey = hasValidPrev ? string(prevData.personId) : '';
+      let afterVote = getAfter(votePath);
+      let afterData = (afterVote != null && afterVote.data != null) ? afterVote.data : {};
+      let newKey = ('personId' in afterData && afterData.personId is int && afterData.personId > 0)
+        ? string(afterData.personId)
+        : '';
+      let diff = data.votes.diff(oldVotes);
+      let allowedChanged = (hasValidPrev && prevKey in oldVotes) ? [newKey, prevKey] : [newKey];
+      return isValidCharacterVotes(data) &&
+        newKey != '' &&
+        (!hasValidPrev || prevKey != newKey) &&
+        diff.affectedKeys().size() <= 2 &&
+        diff.removedKeys().size() == 0 &&
+        diff.affectedKeys().hasOnly(allowedChanged) &&
+        isValidCharacterVoteKeyUpdate(data.votes, oldVotes, newKey) &&
+        (!(hasValidPrev && prevKey in oldVotes) || isValidCharacterVoteKeyUpdate(data.votes, oldVotes, prevKey));
     }
 
     // ===============================================================
@@ -564,7 +605,7 @@ service cloud.firestore {
       allow create: if isAuthenticated() &&
         isValidCharacterVotesCreate(request.resource.data);
       allow update: if isAuthenticated() &&
-        isValidCharacterVotesUpdate(request.resource.data, resource.data);
+        isValidCharacterVotesUpdate(request.resource.data, resource.data, docId);
       allow delete: if false;
 
       match /votes/{uid} {

@@ -18,6 +18,7 @@ export interface TvmazeEpisode {
 export async function fetchTvmazeShow(showName: string) {
   try {
     const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(showName)}`, {
+      signal: AbortSignal.timeout(6000),
       next: { revalidate: 86400 }
     });
     if (!res.ok) return null;
@@ -35,6 +36,7 @@ export async function fetchTvmazeShowEpisodes(showName: string): Promise<TvmazeE
     if (!show || !show.id) return [];
 
     const res = await fetch(`https://api.tvmaze.com/shows/${show.id}/episodes?specials=1`, {
+      signal: AbortSignal.timeout(6000),
       next: { revalidate: 86400 }
     });
     if (!res.ok) return [];
@@ -53,6 +55,7 @@ export async function fetchTvmazeShowEpisodes(showName: string): Promise<TvmazeE
 export async function fetchTvmazeSchedule(country: string = 'US'): Promise<any[]> {
   try {
     const res = await fetch(`https://api.tvmaze.com/schedule?country=${country}`, {
+      signal: AbortSignal.timeout(6000),
       next: { revalidate: 3600 }
     });
     if (!res.ok) return [];

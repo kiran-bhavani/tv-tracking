@@ -93,7 +93,11 @@ export default function NotificationsPage() {
             <AnimatePresence>
               {notifications.map((notif, idx) => {
                 const iconName = getIconForType(notif.type);
-                const timeAgo = formatDistanceToNow(new Date(notif.timestamp), { addSuffix: true });
+                const parsedDate = notif.timestamp ? new Date(notif.timestamp) : null;
+                const timeAgo =
+                  parsedDate && !Number.isNaN(parsedDate.getTime())
+                    ? formatDistanceToNow(parsedDate, { addSuffix: true })
+                    : 'recently';
 
                 return (
                   <motion.button

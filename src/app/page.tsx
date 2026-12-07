@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
+import SmartShelves from '@/components/SmartShelves';
 import UpNextDeck from '@/components/UpNextDeck';
 import AccessibleModal from '@/components/ui/AccessibleModal';
 import SwipeableActionCard from '@/components/ui/SwipeableActionCard';
@@ -49,8 +50,14 @@ export default function WatchlistPage() {
   const setLibraryStatus = useStore((state) => state.setLibraryStatus);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
 
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+
   useEffect(() => {
     setMounted(true);
+    const onScroll = () => setScrolledPastHero(window.scrollY > 180);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const allTvShows = Object.values(watchlistMap || {}).filter((show) => show?.type === 'tv');
@@ -133,7 +140,20 @@ export default function WatchlistPage() {
   };
 
   const hasNonDefaultFilters = statusFilter !== 'active' || sortMode !== 'default';
-  const showFloatingHeroHeader = mounted && statusFilter === 'active' && activeShows.length > 0;
+  const showFloatingHeroHeader =
+    mounted && statusFilter === 'active' && activeShows.length > 0 && !scrolledPastHero;
+  const statusCountLabel =
+    statusFilter === 'active'
+      ? 'Watching'
+      : statusFilter === 'plan_to_watch'
+        ? 'Plan to Watch'
+        : statusFilter === 'on_hold'
+          ? 'On Hold'
+          : statusFilter === 'dropped'
+            ? 'Dropped'
+            : statusFilter === 'completed'
+              ? 'Completed'
+              : 'Total';
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
@@ -162,7 +182,7 @@ export default function WatchlistPage() {
                     : 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/25'
                 }`}
               >
-                {activeShows.length} Watching
+                {activeShows.length} {statusCountLabel}
               </span>
             )}
           </div>
@@ -558,6 +578,7 @@ export default function WatchlistPage() {
             )}
 
             <ForYouRecommendations type="tv" />
+            <SmartShelves />
           </>
         )}
       </div>

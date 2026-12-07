@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { useStore, WatchlistShow } from '@/store/useStore';
 import { getMediaKey } from '@/lib/utils';
+import AccessibleModal from './ui/AccessibleModal';
 
 interface MovieRatingModalProps {
   movieId: number;
@@ -22,27 +22,25 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, onClo
 
   const [rating, setRating] = useState<number>(existingReview?.rating || 4);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
   const [reviewText, setReviewText] = useState<string>(existingReview?.review || '');
   const [isRewatch, setIsRewatch] = useState<boolean>(existingReview?.isRewatch || false);
+  const [watchedDate, setWatchedDate] = useState<string>(
+    existingReview?.watchedDate
+      ? existingReview.watchedDate.slice(0, 10)
+      : new Date().toISOString().slice(0, 10)
+  );
 
   const handleSave = () => {
     if (movieData && !watchlist?.[getMediaKey(movieId, 'movie')]) {
       addToWatchlist(movieData);
       setLibraryStatus(movieId, 'movie', 'completed');
     }
+    const isoDate = watchedDate ? `${watchedDate}T12:00:00.000Z` : new Date().toISOString();
     saveMovieReview(movieId, {
       rating,
       review: reviewText.trim() || undefined,
-      watchedDate: existingReview?.watchedDate || new Date().toISOString(),
-      isRewatch
+      watchedDate: isoDate,
+      isRewatch,
     });
     onClose();
   };
@@ -55,81 +53,101 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, onClo
   const activeDisplayRating = hoverRating !== null ? hoverRating : rating;
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-md bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-xl)] p-6 shadow-sm relative flex flex-col gap-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AccessibleModal open={true} onClose={onClose} labelledBy="movie-rating-title" className="w-[min(94vw,28rem)]">
+      <div className="w-full glass-panel rounded-2xl p-6 shadow-2xl relative flex flex-col gap-5">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors p-1"
+          aria-label="Close review modal"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-glass-pill-hover)] transition-colors"
         >
           <span className="material-symbols-rounded text-[20px]">close</span>
         </button>
 
-        <div className="flex flex-col gap-1">
-          <h3 className="text-xl font-medium text-[var(--md-sys-color-on-surface)]">Log & Review</h3>
-          <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] font-medium truncate">{movieTitle}</p>
+        <div className="flex flex-col gap-1 pr-8">
+          <h3 id="movie-rating-title" className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)]">
+            Log &amp; Review
+          </h3>
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium truncate">{movieTitle}</p>
         </div>
 
-        {/* Star Rating Picker */}
-        <div className="flex flex-col items-center gap-2 py-2 bg-[var(--md-sys-color-surface-container-high)] rounded-[var(--radius-lg)] border border-[var(--md-sys-color-outline-variant)]/40 p-4">
-          <span className="text-[12px] font-bold text-[var(--md-sys-color-primary)] uppercase tracking-wider">
+        {/* Half-Star Rating Picker */}
+        <div className="flex flex-col items-center gap-2 bg-[var(--bp-track-bg)] rounded-xl border border-[var(--bp-glass-border)] p-4">
+          <span className="font-mono-tech text-xs font-bold text-[var(--md-sys-color-primary)] uppercase tracking-wider">
             {activeDisplayRating} / 5 Stars
           </span>
           <div className="flex items-center gap-2">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                onMouseEnter={() => setHoverRating(star)}
-                onMouseLeave={() => setHoverRating(null)}
-                onClick={() => setRating(star)}
-                className="p-1 transition-transform hover:scale-125 focus:outline-none"
-              >
-                <span 
-                  className={`material-symbols-rounded text-[32px] transition-colors ${
-                    star <= activeDisplayRating
-                      ? 'text-[#F5B400] icon-filled'
-                      : 'text-[var(--md-sys-color-outline-variant)]/50'
-                  }`}
+            {[1, 2, 3, 4, 5].map((star) => {
+              const nextRating =
+                rating === star ? star - 0.5 : rating === star - 0.5 ? 0.5 : star;
+              const isHalf = activeDisplayRating >= star - 0.5 && activeDisplayRating < star;
+              const isFull = activeDisplayRating >= star;
+              return (
+                <button
+                  key={star}
+                  type="button"
+                  aria-label={`Rate ${star} stars (tap again for half-star)`}
+                  onMouseEnter={() => setHoverRating(star)}
+                  onMouseLeave={() => setHoverRating(null)}
+                  onClick={() => setRating(nextRating)}
+                  className="p-1 transition-transform hover:scale-125 focus:outline-none"
                 >
-                  star
-                </span>
-              </button>
-            ))}
+                  <span
+                    className={`material-symbols-rounded text-[32px] transition-colors ${
+                      isFull || isHalf
+                        ? 'text-[#F5B400] icon-filled'
+                        : 'text-[var(--md-sys-color-on-surface-variant)]/35'
+                    }`}
+                  >
+                    {isHalf ? 'star_half' : 'star'}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+          <p className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+            Tap a star again for half-star precision
+          </p>
+        </div>
+
+        {/* Watched Date */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="movie-watched-date" className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
+            Watched Date
+          </label>
+          <input
+            id="movie-watched-date"
+            type="date"
+            value={watchedDate}
+            max={new Date().toISOString().slice(0, 10)}
+            onChange={(e) => setWatchedDate(e.target.value)}
+            className="w-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-xl px-3 py-2 text-sm text-[var(--md-sys-color-on-surface)] outline-none focus:border-[var(--md-sys-color-primary)]"
+          />
         </div>
 
         {/* Review Text */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[12px] font-bold text-[var(--md-sys-color-on-surface)]">Your Thoughts (Optional)</label>
+          <label htmlFor="movie-review-textarea" className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
+            Your Thoughts (Optional)
+          </label>
           <textarea
+            id="movie-review-textarea"
             value={reviewText}
             onChange={(e) => setReviewText(e.target.value)}
             placeholder="What did you think of the film?"
             rows={3}
             maxLength={500}
-            className="w-full bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-3 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none focus:border-[var(--md-sys-color-primary)] transition-colors resize-none"
+            className="w-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-xl p-3 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none focus:border-[var(--md-sys-color-primary)] transition-colors resize-none"
           />
         </div>
 
         {/* Rewatch Toggle */}
-        <label className="flex items-center justify-between p-3 bg-[var(--md-sys-color-surface-container-high)] rounded-[var(--radius-lg)] border border-[var(--md-sys-color-outline-variant)]/40 cursor-pointer group select-none">
+        <label className="flex items-center justify-between p-3 bg-[var(--bp-track-bg)] rounded-xl border border-[var(--bp-glass-border)] cursor-pointer group select-none">
           <div className="flex items-center gap-2">
-            <span className={`material-symbols-rounded text-[16px] transition-colors ${isRewatch ? 'text-[var(--md-sys-color-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}>history</span>
-            <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)]">I&apos;ve watched this film before (Rewatch)</span>
+            <span className={`material-symbols-rounded text-[18px] transition-colors ${isRewatch ? 'text-[var(--md-sys-color-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}>history</span>
+            <span className="text-xs font-medium text-[var(--md-sys-color-on-surface)]">I&apos;ve watched this film before (Rewatch)</span>
           </div>
-          <div className={`w-5 h-5 rounded-[var(--radius-sm)] border flex items-center justify-center transition-colors ${isRewatch ? 'bg-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]' : 'border-[var(--md-sys-color-outline)] bg-transparent'}`}>
+          <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${isRewatch ? 'bg-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]' : 'border-[var(--md-sys-color-outline)] bg-transparent'}`}>
             {isRewatch && <span className="material-symbols-rounded text-[14px]">check</span>}
           </div>
           <input
@@ -141,12 +159,12 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, onClo
         </label>
 
         {/* Action Buttons */}
-        <div className="flex gap-2 pt-2">
+        <div className="flex gap-2 pt-1">
           {existingReview && (
             <button
               type="button"
               onClick={handleDelete}
-              className="px-4 py-2.5 rounded-[var(--radius-full)] border border-[var(--md-sys-color-error)]/30 text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error-container)] text-[12px] font-medium transition-colors"
+              className="px-4 py-2.5 rounded-full border border-[var(--md-sys-color-error)]/30 text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error-container)] text-xs font-bold transition-colors"
             >
               Remove
             </button>
@@ -154,12 +172,12 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, onClo
           <button
             type="button"
             onClick={handleSave}
-            className="flex-1 py-2.5 rounded-[var(--radius-full)] bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:opacity-90 text-[12px] font-medium transition-colors"
+            className="flex-1 py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white hover:brightness-110 text-xs font-bold transition-all shadow-lg shadow-[#F43F5E]/25"
           >
             {existingReview ? 'Update Log' : 'Save Log'}
           </button>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </AccessibleModal>
   );
 }

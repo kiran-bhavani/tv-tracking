@@ -70,7 +70,7 @@ export async function generateOverviewAction(
 
   // 1. Free Wikipedia lookup first for shows and movies (available to everyone)
   if (type === 'show' || type === 'movie') {
-    const wiki = await fetchWikipediaSummary(safeTitle);
+    const wiki = await fetchWikipediaSummary(safeTitle, type);
     if (wiki && wiki.length > 20) {
       return { source: 'wikipedia', overview: wiki };
     }

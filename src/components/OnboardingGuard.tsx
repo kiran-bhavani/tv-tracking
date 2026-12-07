@@ -21,7 +21,9 @@ export default function OnboardingGuard({ children }: { children: React.ReactNod
     const isAuthRoute = pathname === '/login' || pathname === '/register' || pathname === '/forgot-password';
     const isOnboardingRoute = pathname === '/onboarding';
 
-    if (user && !onboardingComplete && !isOnboardingRoute) {
+    if (!user && isOnboardingRoute) {
+      router.replace('/login');
+    } else if (user && !onboardingComplete && !isOnboardingRoute) {
       router.replace('/onboarding');
     } else if (user && onboardingComplete && (isAuthRoute || isOnboardingRoute)) {
       router.replace('/');

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useStore, WatchlistShow, ShowPlaylist } from '@/store/useStore';
 import { logActivity } from '@/lib/activity';
@@ -90,6 +90,7 @@ export default function UpNextDeck({
   const heroSeason = heroItem?.season ?? 1;
   const heroEpisode = heroItem?.episode ?? 1;
   const heroHasBackdrop = Boolean(heroItem?.show.backdrop_path || heroItem?.show.poster_path);
+  const fetchedBackdropsRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     onActiveHeroChange?.(heroShowId);
@@ -119,10 +120,12 @@ export default function UpNextDeck({
       })
       .catch(() => {});
 
-    if (!heroHasBackdrop) {
+    if (!heroHasBackdrop && !fetchedBackdropsRef.current.has(heroShowId)) {
+      fetchedBackdropsRef.current.add(heroShowId);
       getShowDetails(heroShowId)
         .then((details) => {
           if (!active || !details?.id || !heroItem) return;
+          if (!details.poster_path && !details.backdrop_path && !details.seasons) return;
           addToWatchlist({
             ...heroItem.show,
             poster_path: details.poster_path || heroItem.show.poster_path,

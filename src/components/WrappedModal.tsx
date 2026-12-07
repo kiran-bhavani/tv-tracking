@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import Image from 'next/image';
 import { X, Share2, Sparkles, Tv, Film } from 'lucide-react';
 import { useStore, findWatchlistItem } from '@/store/useStore';
 import { dedupeWatchedEpisodes, getImageUrl } from '@/lib/utils';
+import AccessibleModal from '@/components/ui/AccessibleModal';
 
 interface WrappedModalProps {
   userName: string;
@@ -17,14 +17,6 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
   const watchedMovies = useStore((state) => state.watchedMovies);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   let totalTvMins = 0;
   let totalEpisodesCount = 0;
@@ -60,56 +52,89 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
   const days = Math.floor(grandTotalMins / (24 * 60));
   const hours = Math.floor((grandTotalMins % (24 * 60)) / 60);
 
+  const currentYear = new Date().getFullYear();
+
   const handleShare = () => {
     if (navigator.share) {
       navigator
         .share({
           title: `${userName}'s BingePulse Wrapped`,
-          text: `I spent ${days > 0 ? `${days}d ${hours}h` : `${hours}h`} watching TV & Movies on BingePulse!`,
+          text: `I spent ${days > 0 ? `${days}d ${hours}h` : `${hours}h`} watching ${totalEpisodesCount} episodes & ${watchedMovieIds.length} movies on BingePulse!`,
           url: window.location.href,
         })
         .catch(() => {});
     } else {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      try {
+        navigator.clipboard?.writeText(window.location.href);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        // Ignore clipboard errors
+      }
     }
   };
 
+  const handleDownloadCard = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+    grad.addColorStop(0, '#1B0D18');
+    grad.addColorStop(0.5, '#09090D');
+    grad.addColorStop(1, '#050507');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    ctx.fillStyle = '#F43F5E';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText(`BINGEPULSE WRAPPED · ${currentYear}`, 90, 180);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 120px sans-serif';
+    ctx.fillText(days > 0 ? `${days}d ${hours}h` : `${hours} hrs`, 90, 620);
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '44px sans-serif';
+    ctx.fillText(`${userName}'s Total Watch Time`, 90, 695);
+
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = 'bold 52px sans-serif';
+    ctx.fillText(`${totalEpisodesCount} Episodes  ·  ${watchedMovieIds.length} Movies`, 90, 860);
+
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `bingepulse-wrapped-${currentYear}.png`;
+    a.click();
+  };
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 overflow-y-auto"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        className="w-full max-w-sm flex flex-col items-center gap-3 relative my-auto max-h-[92dvh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="w-full flex justify-end">
+    <AccessibleModal open={true} onClose={onClose} labelledBy="wrapped-modal-title" className="w-[min(94vw,24rem)]">
+      <div className="w-full flex flex-col items-center gap-3 relative max-h-[92dvh] overflow-y-auto hide-scrollbar p-1">
+        <div className="w-full flex items-center justify-between">
+          <h2 id="wrapped-modal-title" className="sr-only">
+            BingePulse Wrapped {currentYear}
+          </h2>
+          <div />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close wrapped story"
-            className="text-white/80 hover:text-white transition-colors p-2 rounded-full bg-white/10"
+            className="text-white/80 hover:text-white transition-colors p-2 rounded-full bg-black/60 border border-white/15"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="w-full aspect-[9/15] max-h-[70dvh] rounded-3xl overflow-hidden relative border border-[var(--md-sys-color-primary)]/40 shadow-2xl flex flex-col justify-between p-5 select-none bg-gradient-to-br from-purple-950 via-[#111116] to-black">
+        <div className="w-full rounded-2xl overflow-hidden relative border border-[var(--md-sys-color-primary)]/40 shadow-2xl flex flex-col justify-between gap-5 p-5 select-none bg-gradient-to-br from-purple-950 via-[#111116] to-black">
           <div className="flex items-center justify-between z-10">
             <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15">
               <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
               <span className="text-xs font-black text-white tracking-wider">BINGEPULSE WRAPPED</span>
             </div>
             <span className="text-[10px] font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/20 border border-[var(--md-sys-color-primary)]/30 px-2.5 py-1 rounded-full uppercase">
-              2026 Edition
+              {currentYear} Edition
             </span>
           </div>
 
@@ -167,15 +192,25 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleShare}
-          className="w-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold text-sm py-3 rounded-2xl shadow-xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
-        >
-          <Share2 className="w-4 h-4" />
-          {copied ? 'Link Copied!' : 'Share Wrapped Story'}
-        </button>
-      </motion.div>
-    </motion.div>
+        <div className="w-full grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={handleDownloadCard}
+            className="bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] font-bold text-xs sm:text-sm py-3 rounded-full shadow-lg transition-all flex items-center justify-center gap-1.5"
+          >
+            <span className="material-symbols-rounded text-[18px]">download</span>
+            Save PNG
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold text-xs sm:text-sm py-3 rounded-full shadow-xl hover:brightness-110 transition-all flex items-center justify-center gap-1.5"
+          >
+            <Share2 className="w-4 h-4" />
+            {copied ? 'Copied!' : 'Share'}
+          </button>
+        </div>
+      </div>
+    </AccessibleModal>
   );
 }

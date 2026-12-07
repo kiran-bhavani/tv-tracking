@@ -39,11 +39,6 @@ export default function ReleaseCalendarPage() {
 
   useEffect(() => {
     setMounted(true);
-    const cached = cacheManager.get<any[]>(CALENDAR_CACHE_KEY);
-    if (cached && Array.isArray(cached) && cached.length > 0) {
-      setScheduleItems(cached);
-      setLoading(false);
-    }
   }, []);
 
   const activeTvShows = useMemo(
@@ -94,6 +89,10 @@ export default function ReleaseCalendarPage() {
               showId: item.showId,
               showName: item.showName,
               poster_path: item.poster_path,
+              backdrop_path: item.backdrop_path || null,
+              next_episode_to_air: {
+                still_path: ep.still_path || null,
+              },
               season: ep.season_number ?? 1,
               episode: ep.episode_number ?? 1,
               episodeId: ep.id,
@@ -103,9 +102,8 @@ export default function ReleaseCalendarPage() {
             };
           })
           .filter(Boolean)
-          .toSorted((a: any, b: any) => a.daysOffset - b.daysOffset);
+          .sort((a: any, b: any) => a.daysOffset - b.daysOffset);
 
-        cacheManager.set(CALENDAR_CACHE_KEY, parsed, 1000 * 60 * 30);
         cacheManager.set(`${CALENDAR_CACHE_KEY}_${activeShowIdsKey}`, parsed, 1000 * 60 * 30);
 
         if (isMounted) {
@@ -236,11 +234,11 @@ export default function ReleaseCalendarPage() {
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <a
-                  href={`/api/calendar/ics?shows=${encodeURIComponent(activeShowIdsKey)}`}
+                  href={`/api/calendar/ics?shows=${encodeURIComponent(activeShowIdsKey)}&alarm=30`}
                   download="bingepulse-schedule.ics"
                   className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
                 >
-                  Export Calendar
+                  Export Calendar (30m Alerts)
                 </a>
               </div>
             </div>

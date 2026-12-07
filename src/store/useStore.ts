@@ -12,6 +12,19 @@ export type LibraryStatus = 'watching' | 'caught_up' | 'plan_to_watch' | 'on_hol
 export type ThemePreference = 'dark' | 'light' | 'system';
 export type TVModePreference = 'auto' | 'tv' | 'standard';
 
+export interface WatchRun {
+  id: string;
+  startedAt: string;
+  completedAt: string;
+  episodesCount: number;
+}
+
+export interface ShowRatingEntry {
+  rating: number;
+  review?: string;
+  updatedAt: string;
+}
+
 export interface WatchlistShow {
   id: number;
   name: string;
@@ -21,6 +34,7 @@ export interface WatchlistShow {
   number_of_episodes?: number;
   type: MediaType;
   runtime?: number;
+  original_language?: string;
   genres?: { id: number; name: string }[];
   seasons?: { season_number: number; episode_count: number }[];
   updatedAt?: number;
@@ -251,6 +265,9 @@ interface AppState {
   showPlaylists: Record<number, ShowPlaylist[]>;
   libraryStatuses: Record<string, LibraryStatus>;
   rewatchCounts: Record<number, number>;
+  watchHistory: Record<number, WatchRun[]>;
+  movieWatchLogs: Record<number, MovieReview[]>;
+  showRatings: Record<string, ShowRatingEntry>;
 
   viewMode: 'card' | 'grid';
   setViewMode: (mode: 'card' | 'grid') => void;
@@ -292,6 +309,7 @@ interface AppState {
 
   saveMovieReview: (movieId: number, reviewData: MovieReview) => void;
   deleteMovieReview: (movieId: number) => void;
+  rateShowOrSeason: (key: string, rating: number, review?: string) => void;
 
   createList: (
     name: string,
@@ -392,6 +410,9 @@ export const useStore = create<AppState>()(
       showPlaylists: {},
       libraryStatuses: {},
       rewatchCounts: {},
+      watchHistory: {},
+      movieWatchLogs: {},
+      showRatings: {},
       customLists: [],
       movieReviews: {},
       viewMode: 'card',
@@ -573,10 +594,12 @@ export const useStore = create<AppState>()(
                 [movieKey]: { ...state.watchlist[movieKey], updatedAt: Date.now() },
               }
             : state.watchlist;
-          const nextStatuses =
-            target && state.watchlist[movieKey]
-              ? { ...state.libraryStatuses, [movieKey]: 'completed' as LibraryStatus }
-              : state.libraryStatuses;
+          const nextStatuses = state.watchlist[movieKey]
+            ? {
+                ...state.libraryStatuses,
+                [movieKey]: (target ? 'completed' : 'plan_to_watch') as LibraryStatus,
+              }
+            : state.libraryStatuses;
 
           return {
             watchedMovies: nextMovies,
@@ -605,9 +628,10 @@ export const useStore = create<AppState>()(
                 [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
               }
             : state.watchlist;
-          const nextStatuses = state.watchlist[tvKey]
-            ? { ...state.libraryStatuses, [tvKey]: 'caught_up' as LibraryStatus }
-            : state.libraryStatuses;
+          const nextStatuses =
+            state.watchlist[tvKey] && state.libraryStatuses[tvKey] === 'plan_to_watch'
+              ? { ...state.libraryStatuses, [tvKey]: 'watching' as LibraryStatus }
+              : state.libraryStatuses;
 
           return {
             watchedEpisodes: {
@@ -635,9 +659,10 @@ export const useStore = create<AppState>()(
                 [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
               }
             : state.watchlist;
-          const nextStatuses = state.watchlist[tvKey]
-            ? { ...state.libraryStatuses, [tvKey]: 'caught_up' as LibraryStatus }
-            : state.libraryStatuses;
+          const nextStatuses =
+            state.watchlist[tvKey] && state.libraryStatuses[tvKey] === 'plan_to_watch'
+              ? { ...state.libraryStatuses, [tvKey]: 'watching' as LibraryStatus }
+              : state.libraryStatuses;
 
           return {
             watchedEpisodes: {
@@ -665,9 +690,10 @@ export const useStore = create<AppState>()(
                 [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() },
               }
             : state.watchlist;
-          const nextStatuses = state.watchlist[tvKey]
-            ? { ...state.libraryStatuses, [tvKey]: 'caught_up' as LibraryStatus }
-            : state.libraryStatuses;
+          const nextStatuses =
+            state.watchlist[tvKey] && state.libraryStatuses[tvKey] === 'plan_to_watch'
+              ? { ...state.libraryStatuses, [tvKey]: 'watching' as LibraryStatus }
+              : state.libraryStatuses;
 
           return {
             watchedEpisodes: {
@@ -683,10 +709,27 @@ export const useStore = create<AppState>()(
         set((state) => {
           const tvKey = getMediaKey(showId, 'tv');
           const prevCount = state.rewatchCounts[showId] || 0;
+          const existingEps = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          const prevHistory = state.watchHistory?.[showId] || [];
+          const firstWatchedAt =
+            existingEps
+              .map((e) => e.watchedAt)
+              .filter(Boolean)
+              .sort()[0] || new Date().toISOString();
+          const archivedRun: WatchRun = {
+            id: `run_${Date.now()}`,
+            startedAt: firstWatchedAt,
+            completedAt: new Date().toISOString(),
+            episodesCount: existingEps.length,
+          };
           const nextWatched = { ...state.watchedEpisodes };
           delete nextWatched[showId];
           return {
             rewatchCounts: { ...state.rewatchCounts, [showId]: prevCount + 1 },
+            watchHistory: {
+              ...(state.watchHistory || {}),
+              [showId]: [...prevHistory, archivedRun],
+            },
             watchedEpisodes: nextWatched,
             libraryStatuses: { ...state.libraryStatuses, [tvKey]: 'watching' },
             watchlist: state.watchlist[tvKey]
@@ -698,14 +741,17 @@ export const useStore = create<AppState>()(
       saveMovieReview: (movieId, reviewData) =>
         set((state) => {
           const movieKey = getMediaKey(movieId, 'movie');
+          const existingEntry = state.watchedMovies[movieId];
+          const prevLogs = state.movieWatchLogs?.[movieId] || [];
           const nextWatchedMovies =
-            !state.watchedMovies[movieId] || reviewData.isRewatch
+            !existingEntry || reviewData.isRewatch
               ? {
                   ...state.watchedMovies,
                   [movieId]: {
-                    watchedAt: reviewData.isRewatch
-                      ? new Date().toISOString()
-                      : reviewData.watchedDate || new Date().toISOString(),
+                    watchedAt: reviewData.watchedDate || new Date().toISOString(),
+                    rewatchCount: reviewData.isRewatch
+                      ? (existingEntry?.rewatchCount || 0) + 1
+                      : existingEntry?.rewatchCount || 0,
                   },
                 }
               : state.watchedMovies;
@@ -715,12 +761,28 @@ export const useStore = create<AppState>()(
               ...state.movieReviews,
               [movieId]: reviewData,
             },
+            movieWatchLogs: {
+              ...(state.movieWatchLogs || {}),
+              [movieId]: reviewData.isRewatch ? [...prevLogs, reviewData] : [reviewData],
+            },
             watchedMovies: nextWatchedMovies,
             libraryStatuses: state.watchlist[movieKey]
               ? { ...state.libraryStatuses, [movieKey]: 'completed' as LibraryStatus }
               : state.libraryStatuses,
           };
         }),
+
+      rateShowOrSeason: (key, rating, review) =>
+        set((state) => ({
+          showRatings: {
+            ...(state.showRatings || {}),
+            [key]: {
+              rating,
+              ...(review ? { review } : {}),
+              updatedAt: new Date().toISOString(),
+            },
+          },
+        })),
 
       deleteMovieReview: (movieId) =>
         set((state) => {
@@ -871,12 +933,40 @@ export const useStore = create<AppState>()(
           showPlaylists: {},
           libraryStatuses: {},
           rewatchCounts: {},
+          watchHistory: {},
+          movieWatchLogs: {},
+          showRatings: {},
+          themePreference: 'dark',
+          hideSpoilers: false,
+          myProviders: [],
           notifications: [],
         }),
     }),
     {
       name: 'tvtime-storage',
       version: 2,
+      partialize: (state) => ({
+        watchlist: state.watchlist,
+        watchedEpisodes: state.watchedEpisodes,
+        watchedMovies: state.watchedMovies,
+        customLists: state.customLists,
+        movieReviews: state.movieReviews,
+        showPlaylists: state.showPlaylists,
+        libraryStatuses: state.libraryStatuses,
+        rewatchCounts: state.rewatchCounts,
+        watchHistory: state.watchHistory,
+        movieWatchLogs: state.movieWatchLogs,
+        showRatings: state.showRatings,
+        themePreference: state.themePreference,
+        tvModePreference: state.tvModePreference,
+        hideSpoilers: state.hideSpoilers,
+        myProviders: state.myProviders,
+        countryCode: state.countryCode,
+        language: state.language,
+        timezone: state.timezone,
+        isRegionOverridden: state.isRegionOverridden,
+        geoLastSyncedAt: state.geoLastSyncedAt,
+      }),
       migrate: (persistedState: any, version: number) => {
         if (!persistedState || typeof persistedState !== 'object') return persistedState;
         if (version < 2) {

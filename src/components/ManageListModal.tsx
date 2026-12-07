@@ -121,11 +121,17 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (showConfirmDelete) {
+          setShowConfirmDelete(false);
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [onClose, showConfirmDelete]);
 
   useEffect(() => {
     async function loadShows() {
@@ -219,9 +225,9 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
     }));
 
     if (isCreateMode) {
-      createList(name.trim(), description.trim(), items, isRanked);
+      createList(name.trim().slice(0, 120), description.trim().slice(0, 1000), items, isRanked);
     } else {
-      updateList(list.id, name.trim(), description.trim(), items, isRanked);
+      updateList(list.id, name.trim().slice(0, 120), description.trim().slice(0, 1000), items, isRanked);
     }
 
     onClose();

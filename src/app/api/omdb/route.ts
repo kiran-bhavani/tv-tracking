@@ -45,10 +45,13 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: `OMDb status ${res.status}` }, { status: 502 });
     }
     const data = await res.json();
+    const isValid = data && data.Response === 'True';
     return NextResponse.json(data, {
       status: 200,
       headers: {
-        'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=86400',
+        'Cache-Control': isValid
+          ? 'public, s-maxage=86400, stale-while-revalidate=86400'
+          : 'no-store',
       },
     });
   } catch (err: any) {

@@ -59,8 +59,9 @@ export default function ToastProvider() {
   useEffect(() => {
     const el = popoverRef.current;
     if (!el || typeof el.showPopover !== 'function') return;
-    if (toasts.length > 0 && !el.matches(':popover-open')) {
+    if (toasts.length > 0) {
       try {
+        if (el.matches(':popover-open')) el.hidePopover();
         el.showPopover();
       } catch {
         // Ignore if unsupported

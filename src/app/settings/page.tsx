@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStore, ThemePreference } from '@/store/useStore';
-import { auth, messaging, db } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { cacheManager } from '@/lib/cache';
 import {
   signOut,
@@ -15,11 +15,12 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
 } from 'firebase/auth';
-import { getToken } from 'firebase/messaging';
-import { doc, deleteDoc, setDoc } from 'firebase/firestore';
+import { doc, deleteDoc } from 'firebase/firestore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { parseLibraryImport } from '@/lib/importers';
+import { getMediaKey, dedupeWatchedEpisodes } from '@/lib/utils';
+import { searchMulti } from '@/lib/tmdb-client';
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function Toast({ message, type, onDismiss }: { message: string; type: 'success' | 'error'; onDismiss: () => void }) {
@@ -291,38 +292,11 @@ export default function SettingsPage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const showToast = useCallback((message: string, type: 'success' | 'error') => setToast({ message, type }), []);
 
-  const [pushEnabled, setPushEnabled] = useState(false);
-  const [pushLoading, setPushLoading] = useState(false);
-
   const [deleting, setDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if ('Notification' in window) setPushEnabled(Notification.permission === 'granted');
-  }, []);
-
-  const handleEnablePush = async () => {
-    if (!user || !messaging || pushEnabled) return;
-    setPushLoading(true);
-    try {
-      const perm = await Notification.requestPermission();
-      if (perm === 'granted') {
-        const token = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
-        if (token) await setDoc(doc(db, 'users', user.uid), { pushToken: token }, { merge: true });
-        setPushEnabled(true);
-        showToast('Push notifications enabled!', 'success');
-      } else {
-        showToast('Permission denied. Enable notifications in browser settings.', 'error');
-      }
-    } catch {
-      showToast('Failed to enable notifications.', 'error');
-    } finally {
-      setPushLoading(false);
-    }
-  };
 
   const handleInstallClick = async () => {
     const result = await promptInstall();
@@ -382,29 +356,92 @@ export default function SettingsPage() {
     }
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
-        const parsed = parseLibraryImport(String(event.target?.result || ''), file.name);
-        useStore.getState().setStoreData(
-          parsed.watchlist,
-          parsed.watchedEpisodes,
-          parsed.customLists,
-          parsed.movieReviews,
+        const parsed: any = parseLibraryImport(String(event.target?.result || ''), file.name);
+        const cur = useStore.getState();
+
+        // Merge unresolved Letterboxd/CSV titles via TMDB lookup (capped at 40 per import)
+        if (Array.isArray(parsed.unresolvedTitles) && parsed.unresolvedTitles.length > 0) {
+          const batch = parsed.unresolvedTitles.slice(0, 40);
+          const resolved = await Promise.allSettled(
+            batch.map(async (item: any) => {
+              const res = await searchMulti(item.title);
+              const match = (res?.results || []).find(
+                (r: any) =>
+                  r.media_type === 'movie' &&
+                  (!item.year || (r.release_date || '').startsWith(item.year))
+              ) || (res?.results || []).find((r: any) => r.media_type === 'movie');
+              return { item, match };
+            })
+          );
+          resolved.forEach((r) => {
+            if (r.status === 'fulfilled' && r.value.match?.id) {
+              const { item, match } = r.value;
+              const id = match.id;
+              parsed.watchlist[getMediaKey(id, 'movie')] = {
+                id,
+                name: match.title || item.title,
+                poster_path: match.poster_path || null,
+                backdrop_path: match.backdrop_path || null,
+                number_of_seasons: 0,
+                number_of_episodes: 1,
+                type: 'movie',
+                updatedAt: Date.now(),
+              };
+              parsed.watchedMovies[id] = {
+                watchedAt: item.watchedDate || new Date().toISOString(),
+                ...(item.isRewatch ? { rewatchCount: 1 } : {}),
+              };
+              if (item.rating || item.review) {
+                parsed.movieReviews[id] = {
+                  rating: item.rating || 4,
+                  watchedDate: item.watchedDate || new Date().toISOString(),
+                  ...(item.review ? { review: item.review } : {}),
+                  ...(item.isRewatch ? { isRewatch: true } : {}),
+                };
+              }
+            }
+          });
+        }
+
+        // Non-destructive Merge Mode with existing library
+        const mergedWatchlist = { ...cur.watchlist, ...parsed.watchlist };
+        const mergedWatchedMovies = { ...cur.watchedMovies, ...parsed.watchedMovies };
+        const mergedReviews = { ...cur.movieReviews, ...parsed.movieReviews };
+        const mergedStatuses = { ...cur.libraryStatuses, ...(parsed.libraryStatuses || {}) };
+        const mergedEpisodes: Record<number, any[]> = { ...cur.watchedEpisodes };
+        Object.entries(parsed.watchedEpisodes || {}).forEach(([sid, eps]: [string, any]) => {
+          const numId = Number(sid);
+          mergedEpisodes[numId] = dedupeWatchedEpisodes([...(mergedEpisodes[numId] || []), ...(eps || [])]);
+        });
+        const existingListIds = new Set(cur.customLists.map((l) => l.id));
+        const mergedLists = [
+          ...cur.customLists,
+          ...(parsed.customLists || []).filter((l: any) => !existingListIds.has(l.id)),
+        ];
+
+        cur.setStoreData(
+          mergedWatchlist,
+          mergedEpisodes,
+          mergedLists,
+          mergedReviews,
           {
-            watchedMovies: parsed.watchedMovies,
-            showPlaylists: parsed.showPlaylists,
-            libraryStatuses: parsed.libraryStatuses,
-            rewatchCounts: parsed.rewatchCounts,
-            themePreference: parsed.themePreference,
-            hideSpoilers: parsed.hideSpoilers,
-            myProviders: parsed.myProviders,
+            watchedMovies: mergedWatchedMovies,
+            showPlaylists: { ...cur.showPlaylists, ...(parsed.showPlaylists || {}) },
+            libraryStatuses: mergedStatuses,
+            rewatchCounts: { ...cur.rewatchCounts, ...(parsed.rewatchCounts || {}) },
+            themePreference: parsed.themePreference || cur.themePreference,
+            hideSpoilers: parsed.hideSpoilers ?? cur.hideSpoilers,
+            myProviders: parsed.myProviders || cur.myProviders,
           }
         );
 
         if (parsed.themePreference) {
           applyColorSchemePreference(parsed.themePreference);
         }
-        showToast(`Imported ${parsed.summary}`, 'success');
+        const totalImported = Object.keys(parsed.watchlist || {}).length;
+        showToast(`Merged ${totalImported} titles (${parsed.summary})`, 'success');
       } catch (err: any) {
         showToast(err?.message || 'Failed to parse import file.', 'error');
       }
@@ -417,7 +454,19 @@ export default function SettingsPage() {
     setDeleting(true);
     setDeleteError('');
     try {
-      if (credential) await reauthenticateWithCredential(user, credential);
+      const provider = user.providerData[0]?.providerId;
+      if (credential) {
+        await reauthenticateWithCredential(user, credential);
+      } else if (provider === 'google.com') {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      } else {
+        // Require fresh password confirmation BEFORE deleting any Firestore data
+        setShowPasswordModal(true);
+        setDeleting(false);
+        return;
+      }
+
+      // Only delete cloud documents after re-authentication has succeeded
       await Promise.all([
         deleteDoc(doc(db, 'users', user.uid)),
         deleteDoc(doc(db, 'public_profiles', user.uid)).catch(() => {}),
@@ -428,23 +477,12 @@ export default function SettingsPage() {
       setShowPasswordModal(false);
       router.push('/login');
     } catch (error: any) {
-      if (error.code === 'auth/requires-recent-login') {
-        const provider = user.providerData[0]?.providerId;
-        if (provider === 'google.com') {
-          try {
-            await reauthenticateWithPopup(user, new GoogleAuthProvider());
-            await executeDeletion();
-          } catch {
-            setDeleteError('Google re-auth failed. Log out and log back in.');
-            showToast('Google re-auth failed. Log out and log back in.', 'error');
-            setDeleting(false);
-          }
-        } else {
-          setShowPasswordModal(true);
-          setDeleting(false);
-        }
-      } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+      if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
         setDeleteError('Incorrect password. Please try again.');
+        setDeleting(false);
+      } else if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+        setDeleteError('Verification cancelled. Your data has not been deleted.');
+        showToast('Verification cancelled. Your data is safe.', 'error');
         setDeleting(false);
       } else {
         setDeleteError(error.message || 'Deletion failed.');
@@ -470,7 +508,7 @@ export default function SettingsPage() {
       <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3 flex items-center gap-3">
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
           className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-glass-pill-hover)] transition-all active:scale-95"
           aria-label="Go back"
           title="Go back"
@@ -618,19 +656,11 @@ export default function SettingsPage() {
             />
 
             <SettingRow
-              icon={pushEnabled ? 'notifications_active' : 'notifications_off'}
+              icon="notifications_active"
               iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
-              label="Push Notifications"
-              subtitle={pushEnabled ? "You'll get episode alerts" : 'Get notified about new episodes'}
-              rightSlot={
-                <Toggle
-                  enabled={pushEnabled}
-                  loading={pushLoading}
-                  disabled={pushEnabled}
-                  label="Enable push notifications"
-                  onToggle={handleEnablePush}
-                />
-              }
+              label="In-App Airing Alerts"
+              subtitle="Active for your watchlist · Export .ics on Schedule for OS reminders"
+              onClick={() => router.push('/notifications')}
             />
 
             <SettingRow
@@ -718,9 +748,41 @@ export default function SettingsPage() {
             <SettingRow
               icon="download"
               iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
-              label="Export My Data"
-              subtitle="Save a backup file of your watchlist & history (.json)"
+              label="Export Backup (.json)"
+              subtitle="Save a full backup of your watchlist, progress & reviews"
               onClick={handleExportData}
+            />
+            <SettingRow
+              icon="table_chart"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+              label="Export CSV (Letterboxd / Spreadsheet)"
+              subtitle="Export your movies, shows & ratings as a portable .csv"
+              onClick={() => {
+                const state = useStore.getState();
+                const rows = [['tmdb_id', 'Type', 'Name', 'Status', 'Rating', 'Watched Date']];
+                Object.values(state.watchlist || {}).forEach((item) => {
+                  const st = state.libraryStatuses?.[getMediaKey(item.id, item.type)] || '';
+                  const rev = item.type === 'movie' ? state.movieReviews?.[item.id] : undefined;
+                  const watched = item.type === 'movie' ? state.watchedMovies?.[item.id]?.watchedAt || '' : '';
+                  const safeName = `"${String(item.name || '').replace(/"/g, '""')}"`;
+                  rows.push([
+                    String(item.id),
+                    item.type,
+                    safeName,
+                    st,
+                    rev?.rating ? String(rev.rating) : '',
+                    rev?.watchedDate || watched,
+                  ]);
+                });
+                const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bingepulse_library_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('CSV exported successfully!', 'success');
+              }}
             />
             <SettingRow
               icon="upload"
@@ -739,10 +801,9 @@ export default function SettingsPage() {
             <SettingRow
               icon="privacy_tip"
               iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
-              label="Privacy Policy"
-              subtitle="How we handle your data"
-              onClick={() => window.open('https://www.freeprivacypolicy.com/live/tv-time-tracker', '_blank', 'noopener noreferrer')}
-              rightSlot={<span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)]">open_in_new</span>}
+              label="Privacy & Data Notice"
+              subtitle="Stored locally & synced only to your Firebase account"
+              onClick={() => showToast('Your library stays private in your browser and your Firebase account.', 'success')}
             />
           </Card>
         </div>

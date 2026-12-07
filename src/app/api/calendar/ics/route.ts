@@ -1,5 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getShowDetails } from '@/lib/tmdb';
+
+async function fetchLightweightShow(id: number, token: string) {
+  const res = await fetch(`https://api.themoviedb.org/3/tv/${id}?language=en-US`, {
+    headers: {
+      accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    signal: AbortSignal.timeout(4500),
+    next: { revalidate: 21600 },
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
 
 function escapeIcs(text: string): string {
   return String(text || '')
@@ -14,7 +26,10 @@ function toIcsDate(isoDate: string): string {
 }
 
 export async function GET(request: NextRequest) {
+  const token = process.env.TMDB_API_TOKEN || '';
+  const origin = request.nextUrl.origin;
   const showsParam = request.nextUrl.searchParams.get('shows') || '';
+  const alarmMinutes = Math.min(1440, Math.max(0, Number(request.nextUrl.searchParams.get('alarm') ?? 30) || 0));
   const ids = showsParam
     .split(',')
     .map((s) => Number(s.trim()))
@@ -23,7 +38,9 @@ export async function GET(request: NextRequest) {
 
   const events: string[] = [];
 
-  const settled = await Promise.allSettled(ids.map((id) => getShowDetails(id)));
+  const settled = token
+    ? await Promise.allSettled(ids.map((id) => fetchLightweightShow(id, token)))
+    : [];
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 
   for (const res of settled) {
@@ -34,6 +51,16 @@ export async function GET(request: NextRequest) {
 
     const dtStart = toIcsDate(ep.air_date);
     const summary = `${show.name} S${ep.season_number}E${ep.episode_number}${ep.name ? ` - ${ep.name}` : ''}`;
+    const alarmBlock =
+      alarmMinutes > 0
+        ? [
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${escapeIcs(summary)}`,
+            `TRIGGER:-PT${alarmMinutes}M`,
+            'END:VALARM',
+          ]
+        : [];
     events.push(
       [
         'BEGIN:VEVENT',
@@ -42,7 +69,8 @@ export async function GET(request: NextRequest) {
         `DTSTART;VALUE=DATE:${dtStart}`,
         `SUMMARY:${escapeIcs(summary)}`,
         `DESCRIPTION:${escapeIcs(ep.overview || `New episode of ${show.name}`)}`,
-        `URL:https://bingepulse.vercel.app/show/${show.id}`,
+        `URL:${origin}/show/${show.id}`,
+        ...alarmBlock,
         'END:VEVENT',
       ].join('\r\n')
     );

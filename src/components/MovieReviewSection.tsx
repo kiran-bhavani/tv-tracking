@@ -34,22 +34,25 @@ export default function MovieReviewSection({ movieId, movieTitle, movieData }: M
 
         {review ? (
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between bg-white/[0.04] p-3 rounded-2xl border border-white/10">
+            <div className="flex items-center justify-between bg-[var(--bp-glass-pill)] p-3 rounded-xl border border-[var(--bp-glass-border)]">
               {/* Star Rating Display */}
               <div className="flex items-center gap-0.5">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <span
-                    key={star}
-                    className={`material-symbols-rounded text-[18px] ${
-                      star <= review.rating
-                        ? 'text-amber-400'
-                        : 'text-[var(--md-sys-color-on-surface-variant)]/30'
-                    }`}
-                    style={star <= review.rating ? { fontVariationSettings: "'FILL' 1" } : {}}
-                  >
-                    star
-                  </span>
-                ))}
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const isFull = review.rating >= star;
+                  const isHalf = !isFull && review.rating >= star - 0.5;
+                  return (
+                    <span
+                      key={star}
+                      className={`material-symbols-rounded text-[18px] ${
+                        isFull || isHalf
+                          ? 'text-amber-500 icon-filled'
+                          : 'text-[var(--md-sys-color-on-surface-variant)]/35'
+                      }`}
+                    >
+                      {isHalf ? 'star_half' : 'star'}
+                    </span>
+                  );
+                })}
                 <span className="text-xs font-black text-[var(--md-sys-color-on-surface)] ml-1.5 tabular-nums">
                   {review.rating}/5
                 </span>

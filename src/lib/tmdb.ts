@@ -1,9 +1,10 @@
 // Server-only TMDB fetchers (do NOT add "use server" — client components must use /api/tmdb).
 
 const BASE_URL = 'https://api.themoviedb.org/3';
+const FALLBACK_BASE_URL = 'https://api.tmdb.org/3';
 
 /**
- * Internal helper: fetch from TMDB server-side with path validation and return parsed JSON.
+ * Internal helper: fetch from TMDB server-side with path validation and fallback domain.
  */
 async function fetchTMDB(path: string) {
   if (!path.startsWith('/') || path.includes('..') || path.includes('://')) {
@@ -11,21 +12,28 @@ async function fetchTMDB(path: string) {
   }
   const token = process.env.TMDB_API_TOKEN;
   if (!token) {
-    console.warn("Missing TMDB_API_TOKEN in environment variables");
+    throw new Error('Missing TMDB_API_TOKEN in environment variables');
   }
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    signal: AbortSignal.timeout(8000),
-    next: { revalidate: 86400 },
-  });
+  for (const base of [BASE_URL, FALLBACK_BASE_URL]) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        method: 'GET',
+        headers: {
+          accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        signal: AbortSignal.timeout(4500),
+        next: { revalidate: 86400 },
+      });
+      if (res.ok) return res.json();
+      if (res.status === 404) throw new Error(`TMDB 404 for ${path}`);
+    } catch (err: any) {
+      if (err?.message?.includes('TMDB 404')) throw err;
+    }
+  }
 
-  if (!res.ok) throw new Error(`TMDB fetch failed for ${path}: ${res.status}`);
-  return res.json();
+  throw new Error(`TMDB fetch failed for ${path}`);
 }
 
 export async function getTrendingShows(timeWindow: 'day' | 'week' = 'week') {

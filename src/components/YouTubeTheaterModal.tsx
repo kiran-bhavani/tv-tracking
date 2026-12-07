@@ -158,6 +158,7 @@ export default function YouTubeTheaterModal({
       open={true}
       onClose={handleClose}
       labelledBy="yt-theater-heading"
+      variant="fullscreen"
       className="w-screen h-[100dvh] max-w-none max-h-none m-0"
     >
       <div className="w-full h-full flex flex-col md:flex-row bg-black/95 text-white overflow-hidden">
@@ -175,7 +176,7 @@ export default function YouTubeTheaterModal({
           {loading ? (
             <div className="flex flex-col items-center py-16 animate-pulse">
               <div className="w-12 h-12 border-4 border-[var(--md-sys-color-primary)] border-t-transparent rounded-full animate-spin mb-4" />
-              <p className="text-white font-bold">Searching YouTube for {searchQuery}...</p>
+              <p className="text-white font-bold">Searching YouTube for {currentQuery || searchQuery}...</p>
             </div>
           ) : activeVideo || playlistId ? (
             <div className="w-full max-w-6xl flex flex-col items-center">
@@ -214,7 +215,7 @@ export default function YouTubeTheaterModal({
                         const pollPlaylist = async (retries = 8) => {
                           try {
                             const ids = e.target.getPlaylist();
-                            if (ids && ids.length > 0 && playlistVideos.length === 0) {
+                            if (ids && ids.length > 0) {
                               const limitedIds = ids.slice(0, 50);
                               const details = await Promise.all(
                                 limitedIds.map(async (id: string, index: number) => {

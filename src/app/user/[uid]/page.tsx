@@ -5,6 +5,8 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import TopNav from '@/components/TopNav';
 import { User, Tv, Film, Star, Share2, Loader2, Users } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import Link from 'next/link';
 import ShowCard from '@/components/ShowCard';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -14,6 +16,8 @@ const WatchTogetherModal = dynamic(() => import('@/components/WatchTogetherModal
 
 export default function PublicUserProfilePage({ params }: { params: Promise<{ uid: string }> }) {
   const { uid } = use(params);
+  const { user } = useAuth();
+  const isOwnProfile = Boolean(user?.uid && user.uid === uid);
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -38,17 +42,21 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
           return;
         }
 
-        // Fallback if visiting own profile before public_profiles doc is created
-        const userRef = doc(db, 'users', uid);
-        const userSnap = await getDoc(userRef);
+        // Fallback only when visiting own profile before public_profiles doc is created
+        if (user?.uid === uid) {
+          const userRef = doc(db, 'users', uid);
+          const userSnap = await getDoc(userRef);
 
-        if (!userSnap.exists()) {
-          setError("User profile not found.");
-          setLoading(false);
-          return;
+          if (userSnap.exists()) {
+            setUserData(userSnap.data());
+            setLoading(false);
+            return;
+          }
         }
 
-        setUserData(userSnap.data());
+        setError("User profile not found.");
+        setLoading(false);
+        return;
       } catch (err) {
         console.error("Failed to load profile", err);
         setError("Failed to load user profile.");
@@ -58,12 +66,16 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
     }
 
     loadUser();
-  }, [uid]);
+  }, [uid, user?.uid]);
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard?.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard errors on restricted contexts
+    }
   };
 
   if (loading) {
@@ -114,14 +126,16 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
           <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-1">TV &amp; Movie Enthusiast</p>
 
           <div className="flex gap-2 mt-4">
-            <button
-              type="button"
-              onClick={() => setShowWatchTogether(true)}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-xs font-bold shadow-lg hover:opacity-90 transition-colors"
-            >
-              <Users className="w-4 h-4" />
-              <span>Watch Together</span>
-            </button>
+            {!isOwnProfile && (
+              <button
+                type="button"
+                onClick={() => setShowWatchTogether(true)}
+                className="flex items-center gap-1.5 px-4 py-2.5 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-xs font-bold shadow-lg hover:opacity-90 transition-colors"
+              >
+                <Users className="w-4 h-4" />
+                <span>Watch Together</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleShare}
@@ -145,7 +159,7 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
           ) : (
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
               {watchlist.map((show: any) => (
-                <ShowCard key={`${show.type || 'tv'}_${show.id}`} show={show} />
+                <ShowCard key={`${show.type || 'tv'}_${show.id}`} show={show} className="w-full" />
               ))}
             </div>
           )}
@@ -158,26 +172,38 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
             </h3>
 
             <div className="flex flex-col gap-3">
-              {movieReviews.map(([movieId, rev]) => (
-                <div
-                  key={movieId}
-                  className="bg-[var(--md-sys-color-surface-container)] border border-border/80 rounded-2xl p-4 shadow-sm flex flex-col gap-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1 text-amber-400 font-bold text-xs">
-                      <Star className="w-4 h-4 fill-current" /> {rev.rating} / 5
+              {movieReviews.map(([movieId, rev]) => {
+                const movieMeta =
+                  userData.watchlist?.[`movie:${movieId}`] || userData.watchlist?.[movieId];
+                return (
+                  <div
+                    key={movieId}
+                    className="bg-[var(--md-sys-color-surface-container)] border border-border/80 rounded-2xl p-4 shadow-sm flex flex-col gap-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Link
+                          href={`/movie/${movieId}`}
+                          className="font-bold text-sm text-[var(--md-sys-color-on-surface)] hover:text-[var(--md-sys-color-primary)] truncate"
+                        >
+                          {movieMeta?.name || `Movie #${movieId}`}
+                        </Link>
+                        <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 font-bold text-xs shrink-0">
+                          <Star className="w-3.5 h-3.5 fill-current" /> {rev.rating} / 5
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] shrink-0">
+                        {rev.watchedDate ? new Date(rev.watchedDate).toLocaleDateString() : ''}
+                      </span>
                     </div>
-                    <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
-                      {new Date(rev.watchedDate).toLocaleDateString()}
-                    </span>
+                    {rev.review && (
+                      <p className="text-sm text-[var(--md-sys-color-on-surface)] leading-relaxed italic">
+                        &ldquo;{rev.review}&rdquo;
+                      </p>
+                    )}
                   </div>
-                  {rev.review && (
-                    <p className="text-sm text-[var(--md-sys-color-on-surface)] leading-relaxed italic">
-                      &ldquo;{rev.review}&rdquo;
-                    </p>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

@@ -114,6 +114,20 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
               episode: entry.episode.number,
               watchedAt: entry.watched_at || new Date().toISOString(),
             });
+          } else if (Array.isArray(entry.seasons)) {
+            watchedEpisodes[showTmdb] = watchedEpisodes[showTmdb] || [];
+            for (const s of entry.seasons) {
+              if (typeof s?.number !== 'number' || !Array.isArray(s.episodes)) continue;
+              for (const ep of s.episodes) {
+                if (typeof ep?.number !== 'number') continue;
+                watchedEpisodes[showTmdb].push({
+                  id: canonicalEpisodeId(s.number, ep.number),
+                  season: s.number,
+                  episode: ep.number,
+                  watchedAt: ep.last_watched_at || entry.last_watched_at || new Date().toISOString(),
+                });
+              }
+            }
           }
         } else if (typeof movieTmdb === 'number' && movieTmdb > 0) {
           const k = getMediaKey(movieTmdb, 'movie');
@@ -129,8 +143,11 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
               updatedAt: Date.now(),
             };
           }
-          if (entry.watched_at || entry.plays) {
-            watchedMovies[movieTmdb] = { watchedAt: entry.watched_at || new Date().toISOString() };
+          if (entry.watched_at || entry.last_watched_at || entry.plays) {
+            watchedMovies[movieTmdb] = {
+              watchedAt: entry.watched_at || entry.last_watched_at || new Date().toISOString(),
+              ...(typeof entry.plays === 'number' && entry.plays > 1 ? { rewatchCount: entry.plays - 1 } : {}),
+            };
           }
         }
       }
@@ -239,12 +256,16 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
     const header = rows[0].map((h) => h.toLowerCase());
     const tmdbIdx = header.findIndex((h) => h.includes('tmdb'));
     const titleIdx = header.findIndex((h) => h === 'name' || h === 'title' || h === 'show_name');
+    const yearIdx = header.findIndex((h) => h === 'year');
+    const dateIdx = header.findIndex((h) => h === 'watched date' || h === 'date');
+    const rewatchIdx = header.findIndex((h) => h === 'rewatch');
+    const reviewIdx = header.findIndex((h) => h === 'review');
     const seasonIdx = header.findIndex((h) => h.includes('season'));
     const epIdx = header.findIndex((h) => h.includes('episode'));
     const ratingIdx = header.findIndex((h) => h === 'rating');
 
-    if (tmdbIdx === -1) {
-      throw new Error('CSV must include a TMDB ID column (e.g. tmdb_id).');
+    if (tmdbIdx === -1 && titleIdx === -1) {
+      throw new Error('CSV must include a TMDB ID column or Title/Name column.');
     }
 
     const watchlist: Record<string, WatchlistShow> = {};
@@ -252,12 +273,31 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
     const watchedMovies: Record<number, WatchedMovieEntry> = {};
     const movieReviews: Record<number, MovieReview> = {};
     const isLetterboxd = header.includes('letterboxd uri') || (seasonIdx === -1 && epIdx === -1);
+    const unresolvedTitles: Array<{ title: string; year?: string; rating?: number; watchedDate?: string; isRewatch?: boolean; review?: string }> = [];
 
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
-      const id = Number(r[tmdbIdx]);
-      if (!Number.isInteger(id) || id <= 0) continue;
-      const title = (titleIdx >= 0 ? r[titleIdx] : '') || `Title #${id}`;
+      const id = tmdbIdx >= 0 ? Number(r[tmdbIdx]) : NaN;
+      const title = (titleIdx >= 0 ? r[titleIdx] : '') || (Number.isInteger(id) ? `Title #${id}` : '');
+      const rawDate = dateIdx >= 0 ? r[dateIdx]?.trim() : '';
+      const watchedDate = rawDate && !Number.isNaN(Date.parse(rawDate)) ? new Date(rawDate).toISOString() : new Date().toISOString();
+      const isRewatch = rewatchIdx >= 0 ? ['yes', 'true', '1'].includes((r[rewatchIdx] || '').trim().toLowerCase()) : false;
+      const reviewText = reviewIdx >= 0 ? r[reviewIdx]?.trim().slice(0, 500) : undefined;
+      const rating = ratingIdx >= 0 ? Number(r[ratingIdx]) : 0;
+
+      if (!Number.isInteger(id) || id <= 0) {
+        if (title) {
+          unresolvedTitles.push({
+            title,
+            year: yearIdx >= 0 ? r[yearIdx]?.trim() : undefined,
+            rating: rating > 0 && rating <= 5 ? rating : undefined,
+            watchedDate,
+            isRewatch,
+            review: reviewText,
+          });
+        }
+        continue;
+      }
 
       if (isLetterboxd) {
         watchlist[getMediaKey(id, 'movie')] = {
@@ -270,10 +310,14 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
           type: 'movie',
           updatedAt: Date.now(),
         };
-        watchedMovies[id] = { watchedAt: new Date().toISOString() };
-        const rating = ratingIdx >= 0 ? Number(r[ratingIdx]) : 0;
-        if (rating > 0 && rating <= 5) {
-          movieReviews[id] = { rating, watchedDate: new Date().toISOString() };
+        watchedMovies[id] = { watchedAt: watchedDate, ...(isRewatch ? { rewatchCount: 1 } : {}) };
+        if ((rating > 0 && rating <= 5) || reviewText) {
+          movieReviews[id] = {
+            rating: rating > 0 && rating <= 5 ? rating : 4,
+            watchedDate,
+            ...(reviewText ? { review: reviewText } : {}),
+            ...(isRewatch ? { isRewatch: true } : {}),
+          };
         }
       } else {
         watchlist[getMediaKey(id, 'tv')] = {
@@ -293,14 +337,16 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
             id: canonicalEpisodeId(s, e),
             season: s,
             episode: e,
-            watchedAt: new Date().toISOString(),
+            watchedAt: watchedDate,
           });
         }
       }
     }
 
     const total = Object.keys(watchlist).length;
-    if (total === 0) throw new Error('No valid TMDB IDs found in CSV.');
+    if (total === 0 && unresolvedTitles.length === 0) {
+      throw new Error('No valid titles or TMDB IDs found in CSV.');
+    }
 
     return {
       format: isLetterboxd ? 'letterboxd' : 'tvtime',
@@ -310,7 +356,8 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
       watchedMovies,
       customLists: [],
       movieReviews,
-    };
+      ...(unresolvedTitles.length > 0 ? { unresolvedTitles } : {}),
+    } as any;
   }
 
   throw new Error('Unsupported file format. Please upload JSON or CSV.');

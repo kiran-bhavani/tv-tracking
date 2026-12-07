@@ -42,11 +42,24 @@ self.addEventListener('fetch', (event) => {
       caches.open(DATA_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
         const networkPromise = fetch(request)
-          .then((res) => {
-            if (res && res.ok) cache.put(request, res.clone());
+          .then(async (res) => {
+            if (res && res.ok) {
+              await cache.put(request, res.clone());
+              const keys = await cache.keys();
+              if (keys.length > 120) {
+                await Promise.all(keys.slice(0, keys.length - 120).map((k) => cache.delete(k)));
+              }
+            }
             return res;
           })
-          .catch(() => cached);
+          .catch(
+            () =>
+              cached ||
+              new Response(JSON.stringify({ error: 'Offline' }), {
+                status: 503,
+                headers: { 'Content-Type': 'application/json' },
+              })
+          );
         return cached || networkPromise;
       })
     );
