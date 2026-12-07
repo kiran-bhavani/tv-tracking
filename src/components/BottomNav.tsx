@@ -88,7 +88,7 @@ export default function BottomNav() {
       />
 
       {/* Mobile Detached Floating Dock + Search Orb | Tablet Rail | Desktop Drawer */}
-      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[min(calc(100%-1.25rem),29rem)] flex items-center gap-2 z-50 md:static md:w-auto md:translate-x-0">
+      <div className="max-md:fixed max-md:bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-md:left-1/2 max-md:-translate-x-1/2 max-md:w-[min(calc(100%-1.25rem),29rem)] max-md:flex max-md:items-center max-md:gap-2 max-md:z-50 md:contents">
         <nav
           aria-label="Primary"
           className="flex-1 glass-dock rounded-full py-1.5 px-2 flex justify-around items-center

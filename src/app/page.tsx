@@ -178,7 +178,7 @@ export default function WatchlistPage() {
               <span
                 className={`whitespace-nowrap font-mono-tech text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                   showFloatingHeroHeader
-                    ? 'bg-black/45 backdrop-blur-md text-[var(--md-sys-color-secondary)] border-white/15'
+                    ? 'bg-black/55 backdrop-blur-md text-[#38BDF8] border-white/20'
                     : 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/25'
                 }`}
               >
