@@ -174,7 +174,7 @@ export default function WatchDiaryAndHeatmap() {
               </div>
               <div className="flex items-center gap-2 flex-shrink-0 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {typeof entry.rating === 'number' && entry.rating > 0 && (
-                  <span className="font-bold text-amber-400">★ {entry.rating}</span>
+                  <span className="font-bold text-amber-600 dark:text-amber-400">★ {entry.rating}</span>
                 )}
                 <span>{entry.dateIso}</span>
               </div>

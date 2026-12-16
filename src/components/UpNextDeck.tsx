@@ -92,6 +92,11 @@ export default function UpNextDeck({
   const heroHasBackdrop = Boolean(heroItem?.show.backdrop_path || heroItem?.show.poster_path);
   const fetchedBackdropsRef = useRef<Set<number>>(new Set());
 
+  const heroShowRef = useRef(heroItem?.show);
+  useEffect(() => {
+    heroShowRef.current = heroItem?.show;
+  });
+
   useEffect(() => {
     onActiveHeroChange?.(heroShowId);
   }, [heroShowId, onActiveHeroChange]);
@@ -124,15 +129,16 @@ export default function UpNextDeck({
       fetchedBackdropsRef.current.add(heroShowId);
       getShowDetails(heroShowId)
         .then((details) => {
-          if (!active || !details?.id || !heroItem) return;
+          const currentShow = heroShowRef.current;
+          if (!active || !details?.id || !currentShow || currentShow.id !== heroShowId) return;
           if (!details.poster_path && !details.backdrop_path && !details.seasons) return;
           addToWatchlist({
-            ...heroItem.show,
-            poster_path: details.poster_path || heroItem.show.poster_path,
-            backdrop_path: details.backdrop_path || heroItem.show.backdrop_path,
-            number_of_seasons: details.number_of_seasons || heroItem.show.number_of_seasons,
-            number_of_episodes: details.number_of_episodes || heroItem.show.number_of_episodes,
-            seasons: details.seasons || heroItem.show.seasons,
+            ...currentShow,
+            poster_path: details.poster_path || currentShow.poster_path,
+            backdrop_path: details.backdrop_path || currentShow.backdrop_path,
+            number_of_seasons: details.number_of_seasons || currentShow.number_of_seasons,
+            number_of_episodes: details.number_of_episodes || currentShow.number_of_episodes,
+            seasons: details.seasons || currentShow.seasons,
           });
         })
         .catch(() => {});
@@ -141,7 +147,7 @@ export default function UpNextDeck({
     return () => {
       active = false;
     };
-  }, [heroShowId, heroSeason, heroEpisode, heroHasBackdrop, heroItem, addToWatchlist]);
+  }, [heroShowId, heroSeason, heroEpisode, heroHasBackdrop, addToWatchlist]);
 
   if (!heroItem) return null;
 

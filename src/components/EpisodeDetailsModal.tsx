@@ -187,13 +187,13 @@ export default function EpisodeDetailsModal({
       <div className="w-full h-[86dvh] sm:h-[84dvh] flex flex-col overflow-hidden relative bg-[var(--md-sys-color-surface)]">
       <div className="absolute top-[env(safe-area-inset-top)] right-4 mt-4 z-[70] flex items-center gap-2">
         {allEpisodes && allEpisodes.length > 1 && (
-          <div className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container-highest)]/90 backdrop-blur-md rounded-full p-1 shadow-md border border-white/10">
+          <div className="flex items-center gap-1 bg-[var(--md-sys-color-surface-container-highest)]/90 backdrop-blur-md rounded-full p-1 shadow-md border border-[var(--bp-glass-border)]">
             <button
               type="button"
               onClick={() => paginate(-1)}
               disabled={currentIndex <= 0}
               aria-label="Previous episode"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] disabled:opacity-30 hover:bg-white/10 transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] disabled:opacity-30 hover:bg-[var(--bp-glass-pill-hover)] transition-colors"
             >
               <span className="material-symbols-rounded text-[20px]">chevron_left</span>
             </button>
@@ -202,7 +202,7 @@ export default function EpisodeDetailsModal({
               onClick={() => paginate(1)}
               disabled={currentIndex >= allEpisodes.length - 1}
               aria-label="Next episode"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] disabled:opacity-30 hover:bg-white/10 transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] disabled:opacity-30 hover:bg-[var(--bp-glass-pill-hover)] transition-colors"
             >
               <span className="material-symbols-rounded text-[20px]">chevron_right</span>
             </button>

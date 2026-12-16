@@ -14,6 +14,7 @@ interface MovieReviewSectionProps {
 export default function MovieReviewSection({ movieId, movieTitle, movieData }: MovieReviewSectionProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const review = useStore((state) => state.movieReviews[movieId]);
+  const watchLogs = useStore((state) => state.movieWatchLogs?.[movieId] || []);
 
   return (
     <div className="px-4 mt-6">
@@ -77,6 +78,38 @@ export default function MovieReviewSection({ movieId, movieTitle, movieData }: M
                 <p className="text-sm text-[var(--md-sys-color-on-surface)] leading-relaxed italic">
                   &ldquo;{review.review}&rdquo;
                 </p>
+              </div>
+            )}
+
+            {/* Multi-Watch Viewing History */}
+            {watchLogs.length > 1 && (
+              <div className="pt-2 border-t border-[var(--bp-glass-border)]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-2">
+                  Viewing History ({watchLogs.length} Logs)
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  {watchLogs.toReversed().map((log, idx) => (
+                    <div
+                      key={`${log.watchedDate}-${idx}`}
+                      className="flex items-center justify-between gap-2 text-xs px-3 py-2 rounded-xl bg-[var(--md-sys-color-surface-container)] border border-[var(--bp-glass-border)]"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-bold text-amber-600 dark:text-amber-400">★ {log.rating}</span>
+                        {log.isRewatch && (
+                          <span className="text-[10px] font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15 px-1.5 py-0.5 rounded-full">
+                            Rewatch
+                          </span>
+                        )}
+                        {log.review && (
+                          <span className="text-[var(--md-sys-color-on-surface-variant)] truncate">&ldquo;{log.review}&rdquo;</span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] shrink-0">
+                        {new Date(log.watchedDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

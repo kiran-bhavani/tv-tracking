@@ -63,7 +63,7 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
         className={`flex-1 min-w-[160px] h-[52px] px-5 rounded-full font-bold text-[14px] flex justify-center items-center gap-2 transition-all shadow-lg ${
           isInWatchlist
             ? isHovered
-              ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/40'
               : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface)] border border-[var(--bp-glass-border)]'
             : 'bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white shadow-[#F43F5E]/30 hover:brightness-110'
         }`}

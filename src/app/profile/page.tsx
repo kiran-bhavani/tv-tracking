@@ -93,8 +93,10 @@ export default function ProfilePage() {
         shows: normalizedItems.map((i) => i.id),
         authorId: user.uid,
         authorName: user.displayName || user.email?.split('@')[0] || 'User',
+        isPublic: true,
         updatedAt: new Date().toISOString(),
       });
+      useStore.getState().updateList(list.id, list.name, list.description, list.items, list.isRanked, true);
 
       const shareUrl = `${window.location.origin}/list/${list.id}`;
       if (navigator.clipboard?.writeText) {

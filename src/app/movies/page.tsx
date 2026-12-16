@@ -128,6 +128,33 @@ export default function MoviesWatchlistPage() {
               </button>
             )}
 
+            <Link
+              href="/community"
+              data-focusable="true"
+              aria-label="Community"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors md:hidden"
+            >
+              <span className="material-symbols-rounded text-[18px]">forum</span>
+            </Link>
+
+            <Link
+              href="/notifications"
+              data-focusable="true"
+              aria-label="Notifications"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors md:hidden"
+            >
+              <span className="material-symbols-rounded text-[18px]">notifications</span>
+            </Link>
+
+            <Link
+              href="/settings"
+              data-focusable="true"
+              aria-label="Settings"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors md:hidden"
+            >
+              <span className="material-symbols-rounded text-[18px]">settings</span>
+            </Link>
+
             <button
               type="button"
               data-focusable="true"
@@ -423,7 +450,7 @@ export default function MoviesWatchlistPage() {
                                     className={`w-10 h-10 rounded-full flex justify-center items-center border transition-all active:scale-95 ${
                                       isMovieWatched(show.id)
                                         ? 'bg-[var(--md-sys-color-primary)]/15 border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)]'
-                                        : 'bg-[var(--bp-glass-pill)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] hover:bg-emerald-500/20 hover:border-emerald-500/45 hover:text-emerald-400'
+                                        : 'bg-[var(--bp-glass-pill)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] hover:bg-emerald-500/15 hover:border-emerald-500/45 hover:text-emerald-600 dark:hover:text-emerald-400'
                                     }`}
                                   >
                                     <span className="material-symbols-rounded text-[20px]">

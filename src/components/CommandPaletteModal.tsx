@@ -23,7 +23,8 @@ const QUICK_ROUTES = [
   { label: 'Discover & Streaming', path: '/discover', icon: 'explore' },
   { label: 'Schedule', path: '/calendar', icon: 'calendar_month' },
   { label: 'Community', path: '/community', icon: 'group' },
-  { label: 'Profile & Watch Diary', path: '/profile', icon: 'person' },
+  { label: 'Profile & Stats', path: '/profile', icon: 'person' },
+  { label: 'Watch Diary', path: '/diary', icon: 'history_edu' },
   { label: 'Settings & Backup', path: '/settings', icon: 'settings' },
 ];
 
@@ -50,11 +51,20 @@ export default function CommandPaletteModal({
   const setThemePreference = useStore((s) => s.setThemePreference);
   const tvModePreference = useStore((s) => s.tvModePreference);
   const setTvModePreference = useStore((s) => s.setTvModePreference);
+  const hideSpoilers = useStore((s) => s.hideSpoilers);
+  const setHideSpoilers = useStore((s) => s.setHideSpoilers);
 
   useEffect(() => {
     if (open) {
       const id = window.setTimeout(() => inputRef.current?.focus(), 40);
-      return () => window.clearTimeout(id);
+      const cycleTvMode = () => {
+    const order = ['auto', 'standard', 'tv'] as const;
+    const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
+    setTvModePreference(next);
+    showAppToast(`TV Mode switched to ${next}`, 'success');
+  };
+
+  return () => window.clearTimeout(id);
     }
     setQuery('');
     setResults([]);
@@ -79,7 +89,14 @@ export default function CommandPaletteModal({
       .finally(() => {
         if (active) setSearching(false);
       });
-    return () => {
+    const cycleTvMode = () => {
+    const order = ['auto', 'standard', 'tv'] as const;
+    const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
+    setTvModePreference(next);
+    showAppToast(`TV Mode switched to ${next}`, 'success');
+  };
+
+  return () => {
       active = false;
     };
   }, [debouncedQuery]);
@@ -120,6 +137,95 @@ export default function CommandPaletteModal({
     showAppToast(`Theme switched to ${next}`, 'success');
   };
 
+  const trimmedQuery = query.trim();
+  const isCommandMode = trimmedQuery.startsWith('>');
+  const commandNeedle = isCommandMode ? trimmedQuery.slice(1).trim().toLowerCase() : '';
+
+  const actionCommands = [
+    {
+      id: 'toggle-theme',
+      label: `Toggle Theme (${themePreference})`,
+      icon: 'contrast',
+      run: () => {
+        cycleTheme();
+        onClose();
+      },
+    },
+    {
+      id: 'toggle-spoilers',
+      label: `${hideSpoilers ? 'Disable' : 'Enable'} Spoiler Shield`,
+      icon: hideSpoilers ? 'visibility' : 'visibility_off',
+      run: () => {
+        setHideSpoilers(!hideSpoilers);
+        showAppToast(`Spoiler Shield ${!hideSpoilers ? 'enabled' : 'disabled'}`, 'success');
+        onClose();
+      },
+    },
+    {
+      id: 'cycle-tv-mode',
+      label: `Cycle TV Mode (${tvModePreference})`,
+      icon: 'tv',
+      run: () => {
+        cycleTvMode();
+        onClose();
+      },
+    },
+    {
+      id: 'go-diary',
+      label: 'Go to Watch Diary',
+      icon: 'history_edu',
+      run: () => navigateTo('/diary'),
+    },
+    {
+      id: 'go-calendar',
+      label: 'Go to Schedule Calendar',
+      icon: 'calendar_month',
+      run: () => navigateTo('/calendar'),
+    },
+    {
+      id: 'go-settings',
+      label: 'Go to Settings & Backup',
+      icon: 'settings',
+      run: () => navigateTo('/settings'),
+    },
+    {
+      id: 'export-csv',
+      label: 'Export Library CSV',
+      icon: 'table_chart',
+      run: () => {
+        const state = useStore.getState();
+        const rows = [['tmdb_id', 'Type', 'Name', 'Status', 'Rating', 'Watched Date']];
+        Object.values(state.watchlist || {}).forEach((item) => {
+          const st = state.libraryStatuses?.[getMediaKey(item.id, item.type)] || '';
+          const rev = item.type === 'movie' ? state.movieReviews?.[item.id] : undefined;
+          const watched = item.type === 'movie' ? state.watchedMovies?.[item.id]?.watchedAt || '' : '';
+          const safeName = `"${String(item.name || '').replace(/"/g, '""')}"`;
+          rows.push([
+            String(item.id),
+            item.type,
+            safeName,
+            st,
+            rev?.rating ? String(rev.rating) : '',
+            rev?.watchedDate || watched,
+          ]);
+        });
+        const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bingepulse_library_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showAppToast('CSV exported!', 'success');
+        onClose();
+      },
+    },
+  ];
+
+  const filteredCommands = isCommandMode
+    ? actionCommands.filter((c) => !commandNeedle || c.label.toLowerCase().includes(commandNeedle))
+    : [];
+
   const cycleTvMode = () => {
     const order = ['auto', 'standard', 'tv'] as const;
     const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
@@ -142,6 +248,11 @@ export default function CommandPaletteModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              if (isCommandMode && e.key === 'Enter' && filteredCommands.length > 0) {
+                e.preventDefault();
+                filteredCommands[0].run();
+                return;
+              }
               if (results.length === 0) return;
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
@@ -159,7 +270,7 @@ export default function CommandPaletteModal({
                 }
               }
             }}
-            placeholder="Search shows, movies, people, or pages..."
+            placeholder="Search shows, movies, or type > for commands..."
             className="flex-1 bg-transparent py-2 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none"
           />
           <kbd className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]">
@@ -168,7 +279,34 @@ export default function CommandPaletteModal({
         </div>
 
         <div className="overflow-y-auto p-3 space-y-4 hide-scrollbar">
-          {searching && (
+          {isCommandMode && (
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] px-2 mb-1.5">
+                Quick Commands
+              </p>
+              <div className="space-y-1">
+                {filteredCommands.length > 0 ? (
+                  filteredCommands.map((cmd) => (
+                    <button
+                      key={cmd.id}
+                      type="button"
+                      onClick={cmd.run}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[var(--md-sys-color-surface-container-high)]/60 hover:bg-[var(--md-sys-color-primary)]/15 text-left transition-colors"
+                    >
+                      <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]">{cmd.icon}</span>
+                      <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">{cmd.label}</span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] px-2 py-2">
+                    No matching commands.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {searching && !isCommandMode && (
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] px-2 animate-pulse">Searching...</p>
           )}
 
@@ -184,7 +322,14 @@ export default function CommandPaletteModal({
                   const title = item.title || item.name;
                   const path = isPerson ? `/person/${item.id}` : isMovie ? `/movie/${item.id}` : `/show/${item.id}`;
                   const isSelected = idx === selectedIndex;
-                  return (
+                  const cycleTvMode = () => {
+    const order = ['auto', 'standard', 'tv'] as const;
+    const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
+    setTvModePreference(next);
+    showAppToast(`TV Mode switched to ${next}`, 'success');
+  };
+
+  return (
                     <button
                       key={`${item.media_type}_${item.id}`}
                       type="button"

@@ -8,8 +8,9 @@ import { useStore, CustomList, CustomListItem, normalizeCustomListItems } from '
 import { getMovieDetails, getShowDetails, searchMulti } from '@/lib/tmdb-client';
 import { cacheManager } from '@/lib/cache';
 import { getImageUrl, getMediaKey } from '@/lib/utils';
-import { deleteDoc, doc } from 'firebase/firestore';
+import { deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
+import AccessibleModal from '@/components/ui/AccessibleModal';
 
 interface ManageListModalProps {
   list: CustomList | null;
@@ -54,24 +55,18 @@ function Toast({
 
 function ConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
   return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center px-4 pb-6 sm:pb-0">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        onClick={onCancel}
-      />
-      <motion.div
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        className="relative w-full max-w-sm bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-3xl p-6 shadow-2xl"
-      >
+    <AccessibleModal
+      open={true}
+      onClose={onCancel}
+      labelledBy="confirm-delete-list-title"
+      variant="dialog"
+      className="!max-w-sm"
+    >
+      <div className="p-6">
         <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center mb-4 mx-auto">
           <Trash2 className="w-7 h-7 text-red-500" />
         </div>
-        <h3 className="text-xl font-black text-center mb-2 text-[var(--md-sys-color-on-surface)]">
+        <h3 id="confirm-delete-list-title" className="text-xl font-black text-center mb-2 text-[var(--md-sys-color-on-surface)]">
           Delete List?
         </h3>
         <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] text-center mb-6 leading-relaxed">
@@ -93,8 +88,8 @@ function ConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel
             Delete
           </button>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </AccessibleModal>
   );
 }
 
@@ -108,6 +103,7 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
   const [name, setName] = useState(list?.name || '');
   const [description, setDescription] = useState(list?.description || '');
   const [isRanked, setIsRanked] = useState(list?.isRanked || false);
+  const [isPublic, setIsPublic] = useState(list?.isPublic || false);
 
   const [showsData, setShowsData] = useState<any[]>([]);
   const [loadingInitial, setLoadingInitial] = useState(!isCreateMode);
@@ -219,15 +215,42 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
       return;
     }
 
+    const trimmedName = name.trim().slice(0, 120);
+    const trimmedDesc = description.trim().slice(0, 1000);
     const items: CustomListItem[] = showsData.map((s) => ({
       id: s.id,
       mediaType: s.media_type === 'movie' || s.title ? 'movie' : 'tv',
     }));
 
+    let targetId = list?.id || '';
     if (isCreateMode) {
-      createList(name.trim().slice(0, 120), description.trim().slice(0, 1000), items, isRanked);
+      targetId = createList(trimmedName, trimmedDesc, items, isRanked, isPublic);
     } else {
-      updateList(list.id, name.trim().slice(0, 120), description.trim().slice(0, 1000), items, isRanked);
+      updateList(list.id, trimmedName, trimmedDesc, items, isRanked, isPublic);
+    }
+
+    if (auth.currentUser && targetId) {
+      const publicRef = doc(db, 'public_lists', targetId);
+      if (isPublic) {
+        setDoc(
+          publicRef,
+          {
+            id: targetId,
+            name: trimmedName,
+            description: trimmedDesc,
+            items,
+            shows: items.map((i) => i.id),
+            isRanked,
+            isPublic: true,
+            authorId: auth.currentUser.uid,
+            authorName: auth.currentUser.displayName || auth.currentUser.email?.split('@')[0] || 'User',
+            updatedAt: new Date().toISOString(),
+          },
+          { merge: true }
+        ).catch(() => {});
+      } else if (!isCreateMode && list?.isPublic) {
+        deleteDoc(publicRef).catch(() => {});
+      }
     }
 
     onClose();
@@ -284,24 +307,16 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
         )}
       </AnimatePresence>
 
-      <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-        />
-
-        <motion.div
-          initial={{ y: "100%" }}
-          animate={{ y: 0 }}
-          exit={{ y: "100%" }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-xl bg-[var(--md-sys-color-surface-container)] border-t border-border sm:border sm:rounded-3xl shadow-2xl flex flex-col h-[90dvh] sm:h-[85dvh] overflow-hidden"
-        >
+      <AccessibleModal
+        open={true}
+        onClose={onClose}
+        labelledBy="manage-list-modal-title"
+        variant="sheet"
+        className="sm:!max-w-xl"
+      >
+        <div className="w-full flex flex-col h-[86dvh] sm:h-[82dvh] overflow-hidden bg-[var(--md-sys-color-surface-container)]">
           <div className="flex justify-between items-center p-5 border-b border-border/50 bg-background/50 backdrop-blur-md sticky top-0 z-20">
-            <h3 className="font-black text-xl text-[var(--md-sys-color-on-surface)]">
+            <h3 id="manage-list-modal-title" className="font-black text-xl text-[var(--md-sys-color-on-surface)]">
               {isCreateMode ? 'Create New List' : 'Edit List'}
             </h3>
             <button
@@ -352,6 +367,18 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
                   type="checkbox"
                   checked={isRanked}
                   onChange={(e) => setIsRanked(e.target.checked)}
+                  className="w-4 h-4 rounded border-[var(--md-sys-color-outline-variant)] accent-[var(--md-sys-color-primary)]"
+                />
+              </label>
+
+              <label className="flex items-center justify-between p-3 bg-[var(--md-sys-color-surface-container-highest)]/30 rounded-xl border border-[var(--md-sys-color-outline-variant)] cursor-pointer group select-none">
+                <span className="text-xs font-bold text-[var(--md-sys-color-on-surface)]">
+                  Public Share Link (Auto-sync changes)
+                </span>
+                <input
+                  type="checkbox"
+                  checked={isPublic}
+                  onChange={(e) => setIsPublic(e.target.checked)}
                   className="w-4 h-4 rounded border-[var(--md-sys-color-outline-variant)] accent-[var(--md-sys-color-primary)]"
                 />
               </label>
@@ -536,8 +563,8 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
               </div>
             </button>
           </div>
-        </motion.div>
-      </div>
+        </div>
+      </AccessibleModal>
     </>
   );
 }

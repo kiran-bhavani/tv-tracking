@@ -22,7 +22,7 @@ export default function ShowrunnerCard({ createdBy }: ShowrunnerCardProps) {
               href={`/person/${creator.id}`}
               className="flex items-center gap-3 glass-panel hover:border-[var(--md-sys-color-primary)]/40 px-3.5 py-2.5 rounded-[22px] group transition-colors shadow-sm"
             >
-              <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden relative flex-shrink-0 border border-white/10">
+              <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden relative flex-shrink-0 border border-[var(--bp-glass-border)]">
                 {creator.profile_path ? (
                   <Image src={getImageUrl(creator.profile_path, 'w185')} alt={creator.name} fill className="object-cover" />
                 ) : (

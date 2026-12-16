@@ -7,6 +7,7 @@ import { getShowDetails } from '@/lib/tmdb';
 import { getImageUrl, formatBingeTime, extractTvRating } from '@/lib/utils';
 import WatchlistButton from '@/components/WatchlistButton';
 import ShowProgress from '@/components/ShowProgress';
+import ShowRatingBar from '@/components/ShowRatingBar';
 import SeasonAccordion from '@/components/SeasonAccordion';
 import MarkUpToDateButton from '@/components/MarkUpToDateButton';
 import ShowCard from '@/components/ShowCard';
@@ -212,7 +213,13 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                 />
               </div>
 
-              <ShowProgress showId={show.id} totalEpisodes={show.number_of_episodes || 0} mediaType="tv" />
+              <ShowProgress
+                showId={show.id}
+                totalEpisodes={show.number_of_episodes || 0}
+                mediaType="tv"
+                nextEpisodeAirDate={show.next_episode_to_air?.air_date}
+              />
+              <ShowRatingBar showId={show.id} />
 
               {show.next_episode_to_air && <NextEpisodeCard nextEpisode={show.next_episode_to_air} />}
               {show.created_by && show.created_by.length > 0 && <ShowrunnerCard createdBy={show.created_by} />}

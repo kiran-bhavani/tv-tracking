@@ -207,19 +207,45 @@ export default function WatchlistPage() {
             </button>
 
             <Link
-              href="/notifications"
+              href="/community"
               data-focusable="true"
-              aria-label="Notifications"
-              className={`relative w-10 h-10 rounded-full flex items-center justify-center border transition-colors md:hidden ${
+              aria-label="Community"
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-colors md:hidden ${
                 showFloatingHeroHeader
                   ? 'bg-black/45 backdrop-blur-md border-white/15 text-white'
                   : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
               }`}
             >
-              <span className="material-symbols-rounded text-[19px]">notifications</span>
+              <span className="material-symbols-rounded text-[18px]">forum</span>
+            </Link>
+
+            <Link
+              href="/notifications"
+              data-focusable="true"
+              aria-label="Notifications"
+              className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-colors md:hidden ${
+                showFloatingHeroHeader
+                  ? 'bg-black/45 backdrop-blur-md border-white/15 text-white'
+                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
+              }`}
+            >
+              <span className="material-symbols-rounded text-[18px]">notifications</span>
               {unreadCount > 0 && (
-                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)]" />
               )}
+            </Link>
+
+            <Link
+              href="/settings"
+              data-focusable="true"
+              aria-label="Settings"
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-colors md:hidden ${
+                showFloatingHeroHeader
+                  ? 'bg-black/45 backdrop-blur-md border-white/15 text-white'
+                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
+              }`}
+            >
+              <span className="material-symbols-rounded text-[18px]">settings</span>
             </Link>
 
             <button

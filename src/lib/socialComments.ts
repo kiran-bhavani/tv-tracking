@@ -50,8 +50,8 @@ export async function fetchSocialComments(
     }
   }
 
-  // 2. Fallback to genuine TMDB reviews when Trakt returns few results
-  if (id > 0 && comments.length < 5) {
+  // 2. Fallback to genuine TMDB reviews when Trakt returns few results (only for show/movie, not episode)
+  if (id > 0 && type !== 'episode' && comments.length < 5) {
     try {
       const tmdbData = type === 'movie' ? await getMovieReviews(id) : await getShowReviews(id);
       const tmdbResults = tmdbData?.results || [];

@@ -21,6 +21,7 @@ import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { parseLibraryImport } from '@/lib/importers';
 import { getMediaKey, dedupeWatchedEpisodes } from '@/lib/utils';
 import { searchMulti } from '@/lib/tmdb-client';
+import AccessibleModal from '@/components/ui/AccessibleModal';
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function Toast({ message, type, onDismiss }: { message: string; type: 'success' | 'error'; onDismiss: () => void }) {
@@ -155,24 +156,18 @@ function Toggle({
 // ── Delete / Reauth Modals ─────────────────────────────────────────────────────
 function ConfirmDeleteModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pb-6 sm:pb-0">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        onClick={onCancel}
-      />
-      <motion.div
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        className="relative w-full max-w-sm bg-[var(--md-sys-color-surface)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-xl)] p-6 shadow-sm"
-      >
+    <AccessibleModal
+      open={true}
+      onClose={onCancel}
+      labelledBy="confirm-delete-account-title"
+      variant="dialog"
+      className="!max-w-sm"
+    >
+      <div className="p-6">
         <div className="w-14 h-14 rounded-full bg-[var(--md-sys-color-error-container)] flex items-center justify-center mb-4 mx-auto">
           <span className="material-symbols-rounded text-[28px] text-[var(--md-sys-color-error)]">delete</span>
         </div>
-        <h3 className="text-xl font-medium text-center mb-2 text-[var(--md-sys-color-on-surface)]">Delete Account?</h3>
+        <h3 id="confirm-delete-account-title" className="text-xl font-medium text-center mb-2 text-[var(--md-sys-color-on-surface)]">Delete Account?</h3>
         <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] text-center mb-6 leading-relaxed">
           This cannot be undone. Your watchlist, episodes, and lists will be permanently erased.
         </p>
@@ -192,8 +187,8 @@ function ConfirmDeleteModal({ onConfirm, onCancel }: { onConfirm: () => void; on
             Delete
           </button>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </AccessibleModal>
   );
 }
 
@@ -203,24 +198,18 @@ function PasswordModal({ error, deleting, onConfirm, onCancel }: {
 }) {
   const [pw, setPw] = useState('');
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pb-6 sm:pb-0">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={deleting ? undefined : onCancel}
-      />
-      <motion.div
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        className="relative w-full max-w-sm bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-xl)] p-6 shadow-sm"
-      >
+    <AccessibleModal
+      open={true}
+      onClose={deleting ? () => {} : onCancel}
+      labelledBy="verify-identity-title"
+      variant="dialog"
+      className="!max-w-sm"
+    >
+      <div className="p-6">
         <div className="w-14 h-14 rounded-[var(--radius-lg)] bg-[var(--md-sys-color-error-container)] flex items-center justify-center mb-4 mx-auto">
           <span className="material-symbols-rounded text-[28px] text-[var(--md-sys-color-error)]">key</span>
         </div>
-        <h3 className="text-[18px] font-medium text-[var(--md-sys-color-on-surface)] text-center mb-1">Verify Identity</h3>
+        <h3 id="verify-identity-title" className="text-[18px] font-medium text-[var(--md-sys-color-on-surface)] text-center mb-1">Verify Identity</h3>
         <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] text-center mb-5">Enter your password to confirm deletion.</p>
         <input
           type="password"
@@ -251,8 +240,8 @@ function PasswordModal({ error, deleting, onConfirm, onCancel }: {
             {deleting ? <span className="material-symbols-rounded text-[16px] animate-spin">sync</span> : 'Confirm'}
           </button>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </AccessibleModal>
   );
 }
 

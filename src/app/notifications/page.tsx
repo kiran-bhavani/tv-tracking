@@ -43,7 +43,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
             aria-label="Go back"
-            className="w-10 h-10 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-full flex items-center justify-center transition-colors"
+            className="w-10 h-10 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] rounded-full flex items-center justify-center transition-colors"
           >
             <span className="material-symbols-rounded text-[20px]">arrow_back</span>
           </button>
@@ -63,7 +63,7 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={clearNotifications}
-              className="px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-rose-500/20 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-300 transition-colors"
+              className="px-3.5 py-2 rounded-full bg-[var(--bp-glass-pill)] hover:bg-rose-500/20 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-600 dark:hover:text-rose-300 transition-colors"
             >
               Clear all
             </button>

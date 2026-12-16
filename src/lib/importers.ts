@@ -12,6 +12,15 @@ import { canonicalEpisodeId, getMediaKey } from '@/lib/utils';
 
 export type ImportFormat = 'bingepulse' | 'trakt' | 'letterboxd' | 'tvtime';
 
+export interface UnresolvedImportTitle {
+  title: string;
+  year?: string;
+  rating?: number;
+  watchedDate?: string;
+  isRewatch?: boolean;
+  review?: string;
+}
+
 export interface ParsedImportResult {
   format: ImportFormat;
   summary: string;
@@ -26,6 +35,7 @@ export interface ParsedImportResult {
   themePreference?: ThemePreference;
   hideSpoilers?: boolean;
   myProviders?: number[];
+  unresolvedTitles?: UnresolvedImportTitle[];
 }
 
 function isPlainRecord(val: unknown): val is Record<string, any> {
@@ -263,6 +273,8 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
     const seasonIdx = header.findIndex((h) => h.includes('season'));
     const epIdx = header.findIndex((h) => h.includes('episode'));
     const ratingIdx = header.findIndex((h) => h === 'rating');
+    const typeIdx = header.findIndex((h) => h === 'type' || h === 'media_type' || h === 'media type');
+    const statusIdx = header.findIndex((h) => h === 'status');
 
     if (tmdbIdx === -1 && titleIdx === -1) {
       throw new Error('CSV must include a TMDB ID column or Title/Name column.');
@@ -272,8 +284,10 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
     const watchedEpisodes: Record<number, WatchedEpisode[]> = {};
     const watchedMovies: Record<number, WatchedMovieEntry> = {};
     const movieReviews: Record<number, MovieReview> = {};
-    const isLetterboxd = header.includes('letterboxd uri') || (seasonIdx === -1 && epIdx === -1);
-    const unresolvedTitles: Array<{ title: string; year?: string; rating?: number; watchedDate?: string; isRewatch?: boolean; review?: string }> = [];
+    const libraryStatuses: Record<string, LibraryStatus> = {};
+    const isLetterboxd = header.includes('letterboxd uri') || (typeIdx === -1 && seasonIdx === -1 && epIdx === -1);
+    const unresolvedTitles: UnresolvedImportTitle[] = [];
+    const validStatuses = new Set<LibraryStatus>(['watching', 'completed', 'plan_to_watch', 'on_hold', 'dropped']);
 
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
@@ -299,8 +313,18 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
         continue;
       }
 
-      if (isLetterboxd) {
-        watchlist[getMediaKey(id, 'movie')] = {
+      const rawType = typeIdx >= 0 ? (r[typeIdx] || '').trim().toLowerCase() : '';
+      const isRowMovie =
+        rawType === 'movie' || rawType === 'film'
+          ? true
+          : rawType === 'tv' || rawType === 'show' || rawType === 'series'
+            ? false
+            : isLetterboxd;
+      const rawStatus = statusIdx >= 0 ? (r[statusIdx] || '').trim().toLowerCase() : '';
+
+      if (isRowMovie) {
+        const movieKey = getMediaKey(id, 'movie');
+        watchlist[movieKey] = {
           id,
           name: title,
           poster_path: null,
@@ -310,7 +334,12 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
           type: 'movie',
           updatedAt: Date.now(),
         };
-        watchedMovies[id] = { watchedAt: watchedDate, ...(isRewatch ? { rewatchCount: 1 } : {}) };
+        if (validStatuses.has(rawStatus as LibraryStatus)) {
+          libraryStatuses[movieKey] = rawStatus as LibraryStatus;
+        }
+        if (rawDate || (rating > 0 && rating <= 5) || reviewText || isLetterboxd) {
+          watchedMovies[id] = { watchedAt: watchedDate, ...(isRewatch ? { rewatchCount: 1 } : {}) };
+        }
         if ((rating > 0 && rating <= 5) || reviewText) {
           movieReviews[id] = {
             rating: rating > 0 && rating <= 5 ? rating : 4,
@@ -320,7 +349,8 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
           };
         }
       } else {
-        watchlist[getMediaKey(id, 'tv')] = {
+        const tvKey = getMediaKey(id, 'tv');
+        watchlist[tvKey] = {
           id,
           name: title,
           poster_path: null,
@@ -329,6 +359,9 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
           type: 'tv',
           updatedAt: Date.now(),
         };
+        if (validStatuses.has(rawStatus as LibraryStatus)) {
+          libraryStatuses[tvKey] = rawStatus as LibraryStatus;
+        }
         const s = seasonIdx >= 0 ? Number(r[seasonIdx]) : NaN;
         const e = epIdx >= 0 ? Number(r[epIdx]) : NaN;
         if (Number.isInteger(s) && s >= 0 && Number.isInteger(e) && e > 0) {
@@ -349,15 +382,16 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
     }
 
     return {
-      format: isLetterboxd ? 'letterboxd' : 'tvtime',
-      summary: `${isLetterboxd ? 'Letterboxd' : 'TV Time'} CSV: ${total} titles`,
+      format: isLetterboxd ? 'letterboxd' : typeIdx >= 0 ? 'bingepulse' : 'tvtime',
+      summary: `${isLetterboxd ? 'Letterboxd' : typeIdx >= 0 ? 'BingePulse' : 'TV Time'} CSV: ${total} titles`,
       watchlist,
       watchedEpisodes,
       watchedMovies,
       customLists: [],
       movieReviews,
+      ...(Object.keys(libraryStatuses).length > 0 ? { libraryStatuses } : {}),
       ...(unresolvedTitles.length > 0 ? { unresolvedTitles } : {}),
-    } as any;
+    };
   }
 
   throw new Error('Unsupported file format. Please upload JSON or CSV.');

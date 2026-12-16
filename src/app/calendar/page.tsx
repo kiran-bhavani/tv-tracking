@@ -36,6 +36,11 @@ export default function ReleaseCalendarPage() {
 
   const [scheduleItems, setScheduleItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'list' | 'month'>('list');
+  const [monthCursor, setMonthCursor] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
 
   useEffect(() => {
     setMounted(true);
@@ -233,12 +238,36 @@ export default function ReleaseCalendarPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                      viewMode === 'list'
+                        ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+                        : 'text-[var(--md-sys-color-on-surface-variant)]'
+                    }`}
+                  >
+                    List
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('month')}
+                    className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                      viewMode === 'month'
+                        ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+                        : 'text-[var(--md-sys-color-on-surface-variant)]'
+                    }`}
+                  >
+                    Month
+                  </button>
+                </div>
                 <a
                   href={`/api/calendar/ics?shows=${encodeURIComponent(activeShowIdsKey)}&alarm=30`}
                   download="bingepulse-schedule.ics"
                   className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
                 >
-                  Export Calendar (30m Alerts)
+                  Export .ics
                 </a>
               </div>
             </div>
@@ -265,6 +294,87 @@ export default function ReleaseCalendarPage() {
               >
                 + Discover Shows
               </Link>
+            </div>
+          </div>
+        ) : viewMode === 'month' ? (
+          <div className="px-4">
+            <div className="glass-panel rounded-2xl p-4">
+              <div className="flex items-center justify-between mb-4">
+                <button
+                  type="button"
+                  onClick={() => setMonthCursor((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
+                  className="w-9 h-9 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] flex items-center justify-center"
+                  aria-label="Previous month"
+                >
+                  <span className="material-symbols-rounded text-[18px]">chevron_left</span>
+                </button>
+                <h2 className="font-display font-bold text-base text-[var(--md-sys-color-on-surface)]">
+                  {monthCursor.toLocaleDateString(language || 'en-US', { month: 'long', year: 'numeric' })}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setMonthCursor((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
+                  className="w-9 h-9 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] flex items-center justify-center"
+                  aria-label="Next month"
+                >
+                  <span className="material-symbols-rounded text-[18px]">chevron_right</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase text-[var(--md-sys-color-on-surface-variant)] mb-2">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                  <div key={day}>{day}</div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-1.5">
+                {(() => {
+                  const year = monthCursor.getFullYear();
+                  const month = monthCursor.getMonth();
+                  const firstDay = new Date(year, month, 1).getDay();
+                  const daysInMonth = new Date(year, month + 1, 0).getDate();
+                  const cells: Array<number | null> = [
+                    ...Array(firstDay).fill(null),
+                    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+                  ];
+                  const todayIso = getLocalIsoDate();
+                  return cells.map((day, idx) => {
+                    if (day === null) {
+                      return <div key={`empty-${idx}`} className="min-h-[72px] rounded-xl bg-transparent" />;
+                    }
+                    const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const dayItems = visibleItems.filter((it) => it.airDate.slice(0, 10) === iso);
+                    const isToday = iso === todayIso;
+                    return (
+                      <div
+                        key={iso}
+                        className={`min-h-[72px] rounded-xl p-1.5 border flex flex-col gap-1 ${
+                          isToday
+                            ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10'
+                            : 'border-[var(--bp-glass-border)] bg-[var(--md-sys-color-surface-container)]/60'
+                        }`}
+                      >
+                        <span className={`text-[11px] font-bold ${isToday ? 'text-[var(--md-sys-color-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}>
+                          {day}
+                        </span>
+                        {dayItems.slice(0, 2).map((item) => (
+                          <Link
+                            key={`${item.showId}_S${item.season}E${item.episode}`}
+                            href={`/show/${item.showId}`}
+                            className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-primary)] truncate hover:bg-[var(--md-sys-color-primary)]/25"
+                            title={`${item.showName} S${item.season}E${item.episode}`}
+                          >
+                            {item.showName}
+                          </Link>
+                        ))}
+                        {dayItems.length > 2 && (
+                          <span className="text-[9px] text-[var(--md-sys-color-on-surface-variant)] font-bold px-1">
+                            +{dayItems.length - 2} more
+                          </span>
+                        )}
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
             </div>
           </div>
         ) : (

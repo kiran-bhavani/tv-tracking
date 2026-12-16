@@ -63,7 +63,7 @@ export default function DiscoverClient({
               type="button"
               data-focusable="true"
               onClick={() => setType('tv')}
-              className={`px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-colors ${
+              className={`px-3 sm:px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-colors ${
                 !isMovie
                   ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
                   : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
@@ -75,7 +75,7 @@ export default function DiscoverClient({
               type="button"
               data-focusable="true"
               onClick={() => setType('movie')}
-              className={`px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-colors ${
+              className={`px-3 sm:px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-colors ${
                 isMovie
                   ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
                   : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
@@ -85,10 +85,37 @@ export default function DiscoverClient({
             </button>
           </div>
 
+          <div className="flex items-center gap-1.5 md:hidden">
+            <Link
+              href="/community"
+              data-focusable="true"
+              aria-label="Community"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+            >
+              <span className="material-symbols-rounded text-[18px]">forum</span>
+            </Link>
+            <Link
+              href="/notifications"
+              data-focusable="true"
+              aria-label="Notifications"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+            >
+              <span className="material-symbols-rounded text-[18px]">notifications</span>
+            </Link>
+            <Link
+              href="/settings"
+              data-focusable="true"
+              aria-label="Settings"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+            >
+              <span className="material-symbols-rounded text-[18px]">settings</span>
+            </Link>
+          </div>
+
           <Link
             href="/search"
             data-focusable="true"
-            className="hidden sm:flex sm:min-w-[220px] items-center gap-2.5 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] rounded-full py-2 px-4 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+            className="hidden md:flex md:min-w-[220px] items-center gap-2.5 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] rounded-full py-2 px-4 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
           >
             <span className="material-symbols-rounded text-[18px]">search</span>
             <span className="text-xs sm:text-sm">Search shows, movies...</span>

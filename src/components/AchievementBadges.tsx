@@ -26,7 +26,7 @@ export default function AchievementBadges() {
       icon: Tv,
       unlocked: totalWatchedEpisodesCount >= 100,
       progress: `${totalWatchedEpisodesCount} / 100`,
-      color: 'text-amber-400 bg-amber-400/10 border-amber-400/30',
+      color: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30',
     },
     {
       id: 'cinephile',
@@ -35,7 +35,7 @@ export default function AchievementBadges() {
       icon: Film,
       unlocked: watchedMovieIds.length >= 10,
       progress: `${watchedMovieIds.length} / 10`,
-      color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30',
+      color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
     },
     {
       id: 'critic',
@@ -44,7 +44,7 @@ export default function AchievementBadges() {
       icon: Edit3,
       unlocked: Object.keys(movieReviews).length >= 1,
       progress: `${Object.keys(movieReviews).length} / 1`,
-      color: 'text-sky-400 bg-sky-400/10 border-sky-400/30',
+      color: 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/30',
     },
     {
       id: 'curator',
@@ -53,7 +53,7 @@ export default function AchievementBadges() {
       icon: Crown,
       unlocked: customLists.length >= 1,
       progress: `${customLists.length} / 1`,
-      color: 'text-purple-400 bg-purple-400/10 border-purple-400/30',
+      color: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/30',
     },
   ];
 

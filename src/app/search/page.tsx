@@ -44,6 +44,10 @@ function SearchContent() {
   }, [initialQ]);
 
   useEffect(() => {
+    setMediaFilter(initialType === 'tv' || initialType === 'movie' ? initialType : 'all');
+  }, [initialType]);
+
+  useEffect(() => {
     setPage(1);
   }, [debouncedQuery, mediaFilter, providerId, countryCode]);
 

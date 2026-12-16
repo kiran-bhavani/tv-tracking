@@ -92,7 +92,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
   const handleClone = () => {
     if (!listData || cloned) return;
     const items = normalizeCustomListItems(listData);
-    createList(`${listData.name} (Copy)`.slice(0, 120), listData.description || '', items);
+    createList(`${listData.name} (Copy)`.slice(0, 120), listData.description || '', items, listData.isRanked);
     setCloned(true);
     showAppToast(`Saved "${listData.name}" to your lists!`, 'success');
   };
@@ -129,7 +129,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
           >
             <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)]">{listData.name}</h1>
             {listData.isRanked && (
-              <span className="bg-amber-400/20 text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
+              <span className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
                 <Trophy className="w-3.5 h-3.5" /> Ranked
               </span>
             )}

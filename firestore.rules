@@ -27,6 +27,9 @@ rules_version = '2';
 //   - showPlaylists: map (optional, max 2000 entries)
 //   - libraryStatuses: map (optional, max 5000 entries)
 //   - rewatchCounts: map (optional, max 5000 entries)
+//   - watchHistory: map (optional, max 5000 entries)
+//   - movieWatchLogs: map (optional, max 5000 entries)
+//   - showRatings: map (optional, max 5000 entries)
 //   - themePreference: string (optional, 'dark' | 'light' | 'system')
 //   - hideSpoilers: bool (optional)
 //   - myProviders: list (optional, max 100 items)
@@ -244,8 +247,9 @@ service cloud.firestore {
         'uid', 'displayName', 'photoURL', 'email', 'dob', 'languages',
         'likedGenres', 'onboardingComplete', 'watchlist', 'watchedEpisodes',
         'watchedMovies', 'customLists', 'movieReviews', 'showPlaylists',
-        'libraryStatuses', 'rewatchCounts', 'themePreference', 'hideSpoilers',
-        'myProviders', 'pushToken', 'createdAt', 'updatedAt'
+        'libraryStatuses', 'rewatchCounts', 'watchHistory', 'movieWatchLogs',
+        'showRatings', 'themePreference', 'hideSpoilers', 'myProviders',
+        'pushToken', 'createdAt', 'updatedAt'
       ];
       return hasOnlyAllowedFields(allowedFields) &&
         (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
@@ -264,6 +268,9 @@ service cloud.firestore {
         (!('showPlaylists' in data) || (data.showPlaylists is map && data.showPlaylists.size() <= 2000)) &&
         (!('libraryStatuses' in data) || (data.libraryStatuses is map && data.libraryStatuses.size() <= 5000)) &&
         (!('rewatchCounts' in data) || (data.rewatchCounts is map && data.rewatchCounts.size() <= 5000)) &&
+        (!('watchHistory' in data) || (data.watchHistory is map && data.watchHistory.size() <= 5000)) &&
+        (!('movieWatchLogs' in data) || (data.movieWatchLogs is map && data.movieWatchLogs.size() <= 5000)) &&
+        (!('showRatings' in data) || (data.showRatings is map && data.showRatings.size() <= 5000)) &&
         (!('themePreference' in data) || (data.themePreference is string && data.themePreference in ['dark', 'light', 'system'])) &&
         (!('hideSpoilers' in data) || data.hideSpoilers is bool) &&
         (!('myProviders' in data) || isValidList(data.myProviders, 100)) &&

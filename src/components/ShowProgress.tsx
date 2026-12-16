@@ -9,19 +9,27 @@ export default function ShowProgress({
   showId,
   totalEpisodes,
   mediaType = 'tv',
+  nextEpisodeAirDate,
 }: {
   showId: number;
   totalEpisodes: number;
   mediaType?: MediaType;
+  nextEpisodeAirDate?: string;
 }) {
   const [mounted, setMounted] = useState(false);
+  const [nowMs, setNowMs] = useState(0);
+  const [showRuns, setShowRuns] = useState(false);
   const watchlist = useStore((state) => state.watchlist);
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
   const watchedMovies = useStore((state) => state.watchedMovies);
   const rewatchCounts = useStore((state) => state.rewatchCounts);
+  const watchHistory = useStore((state) => state.watchHistory);
   const startShowRewatch = useStore((state) => state.startShowRewatch);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    setNowMs(Date.now());
+  }, []);
 
   if (!mounted) return null;
 
@@ -53,6 +61,21 @@ export default function ShowProgress({
 
   const rewatchPass = (rewatchCounts[showId] || 0) + 1;
   const isFinishedTv = mediaType === 'tv' && totalEpisodes > 0 && totalWatched >= totalEpisodes;
+  const pastRuns = watchHistory?.[showId] || [];
+
+  // Finish-Before-Premiere Binge Pacer
+  let pacerLabel: string | null = null;
+  if (mediaType === 'tv' && remainingEpisodes > 0 && nextEpisodeAirDate && nowMs > 0) {
+    const airMs = Date.parse(nextEpisodeAirDate.slice(0, 10));
+    const daysLeft = Math.ceil((airMs - nowMs) / (1000 * 60 * 60 * 24));
+    if (Number.isFinite(daysLeft) && daysLeft > 0) {
+      const epsPerDay = remainingEpisodes / daysLeft;
+      pacerLabel =
+        epsPerDay >= 1
+          ? `${epsPerDay.toFixed(1)} eps/day to catch up in ${daysLeft}d`
+          : `1 ep every ${Math.max(1, Math.round(1 / epsPerDay))}d to catch up`;
+    }
+  }
 
   const handleStartRewatch = () => {
     startShowRewatch(showId);
@@ -89,6 +112,13 @@ export default function ShowProgress({
         />
       </div>
 
+      {pacerLabel && (
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--md-sys-color-secondary)] bg-[var(--md-sys-color-secondary)]/10 border border-[var(--md-sys-color-secondary)]/20 rounded-xl px-3 py-1.5">
+          <span className="material-symbols-rounded text-[15px]">speed</span>
+          <span>Binge Pacer: {pacerLabel}</span>
+        </div>
+      )}
+
       {isFinishedTv && (
         <button
           type="button"
@@ -98,6 +128,35 @@ export default function ShowProgress({
           <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary)]">replay</span>
           Start Rewatch #{rewatchPass + 1}
         </button>
+      )}
+
+      {pastRuns.length > 0 && (
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setShowRuns((prev) => !prev)}
+            className="text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] flex items-center gap-1 transition-colors"
+          >
+            <span className="material-symbols-rounded text-[15px]">history</span>
+            <span>{pastRuns.length} Completed Watch {pastRuns.length === 1 ? 'Run' : 'Runs'}</span>
+            <span className="material-symbols-rounded text-[15px]">{showRuns ? 'expand_less' : 'expand_more'}</span>
+          </button>
+          {showRuns && (
+            <div className="mt-2 flex flex-col gap-1.5">
+              {pastRuns.map((run, idx) => (
+                <div
+                  key={run.id || `${idx}-${run.completedAt}`}
+                  className="flex items-center justify-between text-[11px] px-3 py-1.5 rounded-lg bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/30"
+                >
+                  <span className="font-bold text-[var(--md-sys-color-on-surface)]">Run #{idx + 1}</span>
+                  <span className="text-[var(--md-sys-color-on-surface-variant)]">
+                    {run.episodesCount} eps · {new Date(run.completedAt).toLocaleDateString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

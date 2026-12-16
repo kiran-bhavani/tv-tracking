@@ -98,6 +98,7 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
     const userVoteRef = doc(db, 'episodeReactions', docId, 'votes', user.uid);
     const nowIso = new Date().toISOString();
 
+    let nextReaction: string | null | undefined;
     try {
       await runTransaction(db, async (tx) => {
         const [aggSnap, voteSnap] = await Promise.all([tx.get(reactionRef), tx.get(userVoteRef)]);
@@ -110,7 +111,7 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
           nextCounts[emotionId] = Math.max(0, (Number(nextCounts[emotionId]) || 0) - 1);
           tx.set(reactionRef, { counts: nextCounts, updatedAt: nowIso });
           tx.delete(userVoteRef);
-          setUserReaction(null);
+          nextReaction = null;
           return;
         }
 
@@ -126,8 +127,11 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
         } else {
           tx.set(userVoteRef, { emotion: emotionId, createdAt: nowIso, updatedAt: nowIso });
         }
-        setUserReaction(emotionId);
+        nextReaction = emotionId;
       });
+      if (nextReaction !== undefined) {
+        setUserReaction(nextReaction);
+      }
     } catch (err) {
       console.error("Failed to vote emotion", err);
     }
@@ -139,6 +143,7 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
     const userVoteRef = doc(db, 'characterVotes', docId, 'votes', user.uid);
     const nowIso = new Date().toISOString();
 
+    let committedPersonId: number | null = null;
     try {
       await runTransaction(db, async (tx) => {
         const [aggSnap, voteSnap] = await Promise.all([tx.get(charRef), tx.get(userVoteRef)]);
@@ -165,8 +170,11 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
         } else {
           tx.set(userVoteRef, { personId, createdAt: nowIso, updatedAt: nowIso });
         }
-        setUserCharVote(personId);
+        committedPersonId = personId;
       });
+      if (committedPersonId !== null) {
+        setUserCharVote(committedPersonId);
+      }
     } catch (err) {
       console.error("Failed to vote character", err);
     }

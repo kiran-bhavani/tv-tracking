@@ -47,6 +47,7 @@ export interface WatchedEpisode extends EpisodeLike {
   rating?: number;
   note?: string;
   watchedAt?: string;
+  skipped?: boolean;
 }
 
 export interface WatchedMovieEntry {
@@ -73,6 +74,7 @@ export interface CustomList {
   shows: number[]; // Maintained for legacy readers/backups
   items?: CustomListItem[];
   isRanked?: boolean;
+  isPublic?: boolean;
 }
 
 export interface AppNotification {
@@ -149,6 +151,9 @@ export interface StoreSnapshotInput {
   showPlaylists?: Record<number | string, ShowPlaylist[]>;
   libraryStatuses?: Record<string, LibraryStatus>;
   rewatchCounts?: Record<number | string, number>;
+  watchHistory?: Record<number | string, WatchRun[]>;
+  movieWatchLogs?: Record<number | string, MovieReview[]>;
+  showRatings?: Record<string, ShowRatingEntry>;
 }
 
 export function migrateStoreSnapshot(input: StoreSnapshotInput) {
@@ -244,6 +249,29 @@ export function migrateStoreSnapshot(input: StoreSnapshotInput) {
     }
   });
 
+  const nextWatchHistory: Record<number, WatchRun[]> = {};
+  Object.entries(input.watchHistory || {}).forEach(([idStr, runs]) => {
+    const id = Number(idStr);
+    if (Number.isInteger(id) && Array.isArray(runs)) {
+      nextWatchHistory[id] = runs;
+    }
+  });
+
+  const nextMovieWatchLogs: Record<number, MovieReview[]> = {};
+  Object.entries(input.movieWatchLogs || {}).forEach(([idStr, logs]) => {
+    const id = Number(idStr);
+    if (Number.isInteger(id) && Array.isArray(logs)) {
+      nextMovieWatchLogs[id] = logs;
+    }
+  });
+
+  const nextShowRatings: Record<string, ShowRatingEntry> = {};
+  Object.entries(input.showRatings || {}).forEach(([k, entry]) => {
+    if (entry && typeof entry.rating === 'number') {
+      nextShowRatings[k] = entry;
+    }
+  });
+
   return {
     watchlist: nextWatchlist,
     watchedEpisodes: nextWatchedEpisodes,
@@ -253,6 +281,9 @@ export function migrateStoreSnapshot(input: StoreSnapshotInput) {
     showPlaylists: nextPlaylists,
     libraryStatuses: nextStatuses,
     rewatchCounts: nextRewatches,
+    watchHistory: nextWatchHistory,
+    movieWatchLogs: nextMovieWatchLogs,
+    showRatings: nextShowRatings,
   };
 }
 
@@ -294,6 +325,7 @@ interface AppState {
   setLibraryStatus: (id: number, type: MediaType, status: LibraryStatus) => void;
 
   toggleEpisodeWatched: (showId: number, episode: WatchedEpisode) => void;
+  toggleEpisodeSkipped: (showId: number, episode: WatchedEpisode) => void;
   rateEpisode: (showId: number, episodeId: number, rating: number, season?: number, episode?: number) => void;
   setEpisodeNote: (showId: number, episodeId: number, note: string, season?: number, episode?: number) => void;
   markMovieWatched: (movieId: number, forceState?: boolean) => void;
@@ -315,14 +347,16 @@ interface AppState {
     name: string,
     description: string,
     shows?: Array<number | CustomListItem>,
-    isRanked?: boolean
+    isRanked?: boolean,
+    isPublic?: boolean
   ) => string;
   updateList: (
     listId: string,
     name: string,
     description: string,
     shows?: Array<number | CustomListItem>,
-    isRanked?: boolean
+    isRanked?: boolean,
+    isPublic?: boolean
   ) => void;
   deleteList: (listId: string) => void;
   addToList: (listId: string, showId: number, mediaType?: MediaType) => void;
@@ -348,6 +382,9 @@ interface AppState {
       watchedMovies?: Record<number | string, WatchedMovieEntry>;
       libraryStatuses?: Record<string, LibraryStatus>;
       rewatchCounts?: Record<number | string, number>;
+      watchHistory?: Record<number | string, WatchRun[]>;
+      movieWatchLogs?: Record<number | string, MovieReview[]>;
+      showRatings?: Record<string, ShowRatingEntry>;
       themePreference?: ThemePreference;
       hideSpoilers?: boolean;
       myProviders?: number[];
@@ -537,6 +574,38 @@ export const useStore = create<AppState>()(
               [showId]: updated,
             },
             watchlist: nextWatchlist,
+          };
+        }),
+
+      toggleEpisodeSkipped: (showId, episode) =>
+        set((state) => {
+          const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
+          const existing = showEpisodes.find((e) =>
+            isSameEpisode(e, episode.season, episode.episode, episode.id)
+          );
+
+          const updated = existing?.skipped
+            ? showEpisodes.filter((e) => !isSameEpisode(e, episode.season, episode.episode, episode.id))
+            : existing
+              ? showEpisodes.map((e) =>
+                  isSameEpisode(e, episode.season, episode.episode, episode.id)
+                    ? { ...e, skipped: true }
+                    : e
+                )
+              : (dedupeWatchedEpisodes([
+                  ...showEpisodes,
+                  {
+                    ...episode,
+                    skipped: true,
+                    watchedAt: episode.watchedAt || new Date().toISOString(),
+                  },
+                ]) as WatchedEpisode[]);
+
+          return {
+            watchedEpisodes: {
+              ...state.watchedEpisodes,
+              [showId]: updated,
+            },
           };
         }),
 
@@ -763,7 +832,11 @@ export const useStore = create<AppState>()(
             },
             movieWatchLogs: {
               ...(state.movieWatchLogs || {}),
-              [movieId]: reviewData.isRewatch ? [...prevLogs, reviewData] : [reviewData],
+              [movieId]: reviewData.isRewatch
+                ? [...prevLogs, reviewData]
+                : prevLogs.length > 0
+                  ? [...prevLogs.slice(0, -1), reviewData]
+                  : [reviewData],
             },
             watchedMovies: nextWatchedMovies,
             libraryStatuses: state.watchlist[movieKey]
@@ -791,7 +864,7 @@ export const useStore = create<AppState>()(
           return { movieReviews: newReviews };
         }),
 
-      createList: (name, description, shows = [], isRanked = false) => {
+      createList: (name, description, shows = [], isRanked = false, isPublic = false) => {
         const newId = crypto.randomUUID();
         set((state) => {
           const items = toListItems(shows, state.watchlist);
@@ -805,6 +878,7 @@ export const useStore = create<AppState>()(
                 items,
                 shows: items.map((i) => i.id),
                 isRanked,
+                isPublic,
               },
             ],
           };
@@ -812,7 +886,7 @@ export const useStore = create<AppState>()(
         return newId;
       },
 
-      updateList: (listId, name, description, shows, isRanked) =>
+      updateList: (listId, name, description, shows, isRanked, isPublic) =>
         set((state) => ({
           customLists: state.customLists.map((list) => {
             if (list.id !== listId) return list;
@@ -823,6 +897,7 @@ export const useStore = create<AppState>()(
               description,
               ...(items ? { items, shows: items.map((i) => i.id) } : {}),
               ...(isRanked !== undefined ? { isRanked } : {}),
+              ...(isPublic !== undefined ? { isPublic } : {}),
             };
           }),
         })),
@@ -913,6 +988,9 @@ export const useStore = create<AppState>()(
             showPlaylists: extra?.showPlaylists,
             libraryStatuses: extra?.libraryStatuses,
             rewatchCounts: extra?.rewatchCounts,
+            watchHistory: extra?.watchHistory,
+            movieWatchLogs: extra?.movieWatchLogs,
+            showRatings: extra?.showRatings,
           });
           return {
             ...migrated,

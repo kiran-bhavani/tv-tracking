@@ -47,13 +47,6 @@ export async function fetchJikanAnimeReviews(title: string): Promise<ExtraReview
   }
 }
 
-export async function fetchRottenTomatoesReviews(_title: string): Promise<ExtraReview[]> {
-  // Rotten Tomatoes does not offer a public API.
-  // To integrate real RT scores, use the OMDB API which returns RT% via the Ratings field.
-  // This stub is kept for future integration — return empty for now.
-  return [];
-}
-
 // Letterboxd and Douban don't have public APIs for review fetching.
 // These are intentionally left as no-ops until a proper integration is available.
 

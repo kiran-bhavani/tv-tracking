@@ -141,6 +141,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const mergedStatuses = hasGuestItems
               ? { ...(preAuthState!.libraryStatuses || {}), ...(data.libraryStatuses || {}) }
               : data.libraryStatuses || {};
+            const mergedWatchHistory = hasGuestItems
+              ? { ...(preAuthState!.watchHistory || {}), ...(data.watchHistory || {}) }
+              : data.watchHistory || {};
+            const mergedMovieWatchLogs = hasGuestItems
+              ? { ...(preAuthState!.movieWatchLogs || {}), ...(data.movieWatchLogs || {}) }
+              : data.movieWatchLogs || {};
+            const mergedShowRatings = hasGuestItems
+              ? { ...(preAuthState!.showRatings || {}), ...(data.showRatings || {}) }
+              : data.showRatings || {};
             const mergedEpisodes: Record<number, any[]> = { ...(data.watchedEpisodes || {}) };
             if (hasGuestItems) {
               Object.entries(preAuthState!.watchedEpisodes || {}).forEach(([sid, eps]) => {
@@ -169,6 +178,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   showPlaylists: data.showPlaylists,
                   libraryStatuses: mergedStatuses,
                   rewatchCounts: data.rewatchCounts,
+                  watchHistory: mergedWatchHistory,
+                  movieWatchLogs: mergedMovieWatchLogs,
+                  showRatings: mergedShowRatings,
                   themePreference: data.themePreference,
                   hideSpoilers: data.hideSpoilers,
                   myProviders: data.myProviders,
@@ -195,6 +207,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   customLists: mergedLists,
                   movieReviews: mergedReviews,
                   libraryStatuses: mergedStatuses,
+                  watchHistory: mergedWatchHistory,
+                  movieWatchLogs: mergedMovieWatchLogs,
+                  showRatings: mergedShowRatings,
                   updatedAt: nowIso,
                 },
                 { merge: true }
@@ -206,6 +221,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   watchedMovies: mergedWatchedMovies,
                   movieReviews: mergedReviews,
                   libraryStatuses: mergedStatuses,
+                  watchHistory: mergedWatchHistory,
+                  movieWatchLogs: mergedMovieWatchLogs,
+                  showRatings: mergedShowRatings,
                   updatedAt: nowIso,
                 },
                 { merge: true }
@@ -231,6 +249,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               showPlaylists: state.showPlaylists,
               libraryStatuses: state.libraryStatuses,
               rewatchCounts: state.rewatchCounts,
+              watchHistory: state.watchHistory,
+              movieWatchLogs: state.movieWatchLogs,
+              showRatings: state.showRatings,
               themePreference: state.themePreference,
               hideSpoilers: state.hideSpoilers,
               myProviders: state.myProviders,
@@ -311,6 +332,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (state.rewatchCounts !== prevState.rewatchCounts) {
         dirtyPrivate.rewatchCounts = state.rewatchCounts;
+        hasChanges = true;
+      }
+      if (state.watchHistory !== prevState.watchHistory) {
+        dirtyPrivate.watchHistory = state.watchHistory;
+        hasChanges = true;
+      }
+      if (state.movieWatchLogs !== prevState.movieWatchLogs) {
+        dirtyPrivate.movieWatchLogs = state.movieWatchLogs;
+        hasChanges = true;
+      }
+      if (state.showRatings !== prevState.showRatings) {
+        dirtyPrivate.showRatings = state.showRatings;
         hasChanges = true;
       }
       if (state.themePreference !== prevState.themePreference) {

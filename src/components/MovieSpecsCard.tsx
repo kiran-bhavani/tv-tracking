@@ -50,19 +50,19 @@ export default function MovieSpecsCard({ movie }: MovieSpecsCardProps) {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-background/60 rounded-xl p-3 border border-border/40 flex flex-col">
               <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-on-surface-variant)] flex items-center gap-1">
-                <DollarSign className="w-3 h-3 text-emerald-400" /> Budget
+                <DollarSign className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Budget
               </span>
               <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] mt-0.5">{formatCurrency(budget)}</span>
             </div>
 
             <div className="bg-background/60 rounded-xl p-3 border border-border/40 flex flex-col">
               <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-on-surface-variant)] flex items-center gap-1">
-                <Award className="w-3 h-3 text-amber-400" /> Revenue
+                <Award className="w-3 h-3 text-amber-600 dark:text-amber-400" /> Revenue
               </span>
               <div className="flex items-baseline gap-1.5 mt-0.5">
                 <span className="text-sm font-black text-[var(--md-sys-color-on-surface)]">{formatCurrency(revenue)}</span>
                 {profitMultiplier && Number(profitMultiplier) > 1 && (
-                  <span className="text-[10px] font-bold text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
                     {profitMultiplier}x
                   </span>
                 )}

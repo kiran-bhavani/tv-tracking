@@ -25,6 +25,7 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
   const watchlist = useStore((state) => state.watchlist);
   const hideSpoilers = useStore((state) => state.hideSpoilers);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
+  const toggleEpisodeSkipped = useStore((state) => state.toggleEpisodeSkipped);
   const markPreviousAsWatched = useStore((state) => state.markPreviousAsWatched);
 
   useEffect(() => {
@@ -35,8 +36,9 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
   const matchedEpisode = mounted
     ? findWatchedEpisode(showEpisodes, seasonNumber, episodeNumber, episode.id)
     : undefined;
-  const isWatched = Boolean(matchedEpisode);
-  const spoilerHidden = mounted && hideSpoilers && !isWatched;
+  const isSkipped = Boolean((matchedEpisode as WatchedEpisode | undefined)?.skipped);
+  const isWatched = Boolean(matchedEpisode) && !isSkipped;
+  const spoilerHidden = mounted && hideSpoilers && !isWatched && !isSkipped;
 
   const handleToggle = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -130,6 +132,11 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
                   ★ {matchedEpisode.rating}
                 </span>
               ) : null}
+              {isSkipped && (
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--bp-glass-border)] text-[10px] font-bold">
+                  Skipped
+                </span>
+              )}
               {matchedEpisode?.note ? (
                 <span
                   title="Has private note"
@@ -152,27 +159,50 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
           </div>
         </button>
 
-        <button
-          type="button"
-          onClick={handleToggle}
-          aria-label={isWatched ? `Unmark ${episode.name} as watched` : `Mark ${episode.name} as watched`}
-          title={isWatched ? 'Watched (Click to unmark)' : 'Mark episode as watched'}
-          className={`w-11 h-11 rounded-full flex justify-center items-center flex-shrink-0 transition-all active:scale-90 ${
-            !mounted
-              ? 'bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]'
-              : isWatched
-              ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-sm'
-              : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)] border border-transparent hover:border-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-primary)]'
-          }`}
-        >
-          {isWatched ? (
-            <span className="material-symbols-rounded text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-              check
-            </span>
-          ) : (
-            <span className="material-symbols-rounded text-[20px]">add</span>
-          )}
-        </button>
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleEpisodeSkipped(showId, {
+                id: canonicalEpisodeId(seasonNumber, episodeNumber, episode.id),
+                season: seasonNumber,
+                episode: episodeNumber,
+              });
+            }}
+            aria-label={isSkipped ? `Unskip ${episode.name}` : `Skip ${episode.name}`}
+            title={isSkipped ? 'Skipped (Click to unskip)' : 'Skip episode'}
+            className={`w-9 h-9 rounded-full flex justify-center items-center transition-all active:scale-90 ${
+              isSkipped
+                ? 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] border border-[var(--bp-glass-border)]'
+                : 'bg-transparent text-[var(--md-sys-color-on-surface-variant)]/60 hover:text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-glass-pill)]'
+            }`}
+          >
+            <span className="material-symbols-rounded text-[18px]">skip_next</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggle}
+            aria-label={isWatched ? `Unmark ${episode.name} as watched` : `Mark ${episode.name} as watched`}
+            title={isWatched ? 'Watched (Click to unmark)' : 'Mark episode as watched'}
+            className={`w-11 h-11 rounded-full flex justify-center items-center flex-shrink-0 transition-all active:scale-90 ${
+              !mounted
+                ? 'bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]'
+                : isWatched
+                ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-sm'
+                : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)] border border-transparent hover:border-[var(--md-sys-color-primary)] hover:text-[var(--md-sys-color-primary)]'
+            }`}
+          >
+            {isWatched ? (
+              <span className="material-symbols-rounded text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                check
+              </span>
+            ) : (
+              <span className="material-symbols-rounded text-[20px]">add</span>
+            )}
+          </button>
+        </div>
       </div>
 
       <AccessibleModal
