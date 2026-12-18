@@ -57,7 +57,7 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
         type="button"
         onClick={() => setShowConfirm(true)}
         disabled={isLoading}
-        className="h-14 px-4 flex-shrink-0 flex items-center justify-center gap-2 glass-panel rounded-2xl hover:border-[var(--md-sys-color-primary)]/40 transition-all active:scale-95 text-sm font-bold text-[var(--md-sys-color-on-surface)]"
+        className="h-11 px-4 flex-shrink-0 flex items-center justify-center gap-2 glass-panel rounded-full hover:border-[var(--md-sys-color-primary)]/40 transition-all active:scale-95 text-[13px] font-bold text-[var(--md-sys-color-on-surface)]"
         aria-label="Mark all aired episodes up to date"
         title="Mark all aired episodes up to date"
       >

@@ -207,10 +207,28 @@ export default function DiscoverClient({
                 See all
               </Link>
             </div>
-            <div className="flex overflow-x-auto gap-3.5 px-4 py-2 -my-2 snap-x snap-mandatory hide-scrollbar">
-              {trending.slice(0, 10).map((item: any, idx: number) => (
-                <ShowCard key={item.id} show={{ ...item, media_type: activeType }} rank={idx + 1} />
-              ))}
+            <div className="relative">
+              <div className="flex overflow-x-auto gap-3.5 px-4 py-2 -my-2 snap-x snap-mandatory hide-scrollbar scroll-smooth" id="discover-top10-track">
+                {trending.slice(0, 10).map((item: any, idx: number) => (
+                  <ShowCard key={item.id} show={{ ...item, media_type: activeType }} rank={idx + 1} />
+                ))}
+              </div>
+              <button
+                type="button"
+                aria-label="Scroll trending left"
+                onClick={() => document.getElementById('discover-top10-track')?.scrollBy({ left: -360, behavior: 'smooth' })}
+                className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white border border-white/15 items-center justify-center backdrop-blur-md shadow-lg transition-opacity z-10"
+              >
+                <span className="material-symbols-rounded text-[20px]" aria-hidden="true">chevron_left</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll trending right"
+                onClick={() => document.getElementById('discover-top10-track')?.scrollBy({ left: 360, behavior: 'smooth' })}
+                className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white border border-white/15 items-center justify-center backdrop-blur-md shadow-lg transition-opacity z-10"
+              >
+                <span className="material-symbols-rounded text-[20px]" aria-hidden="true">chevron_right</span>
+              </button>
             </div>
           </section>
 

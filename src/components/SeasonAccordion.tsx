@@ -52,7 +52,7 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
 
   useEffect(() => {
     if (desktopSeasonNumber !== null && !seasonDataCache[desktopSeasonNumber] && loadingSeason !== desktopSeasonNumber) {
-      if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      if (typeof window !== 'undefined' && window.innerWidth >= 768) {
         fetchSeason(desktopSeasonNumber);
       }
     }
@@ -209,8 +209,8 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
 
   return (
     <>
-      {/* Mobile / Tablet Accordion */}
-      <div className="flex flex-col gap-3 xl:hidden">
+      {/* Mobile Accordion */}
+      <div className="flex flex-col gap-3 md:hidden">
         {sortedSeasons.map((season: any) => {
           const isExpanded = expandedSeason === season.season_number;
           const posterUrl = getImageUrl(season.poster_path, 'w500');
@@ -314,9 +314,9 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
         })}
       </div>
 
-      {/* Desktop Season-Episode Split Inspector */}
-      <div className="hidden xl:grid xl:grid-cols-[210px_1fr] xl:gap-4 items-start">
-        <div className="flex flex-col gap-2 sticky top-6 max-h-[75vh] overflow-y-auto pr-1">
+      {/* Tablet / Desktop Horizontal Season Tabs + Full-Width Episode Cards */}
+      <div className="hidden md:flex md:flex-col gap-4">
+        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1" role="tablist" aria-label="Seasons">
           {sortedSeasons.map((season: any) => {
             const isSelected = activeDesktopSeason?.season_number === season.season_number;
             const seasonEps = dedupedWatched.filter(
@@ -327,66 +327,78 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
               season.episode_count > 0 && seasonEps.length >= season.episode_count;
 
             return (
-              <div
+              <button
                 key={season.id}
-                className={`rounded-2xl p-3 border transition-all flex flex-col gap-1.5 ${
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => {
+                  setExpandedSeason(season.season_number);
+                  if (!seasonDataCache[season.season_number]) fetchSeason(season.season_number);
+                }}
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all flex items-center gap-2 shrink-0 ${
                   isSelected
-                    ? 'bg-[var(--md-sys-color-primary)]/12 border-[var(--md-sys-color-primary)]/45 shadow-sm'
-                    : 'bg-[var(--md-sys-color-surface-container)] border-[var(--bp-glass-border)] hover:bg-[var(--md-sys-color-surface-container-high)]'
+                    ? 'bg-[#E11D48] text-white border-[#E11D48] shadow-md shadow-[#E11D48]/25'
+                    : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface)] border-[var(--bp-glass-border)] hover:bg-[var(--bp-glass-pill-hover)]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExpandedSeason(season.season_number);
-                      if (!seasonDataCache[season.season_number]) fetchSeason(season.season_number);
-                    }}
-                    className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)] rounded-lg"
-                  >
-                    <p className={`text-sm font-bold truncate ${isSelected ? 'text-[var(--md-sys-color-primary)]' : 'text-[var(--md-sys-color-on-surface)]'}`}>
-                      {season.name}
-                    </p>
-                    <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                      {seasonWatchedCount}/{season.episode_count} eps
-                    </p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => handleMarkSeasonWatched(e, season.season_number)}
-                    aria-label={isFullyWatched ? `${season.name} watched` : `Mark ${season.name} as watched`}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90 ${
-                      isFullyWatched
-                        ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
-                        : 'border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-secondary-container)]'
-                    }`}
-                  >
-                    <span className="material-symbols-rounded text-[17px]" aria-hidden="true">done_all</span>
-                  </button>
-                </div>
-                {renderSeasonRatings(season.season_number)}
-              </div>
+                <span>{season.name}</span>
+                <span className={`font-mono-tech text-[10px] px-1.5 py-0.5 rounded-full ${
+                  isSelected ? 'bg-white/20 text-white' : 'bg-[var(--bp-track-bg)] text-[var(--md-sys-color-on-surface-variant)]'
+                }`}>
+                  {seasonWatchedCount}/{season.episode_count}
+                </span>
+                {isFullyWatched && (
+                  <span className="material-symbols-rounded text-[14px]" aria-hidden="true">check_circle</span>
+                )}
+              </button>
             );
           })}
         </div>
 
-        {activeDesktopSeason && (
-          <div className="bg-[var(--md-sys-color-surface-container)] rounded-2xl border border-[var(--bp-glass-border)] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[var(--bp-glass-border)] flex items-center justify-between bg-[var(--md-sys-color-surface-container-high)]/40">
-              <div>
-                <h4 className="font-bold text-base text-[var(--md-sys-color-on-surface)]">
-                  {activeDesktopSeason.name}
-                </h4>
-                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                  {activeDesktopSeason.episode_count} Episodes
-                  {activeDesktopSeason.air_date ? ` · ${new Date(activeDesktopSeason.air_date).getFullYear()}` : ''}
-                </p>
+        {activeDesktopSeason && (() => {
+          const activeEps = dedupedWatched.filter(
+            (ep) => ep.season === activeDesktopSeason.season_number
+          );
+          const activeWatchedCount = activeEps.filter(isWatchedNonSkipped).length;
+          const activeSkippedCount = activeEps.filter((ep) => Boolean(ep.skipped)).length;
+          const activeFullyWatched =
+            activeDesktopSeason.episode_count > 0 && activeEps.length >= activeDesktopSeason.episode_count;
+
+          return (
+            <div className="bg-[var(--md-sys-color-surface-container)] rounded-2xl border border-[var(--bp-glass-border)] overflow-hidden shadow-sm">
+              <div className="px-5 py-3.5 border-b border-[var(--bp-glass-border)] flex flex-wrap items-center justify-between gap-3 bg-[var(--md-sys-color-surface-container-high)]/40">
+                <div>
+                  <h4 className="font-display font-bold text-lg text-[var(--md-sys-color-on-surface)]">
+                    {activeDesktopSeason.name}
+                  </h4>
+                  <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                    {activeWatchedCount}/{activeDesktopSeason.episode_count} Episodes
+                    {activeSkippedCount > 0 ? ` · ${activeSkippedCount} skipped` : ''}
+                    {activeDesktopSeason.air_date ? ` · ${new Date(activeDesktopSeason.air_date).getFullYear()}` : ''}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  {renderSeasonRatings(activeDesktopSeason.season_number)}
+                  <button
+                    type="button"
+                    onClick={(e) => handleMarkSeasonWatched(e, activeDesktopSeason.season_number)}
+                    aria-label={activeFullyWatched ? `${activeDesktopSeason.name} watched` : `Mark ${activeDesktopSeason.name} as watched`}
+                    className={`h-9 px-3.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${
+                      activeFullyWatched
+                        ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+                        : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)]'
+                    }`}
+                  >
+                    <span className="material-symbols-rounded text-[16px]" aria-hidden="true">done_all</span>
+                    <span>{activeFullyWatched ? 'Season Watched' : 'Mark Season Watched'}</span>
+                  </button>
+                </div>
               </div>
-              {renderSeasonRatings(activeDesktopSeason.season_number)}
+              {renderEpisodesPane(activeDesktopSeason)}
             </div>
-            {renderEpisodesPane(activeDesktopSeason)}
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       {selectedEpisodeIndex !== null &&

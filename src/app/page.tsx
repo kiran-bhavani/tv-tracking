@@ -8,6 +8,7 @@ import { useStore } from '@/store/useStore';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
 import SmartShelves from '@/components/SmartShelves';
 import UpNextDeck from '@/components/UpNextDeck';
+import MiniScheduleBento from '@/components/MiniScheduleBento';
 import AccessibleModal from '@/components/ui/AccessibleModal';
 import SwipeableActionCard from '@/components/ui/SwipeableActionCard';
 import { showAppToast } from '@/components/ui/ToastProvider';
@@ -234,8 +235,15 @@ export default function WatchlistPage() {
         </div>
       )}
 
-      {mounted && statusFilter === 'active' && (
-        <UpNextDeck onActiveHeroChange={setActiveHeroId} />
+      {mounted && statusFilter === 'active' && activeShows.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 pt-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+          <div className="xl:col-span-8">
+            <UpNextDeck embedded onActiveHeroChange={setActiveHeroId} />
+          </div>
+          <div className="xl:col-span-4">
+            <MiniScheduleBento />
+          </div>
+        </div>
       )}
 
       <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-5">

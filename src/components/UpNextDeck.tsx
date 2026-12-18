@@ -28,8 +28,10 @@ interface EpisodeMeta {
 
 export default function UpNextDeck({
   onActiveHeroChange,
+  embedded = false,
 }: {
   onActiveHeroChange?: (showId: number | null) => void;
+  embedded?: boolean;
 }) {
   const watchlist = useStore((state) => state.watchlist);
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
@@ -190,9 +192,9 @@ export default function UpNextDeck({
   const epCode = `S${String(heroItem.season).padStart(2, '0')} · E${String(heroItem.episode).padStart(2, '0')}`;
 
   return (
-    <section className="relative w-full max-w-7xl mx-auto px-4 pt-4">
+    <section className={embedded ? 'relative w-full h-full' : 'relative w-full max-w-7xl mx-auto px-4 pt-4'}>
       {/* Framed Cinema Stage Hero */}
-      <div className="relative overflow-hidden min-h-[340px] sm:min-h-[400px] flex items-end rounded-2xl bg-[#050507] border border-[var(--bp-glass-border)] shadow-xl">
+      <div className={`relative overflow-hidden min-h-[340px] sm:min-h-[400px] flex items-end rounded-2xl bg-[#050507] border border-[var(--bp-glass-border)] shadow-xl ${embedded ? 'h-full' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={`${heroItem.show.id}-${stageImage || 'none'}`}
@@ -273,36 +275,36 @@ export default function UpNextDeck({
               type="button"
               data-focusable="true"
               onClick={() => handleMarkWatched(heroItem)}
-              className="h-11 px-5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-[#F43F5E]/35 hover:brightness-110 active:scale-95 transition-all"
+              className="h-11 px-5 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-[#E11D48]/35 active:scale-95 transition-all"
             >
-              <span className="material-symbols-rounded text-[18px]">check_circle</span>
+              <span className="material-symbols-rounded text-[18px]" aria-hidden="true">check_circle</span>
               <span>
                 Watched S{heroItem.season}E{heroItem.episode}
               </span>
             </button>
 
-            {heroItem.primaryPlaylist ? (
+            {heroItem.primaryPlaylist && (
               <button
                 type="button"
                 data-focusable="true"
                 onClick={() => setActiveCut({ showId: heroItem.show.id, playlist: heroItem.primaryPlaylist! })}
                 className="h-11 px-4 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <span className="material-symbols-rounded text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                <span className="material-symbols-rounded text-[18px]" aria-hidden="true" style={{ fontVariationSettings: "'FILL' 1" }}>
                   play_arrow
                 </span>
                 Playlist
               </button>
-            ) : (
-              <Link
-                href={`/show/${heroItem.show.id}`}
-                data-focusable="true"
-                className="h-11 px-4 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <span>Details</span>
-                <span className="material-symbols-rounded text-[16px]">arrow_forward</span>
-              </Link>
             )}
+
+            <Link
+              href={`/show/${heroItem.show.id}`}
+              data-focusable="true"
+              className="h-11 px-4 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <span>Details</span>
+              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">arrow_forward</span>
+            </Link>
 
             {sortedUpNext.length > 1 && (
               <div className="flex items-center gap-1 bg-black/55 backdrop-blur-md border border-white/20 rounded-full p-1 ml-auto sm:ml-0">

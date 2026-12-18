@@ -52,7 +52,7 @@ export default function MarkMovieWatchedButton({
       type="button"
       onClick={handleToggle}
       aria-pressed={isWatched}
-      className={`h-14 px-5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95 border ${
+      className={`h-11 px-5 rounded-full font-bold text-[13px] flex items-center justify-center gap-2 transition-all active:scale-95 border ${
         isWatched
           ? 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/40 hover:bg-[var(--md-sys-color-secondary)]/25'
           : 'glass-panel text-[var(--md-sys-color-on-surface)] hover:border-[var(--md-sys-color-primary)]/40 hover:text-[var(--md-sys-color-primary)]'

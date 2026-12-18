@@ -21,6 +21,7 @@ const navItems = [
 ];
 
 const railUtilities = [
+  { name: 'Diary', path: '/diary', icon: 'history_edu' },
   { name: 'Community', path: '/community', icon: 'group' },
   { name: 'Notifications', path: '/notifications', icon: 'notifications', hasBadge: true },
   { name: 'Settings', path: '/settings', icon: 'settings' },
@@ -107,7 +108,7 @@ export default function BottomNav() {
                 <span className="font-display text-[15px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
                   BingePulse
                 </span>
-                <span className="font-mono-tech text-[9px] font-semibold text-[var(--md-sys-color-secondary)] tracking-widest uppercase">
+                <span className="font-mono-tech text-[10px] font-semibold text-[var(--md-sys-color-secondary)] tracking-widest uppercase">
                   TV &amp; Movie Tracker
                 </span>
               </div>

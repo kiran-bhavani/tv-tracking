@@ -17,7 +17,7 @@ export default function SaveToListButton({ showId, mediaType = 'tv' }: SaveToLis
       <button
         type="button"
         onClick={() => setIsModalOpen(true)}
-        className="h-14 px-4 flex-shrink-0 glass-panel text-[var(--md-sys-color-on-surface)] rounded-2xl flex items-center justify-center gap-2 font-bold text-sm hover:border-[var(--md-sys-color-primary)]/40 transition-all active:scale-95 group"
+        className="h-11 px-4 flex-shrink-0 glass-panel text-[var(--md-sys-color-on-surface)] rounded-full flex items-center justify-center gap-2 font-bold text-[13px] hover:border-[var(--md-sys-color-primary)]/40 transition-all active:scale-95 group"
         aria-label="Save to List"
         title="Save to List"
       >

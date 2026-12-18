@@ -65,12 +65,12 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
         onMouseLeave={() => setIsHovered(false)}
         whileTap={{ scale: 0.96 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className={`flex-1 min-w-[160px] h-[52px] px-5 rounded-full font-bold text-[14px] flex justify-center items-center gap-2 transition-all shadow-lg ${
+        className={`flex-1 min-w-[150px] h-11 px-5 rounded-full font-bold text-[13px] flex justify-center items-center gap-2 transition-all shadow-md ${
           isInWatchlist
             ? isHovered
               ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/40'
               : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface)] border border-[var(--bp-glass-border)]'
-            : 'bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white shadow-[#F43F5E]/30 hover:brightness-110'
+            : 'bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-[#E11D48]/30'
         }`}
         title={isInWatchlist ? "Click to remove from Watchlist" : "Click to add to Watchlist"}
       >
@@ -104,7 +104,7 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
             aria-label="Library status"
             aria-expanded={statusMenuOpen}
             onClick={() => setStatusMenuOpen((prev) => !prev)}
-            className="h-[52px] pl-4 pr-3 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-11 pl-4 pr-3 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>{currentStatusLabel}</span>
             <span className={`material-symbols-rounded text-[18px] text-[var(--md-sys-color-on-surface-variant)] transition-transform ${statusMenuOpen ? 'rotate-180' : ''}`}>
