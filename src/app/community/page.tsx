@@ -53,8 +53,17 @@ function FeedItem({ comment, index }: { comment: any; index: number }) {
         </div>
 
         <div
-          className={`relative transition-all ${!revealed ? 'cursor-pointer group mt-1' : 'mt-1'}`}
+          role={!revealed ? 'button' : undefined}
+          tabIndex={!revealed ? 0 : undefined}
+          aria-label={!revealed ? 'Reveal spoiler comment' : undefined}
+          className={`relative transition-all ${!revealed ? 'cursor-pointer group mt-1 focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)] rounded-lg' : 'mt-1'}`}
           onClick={() => !revealed && setRevealed(true)}
+          onKeyDown={(e) => {
+            if (!revealed && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              setRevealed(true);
+            }
+          }}
         >
           <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
             {comment.text && (
@@ -149,11 +158,12 @@ export default function CommunityPage() {
   }, [user]);
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
-      <TopNav title="Community" />
-
-      <div className="px-4 py-2.5 border-b border-[var(--bp-glass-border)] sticky top-[calc(65px+env(safe-area-inset-top))] bg-[var(--bp-header-scrim)] backdrop-blur-2xl z-10 flex items-center justify-between gap-3">
-        <div className="inline-flex bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
+      <div className="sticky top-0 z-40">
+        <TopNav title="Community" />
+        <div className="px-4 py-2.5 border-b border-[var(--bp-glass-border)] bg-[var(--bp-header-scrim)] backdrop-blur-2xl flex items-center justify-between gap-3">
+          <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-3">
+            <div className="inline-flex bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]" role="tablist" aria-label="Community feed sections">
           <button
             type="button"
             onClick={() => handleTabChange('reviews')}
@@ -176,10 +186,12 @@ export default function CommunityPage() {
           >
             Watch Activity
           </button>
+          </div>
+          <span className="hidden sm:inline text-xs text-[var(--md-sys-color-on-surface-variant)]">
+            What everyone is watching
+          </span>
         </div>
-        <span className="hidden sm:inline text-xs text-[var(--md-sys-color-on-surface-variant)]">
-          What everyone is watching
-        </span>
+        </div>
       </div>
 
       <div className="max-w-4xl mx-auto flex flex-col">

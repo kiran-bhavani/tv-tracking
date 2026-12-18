@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from 'react';
-import { useStore, WatchlistShow } from '@/store/useStore';
+import { useStore, WatchlistShow, MovieReview } from '@/store/useStore';
 import { AnimatePresence } from 'framer-motion';
 import MovieRatingModal from './MovieRatingModal';
+
+const EMPTY_WATCH_LOGS: MovieReview[] = [];
 
 interface MovieReviewSectionProps {
   movieId: number;
@@ -13,24 +15,43 @@ interface MovieReviewSectionProps {
 
 export default function MovieReviewSection({ movieId, movieTitle, movieData }: MovieReviewSectionProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [rewatchMode, setRewatchMode] = useState(false);
   const review = useStore((state) => state.movieReviews[movieId]);
-  const watchLogs = useStore((state) => state.movieWatchLogs?.[movieId] || []);
+  const watchLogs = useStore((state) => state.movieWatchLogs?.[movieId] ?? EMPTY_WATCH_LOGS);
 
   return (
     <div className="px-4 mt-6">
       <div className="glass-panel specular-card rounded-[22px] p-5 shadow-md relative">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg flex items-center gap-2">
             Your Movie Log
           </h3>
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="text-xs font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15 hover:bg-[var(--md-sys-color-primary)]/25 border border-[var(--md-sys-color-primary)]/30 px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5"
-          >
-            <span className="material-symbols-rounded text-[15px]">{review ? 'edit' : 'add'}</span>
-            {review ? 'Edit Review' : 'Add Review'}
-          </button>
+          <div className="flex items-center gap-2">
+            {review && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRewatchMode(true);
+                  setIsModalOpen(true);
+                }}
+                className="text-xs font-bold text-[var(--md-sys-color-secondary)] bg-[var(--md-sys-color-secondary)]/15 hover:bg-[var(--md-sys-color-secondary)]/25 border border-[var(--md-sys-color-secondary)]/30 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1"
+              >
+                <span className="material-symbols-rounded text-[15px]" aria-hidden="true">replay</span>
+                + Log Rewatch
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setRewatchMode(false);
+                setIsModalOpen(true);
+              }}
+              className="text-xs font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15 hover:bg-[var(--md-sys-color-primary)]/25 border border-[var(--md-sys-color-primary)]/30 px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5"
+            >
+              <span className="material-symbols-rounded text-[15px]" aria-hidden="true">{review ? 'edit' : 'add'}</span>
+              {review ? 'Edit Review' : 'Add Review'}
+            </button>
+          </div>
         </div>
 
         {review ? (
@@ -82,7 +103,7 @@ export default function MovieReviewSection({ movieId, movieTitle, movieData }: M
             )}
 
             {/* Multi-Watch Viewing History */}
-            {watchLogs.length > 1 && (
+            {(watchLogs.length > 1 || (watchLogs.length === 1 && watchLogs[0]?.isRewatch)) && (
               <div className="pt-2 border-t border-[var(--bp-glass-border)]">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-2">
                   Viewing History ({watchLogs.length} Logs)
@@ -132,7 +153,11 @@ export default function MovieReviewSection({ movieId, movieTitle, movieData }: M
             movieId={movieId}
             movieTitle={movieTitle}
             movieData={movieData}
-            onClose={() => setIsModalOpen(false)}
+            defaultRewatch={rewatchMode}
+            onClose={() => {
+              setIsModalOpen(false);
+              setRewatchMode(false);
+            }}
           />
         )}
       </AnimatePresence>

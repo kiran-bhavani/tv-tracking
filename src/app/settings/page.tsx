@@ -22,6 +22,7 @@ import { parseLibraryImport } from '@/lib/importers';
 import { getMediaKey, dedupeWatchedEpisodes } from '@/lib/utils';
 import { searchMulti } from '@/lib/tmdb-client';
 import AccessibleModal from '@/components/ui/AccessibleModal';
+import { applyThemePreference } from '@/lib/theme';
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function Toast({ message, type, onDismiss }: { message: string; type: 'success' | 'error'; onDismiss: () => void }) {
@@ -75,34 +76,33 @@ function SettingRow({
   disabled?: boolean;
 }) {
   const isClickable = !!onClick && !disabled;
+  const RowTag = isClickable ? 'button' : 'div';
   return (
-    <div
-      role={isClickable ? 'button' : undefined}
-      tabIndex={isClickable ? 0 : undefined}
+    <RowTag
+      {...(isClickable ? { type: 'button' as const, disabled } : {})}
       onClick={!disabled ? onClick : undefined}
-      onKeyDown={isClickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(); } } : undefined}
       className={`w-full flex items-center gap-4 px-4 py-3.5 transition-colors text-left group select-none
         ${isClickable ? (destructive ? 'hover:bg-[var(--md-sys-color-error-container)] active:opacity-80 cursor-pointer' : 'hover:bg-[var(--md-sys-color-surface-container-high)] active:opacity-80 cursor-pointer') : 'cursor-default'}
         ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
       `}
     >
       <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${iconBg}`}>
-        <span className="material-symbols-rounded text-[20px] text-inherit">{icon}</span>
+        <span className="material-symbols-rounded text-[20px] text-inherit" aria-hidden="true">{icon}</span>
       </div>
       <div className="flex-1 min-w-0">
         <p className={`text-[14px] font-medium leading-tight ${destructive ? 'text-[var(--md-sys-color-error)]' : 'text-[var(--md-sys-color-on-surface)]'}`}>
           {label}
         </p>
         {subtitle && (
-          <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-0.5 truncate">{subtitle}</p>
+          <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-0.5 leading-snug">{subtitle}</p>
         )}
       </div>
       {rightSlot ?? (isClickable && !destructive && (
-        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)] group-hover:text-[var(--md-sys-color-on-surface)] transition-colors flex-shrink-0">
+        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)] group-hover:text-[var(--md-sys-color-on-surface)] transition-colors flex-shrink-0" aria-hidden="true">
           chevron_right
         </span>
       ))}
-    </div>
+    </RowTag>
   );
 }
 
@@ -145,8 +145,8 @@ function Toggle({
         <span className="material-symbols-rounded w-3 h-3 animate-spin text-[var(--md-sys-color-on-surface)] mx-auto text-[12px]">sync</span>
       ) : (
         <span
-          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform
-            ${enabled ? 'translate-x-6' : 'translate-x-1'}`}
+          className={`inline-block h-5 w-5 transform rounded-full shadow transition-transform
+            ${enabled ? 'translate-x-6 bg-white' : 'translate-x-1 bg-[var(--md-sys-color-on-surface-variant)]'}`}
         />
       )}
     </button>
@@ -246,17 +246,7 @@ function PasswordModal({ error, deleting, onConfirm, onCancel }: {
 }
 
 function applyColorSchemePreference(pref: ThemePreference) {
-  if (typeof document === 'undefined') return;
-  try {
-    window.localStorage.setItem('bingepulse-color-scheme', pref);
-  } catch {
-    // ignore storage failures
-  }
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  const contentValue = pref === 'system' ? 'light dark' : pref;
-  if (meta) {
-    meta.setAttribute('content', contentValue);
-  }
+  applyThemePreference(pref);
 }
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
@@ -507,7 +497,7 @@ export default function SettingsPage() {
         <h1 className="font-display text-[22px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">Settings</h1>
       </header>
 
-      <div className="px-4 pt-4 max-w-lg mx-auto space-y-6">
+      <div className="px-4 pt-4 pb-36 md:pb-12 max-w-2xl mx-auto space-y-6">
 
         {/* ── Profile / Sync Card ────────────────────────────── */}
         {user ? (
@@ -656,7 +646,7 @@ export default function SettingsPage() {
               icon="install_mobile"
               iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Install App"
-              subtitle={isInstallable ? "Add to home screen for native experience" : "Tap Share > Add to Home Screen on iOS"}
+              subtitle={isInstallable ? "Add to home screen for a native app experience" : "Use your browser menu to install (or Share > Add to Home Screen on iOS)"}
               onClick={handleInstallClick}
               rightSlot={<span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)]">open_in_new</span>}
             />
@@ -674,7 +664,7 @@ export default function SettingsPage() {
               <div className="relative">
                 <select
                   id="settings-watch-region"
-                  className="w-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-md)] px-3 py-2.5 text-[14px] text-[var(--md-sys-color-on-surface)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)] outline-none appearance-none"
+                  className="w-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-md)] px-3 py-2.5 text-[14px] text-[var(--md-sys-color-on-surface)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)] outline-none"
                   value={countryCode}
                   onChange={(e) => {
                     setRegionPreferences(e.target.value, language, timezone, true);
@@ -694,7 +684,6 @@ export default function SettingsPage() {
                   <option value="ES">Spain</option>
                   <option value="IT">Italy</option>
                 </select>
-                <span className="material-symbols-rounded absolute right-3 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] pointer-events-none">expand_more</span>
               </div>
               <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1">Updates &ldquo;Where to Watch&rdquo; providers</p>
             </div>
@@ -706,7 +695,7 @@ export default function SettingsPage() {
               <div className="relative">
                 <select
                   id="settings-language"
-                  className="w-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-md)] px-3 py-2.5 text-[14px] text-[var(--md-sys-color-on-surface)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)] outline-none appearance-none"
+                  className="w-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-md)] px-3 py-2.5 text-[14px] text-[var(--md-sys-color-on-surface)] focus:ring-2 focus:ring-[var(--md-sys-color-primary)] outline-none"
                   value={language}
                   onChange={(e) => {
                     setRegionPreferences(countryCode, e.target.value, timezone, isRegionOverridden);
@@ -723,7 +712,6 @@ export default function SettingsPage() {
                   <option value="hi-IN">Hindi</option>
                   <option value="ja-JP">日本語</option>
                 </select>
-                <span className="material-symbols-rounded absolute right-3 top-1/2 -translate-y-1/2 text-[var(--md-sys-color-on-surface-variant)] pointer-events-none">expand_more</span>
               </div>
               <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1">Updates release date formats</p>
             </div>

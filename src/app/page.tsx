@@ -19,6 +19,7 @@ import {
   dedupeWatchedEpisodes,
   getImageUrl,
   getMediaKey,
+  isWatchedNonSkipped,
 } from '@/lib/utils';
 
 const STATUS_OPTIONS = [
@@ -101,11 +102,14 @@ export default function WatchlistPage() {
   });
 
   const rawFinished = allTvShows.filter((show) => {
+    const status = libraryStatuses[getMediaKey(show.id, 'tv')];
+    if (status === 'on_hold' || status === 'dropped') return false;
     const w = dedupeWatchedEpisodes(watchedEpisodes[show.id]);
     const next = computeNextEpisode(show.seasons, w);
+    const watchedCount = w.filter(isWatchedNonSkipped).length;
     return (
       next.isCaughtUp ||
-      Boolean(show.number_of_episodes && show.number_of_episodes > 0 && w.length >= show.number_of_episodes)
+      Boolean(show.number_of_episodes && show.number_of_episodes > 0 && watchedCount >= show.number_of_episodes)
     );
   });
 
@@ -140,8 +144,6 @@ export default function WatchlistPage() {
   };
 
   const hasNonDefaultFilters = statusFilter !== 'active' || sortMode !== 'default';
-  const showFloatingHeroHeader =
-    mounted && statusFilter === 'active' && activeShows.length > 0 && !scrolledPastHero;
   const statusCountLabel =
     statusFilter === 'active'
       ? 'Watching'
@@ -157,95 +159,30 @@ export default function WatchlistPage() {
 
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
-      {/* Adaptive Top Bar: floats transparently over Cinema Stage when hero is active, otherwise glass scrim */}
-      <header
-        className={`${
-          showFloatingHeroHeader
-            ? 'fixed top-0 inset-x-0 md:left-[88px] xl:left-[220px] z-40 bg-gradient-to-b from-[#050507]/80 via-[#050507]/40 to-transparent'
-            : 'sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)]'
-        } pt-[env(safe-area-inset-top)] transition-colors`}
-      >
+      <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] transition-colors">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h1
-              className={`font-display text-xl sm:text-2xl font-bold tracking-tight truncate ${
-                showFloatingHeroHeader ? 'text-white' : 'text-[var(--md-sys-color-on-surface)]'
-              }`}
-            >
+            <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight truncate text-[var(--md-sys-color-on-surface)]">
               Shows
             </h1>
             {mounted && (
-              <span
-                className={`whitespace-nowrap font-mono-tech text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                  showFloatingHeroHeader
-                    ? 'bg-black/55 backdrop-blur-md text-[#38BDF8] border-white/20'
-                    : 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/25'
-                }`}
-              >
+              <span className="whitespace-nowrap font-mono-tech text-[11px] font-bold px-2.5 py-0.5 rounded-full border bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/25">
                 {activeShows.length} {statusCountLabel}
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              data-focusable="true"
-              onClick={() => {
-                triggerHaptic('light');
-                window.dispatchEvent(new CustomEvent('bp:open-search'));
-              }}
-              aria-label="Quick Search"
-              className={`hidden md:flex items-center gap-1.5 h-10 px-3.5 rounded-full text-xs font-medium border transition-colors ${
-                showFloatingHeroHeader
-                  ? 'bg-black/45 hover:bg-black/65 backdrop-blur-md border-white/15 text-white/90'
-                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
-              }`}
-            >
-              <span className="material-symbols-rounded text-[18px]">search</span>
-              <span>Search...</span>
-            </button>
-
-            <Link
-              href="/community"
-              data-focusable="true"
-              aria-label="Community"
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-colors md:hidden ${
-                showFloatingHeroHeader
-                  ? 'bg-black/45 backdrop-blur-md border-white/15 text-white'
-                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
-              }`}
-            >
-              <span className="material-symbols-rounded text-[18px]">forum</span>
-            </Link>
-
             <Link
               href="/notifications"
               data-focusable="true"
-              aria-label="Notifications"
-              className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-colors md:hidden ${
-                showFloatingHeroHeader
-                  ? 'bg-black/45 backdrop-blur-md border-white/15 text-white'
-                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
-              }`}
+              aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+              className="relative w-10 h-10 rounded-full flex items-center justify-center border transition-colors md:hidden bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]"
             >
-              <span className="material-symbols-rounded text-[18px]">notifications</span>
+              <span className="material-symbols-rounded text-[19px]" aria-hidden="true">notifications</span>
               {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)]" />
+                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)]" />
               )}
-            </Link>
-
-            <Link
-              href="/settings"
-              data-focusable="true"
-              aria-label="Settings"
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-colors md:hidden ${
-                showFloatingHeroHeader
-                  ? 'bg-black/45 backdrop-blur-md border-white/15 text-white'
-                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
-              }`}
-            >
-              <span className="material-symbols-rounded text-[18px]">settings</span>
             </Link>
 
             <button
@@ -256,13 +193,9 @@ export default function WatchlistPage() {
                 setFilterSheetOpen(true);
               }}
               aria-label="Filter & View options"
-              className={`relative h-10 px-3 rounded-full flex items-center gap-1.5 border text-xs font-semibold transition-colors ${
-                showFloatingHeroHeader
-                  ? 'bg-black/45 hover:bg-black/65 backdrop-blur-md border-white/15 text-white'
-                  : 'bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)]'
-              }`}
+              className="relative h-10 px-3 rounded-full flex items-center gap-1.5 border text-xs font-semibold transition-colors bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)]"
             >
-              <span className="material-symbols-rounded text-[18px]">tune</span>
+              <span className="material-symbols-rounded text-[18px]" aria-hidden="true">tune</span>
               <span className="hidden sm:inline">Filter</span>
               {hasNonDefaultFilters && (
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--md-sys-color-primary)]" />
@@ -271,6 +204,35 @@ export default function WatchlistPage() {
           </div>
         </div>
       </header>
+
+      {mounted && (
+        <div className="max-w-7xl mx-auto px-4 pt-3 flex items-center gap-2 overflow-x-auto hide-scrollbar">
+          {(
+            [
+              { id: 'active', label: 'Watching' },
+              { id: 'plan_to_watch', label: 'Plan to Watch' },
+              { id: 'on_hold', label: 'On Hold' },
+              { id: 'dropped', label: 'Dropped' },
+              { id: 'completed', label: 'Completed' },
+              { id: 'all', label: 'All Shows' },
+            ] as const
+          ).map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => setStatusFilter(chip.id)}
+              aria-pressed={statusFilter === chip.id}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+                statusFilter === chip.id
+                  ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-sm'
+                  : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--bp-glass-border)] hover:text-[var(--md-sys-color-on-surface)]'
+              }`}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {mounted && statusFilter === 'active' && (
         <UpNextDeck onActiveHeroChange={setActiveHeroId} />
@@ -475,6 +437,10 @@ export default function WatchlistPage() {
                                     onClick={(e) => {
                                       e.preventDefault();
                                       removeFromWatchlist(show.id, 'tv');
+                                      showAppToast(`Removed ${show.name} from watchlist`, 'info', false, {
+                                        label: 'Undo',
+                                        onClick: () => useStore.getState().addToWatchlist(show),
+                                      });
                                     }}
                                     aria-label={`Remove ${show.name} from watchlist`}
                                     title="Remove from watchlist"
@@ -524,7 +490,10 @@ export default function WatchlistPage() {
                   {statusFilter !== 'active' && (
                     <button
                       type="button"
-                      onClick={() => setStatusFilter('active')}
+                      onClick={() => {
+                        setStatusFilter('active');
+                        setSortMode('default');
+                      }}
                       className="px-5 py-2.5 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-sm font-semibold text-[var(--md-sys-color-on-surface)]"
                     >
                       Reset Filter

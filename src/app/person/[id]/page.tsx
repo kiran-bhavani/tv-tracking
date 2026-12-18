@@ -19,7 +19,14 @@ export default async function PersonDetailsPage({ params }: { params: Promise<{ 
   }
 
   const profileUrl = getImageUrl(person.profile_path, 'h632');
-  const credits = Array.isArray(person.combined_credits?.cast) ? person.combined_credits.cast : [];
+  const rawCredits = Array.isArray(person.combined_credits?.cast) ? person.combined_credits.cast : [];
+  const seenKeys = new Set<string>();
+  const credits = rawCredits.filter((c: any) => {
+    const key = `${c.media_type || 'tv'}-${c.id}`;
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    return true;
+  });
 
   const knownFor = credits
     .toSorted((a: any, b: any) => (b.vote_count || 0) - (a.vote_count || 0))

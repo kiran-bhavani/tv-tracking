@@ -121,10 +121,10 @@ export default function DiaryPage() {
   }, [entries, filter]);
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-36 md:pb-12">
       <TopNav title="Watch Diary" />
 
-      <div className="max-w-4xl mx-auto px-4 pt-5 flex flex-col gap-5">
+      <div className="max-w-5xl mx-auto px-4 pt-5 flex flex-col gap-5">
         {/* Filter Pills */}
         <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
           {(

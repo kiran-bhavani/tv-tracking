@@ -51,11 +51,11 @@ export default function OverviewText({
         setText(data.overview);
         setGeneratedSource(data.source as 'wikipedia' | 'ai');
       } else {
-        setText("Sorry, we couldn't find or generate an overview for this title.");
+        showAppToast("Couldn't generate an overview right now. Try again later.", 'error');
       }
     } catch (e) {
       console.error(e);
-      setText("Sorry, an error occurred while generating the overview.");
+      showAppToast('An error occurred while generating the overview.', 'error');
     } finally {
       setGenerating(false);
     }

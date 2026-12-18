@@ -66,12 +66,11 @@ export default function TriviaQuotesCard({ title, type, tagline }: TriviaQuotesC
         setTriviaHint('Sign in to generate AI behind-the-scenes trivia.');
         return;
       }
-      setHasRequested(true);
       const res = await generateTriviaAction(title, type, idToken);
       if (res.requiresAuth) {
-        setHasRequested(false);
         setTriviaHint('Sign in to generate AI behind-the-scenes trivia.');
       } else if (res.facts && res.facts.length > 0) {
+        setHasRequested(true);
         setTriviaList(res.facts);
       } else if (res.error) {
         setTriviaHint(res.error);

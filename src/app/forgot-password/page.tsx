@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { Tv, Loader2, ArrowLeft } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
+import Spinner from '@/components/ui/Spinner';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -41,8 +42,8 @@ export default function ForgotPasswordPage() {
     return (
       <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6">
         <div className="w-full max-w-sm mx-auto flex flex-col items-center text-center">
-          <div className="w-16 h-16 bg-[var(--md-sys-color-primary)] rounded-2xl flex items-center justify-center mb-6">
-            <Tv className="w-8 h-8 text-[var(--md-sys-color-on-primary)]" />
+          <div className="mb-6 shadow-lg shadow-[#F43F5E]/20 rounded-2xl overflow-hidden">
+            <BrandMark size={64} />
           </div>
           <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-4">Check Your Email</h1>
           <p className="text-[var(--md-sys-color-on-surface-variant)] mb-8">
@@ -62,15 +63,15 @@ export default function ForgotPasswordPage() {
         <div className="w-full flex justify-start mb-4">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => (window.history.length > 1 ? router.back() : router.push('/login'))}
             className="min-h-11 px-2 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors flex items-center gap-2 font-medium"
           >
-            <ArrowLeft className="w-4 h-4" /> Back
+            <span className="material-symbols-rounded text-[18px]" aria-hidden="true">arrow_back</span> Back
           </button>
         </div>
 
-        <div className="w-16 h-16 bg-[var(--md-sys-color-primary)] rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-[var(--md-sys-color-primary)]/20">
-          <Tv className="w-8 h-8 text-[var(--md-sys-color-on-primary)]" />
+        <div className="mb-6 shadow-lg shadow-[#F43F5E]/20 rounded-2xl overflow-hidden">
+          <BrandMark size={64} />
         </div>
         <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-2">Reset Password</h1>
         <p className="text-[var(--md-sys-color-on-surface-variant)] text-center mb-8">
@@ -108,7 +109,7 @@ export default function ForgotPasswordPage() {
             disabled={loading || !email}
             className="w-full min-h-12 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold rounded-xl py-3 mt-4 flex items-center justify-center disabled:opacity-50 hover:opacity-90 transition-colors shadow-lg shadow-[var(--md-sys-color-primary)]/20"
           >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Send Reset Link'}
+            {loading ? <Spinner className="w-5 h-5" /> : 'Send Reset Link'}
           </button>
         </form>
       </div>

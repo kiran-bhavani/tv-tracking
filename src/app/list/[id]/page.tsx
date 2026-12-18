@@ -4,7 +4,7 @@ import { use, useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import TopNav from '@/components/TopNav';
-import { Loader2, Share2, Trophy } from 'lucide-react';
+import Spinner from '@/components/ui/Spinner';
 import { getMovieDetails, getShowDetails } from '@/lib/tmdb-client';
 import { normalizeCustomListItems, useStore } from '@/store/useStore';
 import { showAppToast } from '@/components/ui/ToastProvider';
@@ -100,7 +100,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
+        <Spinner className="w-8 h-8" />
       </div>
     );
   }
@@ -130,7 +130,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
             <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)]">{listData.name}</h1>
             {listData.isRanked && (
               <span className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
-                <Trophy className="w-3.5 h-3.5" /> Ranked
+                <span className="material-symbols-rounded text-[15px]" aria-hidden="true">emoji_events</span> Ranked
               </span>
             )}
           </motion.div>
@@ -178,14 +178,14 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
                 onClick={handleShare}
                 className="flex items-center gap-2 px-4 py-2 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-sm font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
               >
-                <Share2 className="w-4 h-4" />
+                <span className="material-symbols-rounded text-[16px]" aria-hidden="true">share</span>
                 {copied ? 'Copied!' : 'Share'}
               </button>
             </div>
           </motion.div>
         </div>
 
-        <div className="p-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 mt-4">
+        <div className="p-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 mt-4">
           {shows.length === 0 ? (
             <div className="col-span-full text-center text-[var(--md-sys-color-on-surface-variant)] py-10">
               This list is empty.

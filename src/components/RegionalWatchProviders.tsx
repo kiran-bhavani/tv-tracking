@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { useStore } from '@/store/useStore';
 import { getLocalWatchProviders } from '@/lib/tmdb-client';
 
+const EMPTY_PROVIDERS: number[] = [];
+
 export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }) {
   const countryCode = useStore((state) => state.countryCode);
-  const myProviders = useStore((state) => state.myProviders || []);
+  const myProviders = useStore((state) => state.myProviders ?? EMPTY_PROVIDERS);
   const setMyProviders = useStore((state) => state.setMyProviders);
   const [providers, setProviders] = useState<{ provider_name: string; provider_id: number; logo_path: string }[]>([]);
   const [editing, setEditing] = useState(false);

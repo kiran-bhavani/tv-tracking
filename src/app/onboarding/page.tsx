@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
+import { auth } from '@/lib/firebase';
 import { getPopularShows, getShowDetails } from '@/lib/tmdb-client';
 import { getImageUrl } from '@/lib/utils';
 import Image from 'next/image';
@@ -50,6 +52,7 @@ const slideVariants = {
 };
 
 export default function OnboardingPage() {
+  const router = useRouter();
   const { user, completeOnboarding } = useAuth();
 
   const [step, setStep] = useState(1);
@@ -195,10 +198,24 @@ export default function OnboardingPage() {
         <div className="absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-[#FB7185]/10 blur-[100px]" />
       </div>
 
-      <div className="relative z-10 max-w-2xl mx-auto w-full px-6 pt-12 pb-4">
-        <div className="flex items-center gap-2.5 mb-8">
-          <BrandMark size={32} className="shadow-lg shadow-[#F43F5E]/20" />
-          <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] tracking-tight">BingePulse</span>
+      <div className="relative z-10 max-w-2xl mx-auto w-full px-6 pt-safe pb-4">
+        <div className="flex items-center justify-between gap-2.5 mb-8">
+          <div className="flex items-center gap-2.5">
+            <BrandMark size={32} className="shadow-lg shadow-[#F43F5E]/20" />
+            <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] tracking-tight">BingePulse</span>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await auth.signOut();
+                router.push('/login');
+              } catch {}
+            }}
+            className="text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] px-3 py-1.5 rounded-full bg-[var(--bp-glass-pill)] border border-[var(--bp-glass-border)] transition-colors"
+          >
+            Switch Account
+          </button>
         </div>
 
         <div className="flex items-center gap-3 mb-2">
@@ -260,7 +277,7 @@ export default function OnboardingPage() {
                 <p className="text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest mb-3 block">
                   Choose Avatar
                 </p>
-                <div className="grid grid-cols-6 gap-3">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
                   {AVATARS.map((av) => (
                     <button
                       type="button"

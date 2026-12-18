@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useStore, findWatchlistItem } from '@/store/useStore';
-import { dedupeWatchedEpisodes, getLocalIsoDate } from '@/lib/utils';
+import { dedupeWatchedEpisodes, getLocalIsoDate, isWatchedNonSkipped } from '@/lib/utils';
 
 interface DiaryEntry {
   key: string;
@@ -30,7 +30,7 @@ export default function WatchDiaryAndHeatmap() {
     Object.entries(watchedEpisodes || {}).forEach(([idStr, rawEps]) => {
       const showId = Number(idStr);
       const show = findWatchlistItem(watchlist, showId, 'tv');
-      const eps = dedupeWatchedEpisodes(rawEps);
+      const eps = dedupeWatchedEpisodes(rawEps).filter(isWatchedNonSkipped);
       for (const ep of eps) {
         if (!ep.watchedAt) continue;
         const ts = Date.parse(ep.watchedAt);
@@ -118,10 +118,10 @@ export default function WatchDiaryAndHeatmap() {
   return (
     <div className="px-4 py-4 space-y-6">
       {/* 12-Week Binge Streak Heatmap */}
-      <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/40 rounded-[var(--radius-xl)] p-4 shadow-sm">
+      <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/40 rounded-xl p-4 shadow-sm max-w-xl">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-bold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5">
-            <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]">
+            <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]" aria-hidden="true">
               local_fire_department
             </span>
             12-Week Activity Heatmap
@@ -131,7 +131,7 @@ export default function WatchDiaryAndHeatmap() {
           </span>
         </div>
 
-        <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1">
+        <div className="grid grid-flow-col grid-rows-7 gap-1.5 w-fit max-w-full overflow-x-auto pb-1">
           {cells.map((cell) => {
             const intensity =
               cell.count === 0
@@ -154,10 +154,19 @@ export default function WatchDiaryAndHeatmap() {
 
       {/* Watch Diary Timeline */}
       <div>
-        <h3 className="text-base font-bold text-[var(--md-sys-color-on-surface)] mb-3 flex items-center gap-1.5">
-          <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]">history</span>
-          Recent Watch Diary
-        </h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-base font-bold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5">
+            <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]" aria-hidden="true">history</span>
+            Recent Watch Diary
+          </h3>
+          <Link
+            href="/diary"
+            className="text-xs font-bold text-[var(--md-sys-color-primary)] hover:underline flex items-center gap-1"
+          >
+            <span>Full Watch Diary</span>
+            <span className="material-symbols-rounded text-[15px]" aria-hidden="true">arrow_forward</span>
+          </Link>
+        </div>
         <div className="space-y-2">
           {diary.map((entry) => (
             <Link

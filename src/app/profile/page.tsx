@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import TopNav from '@/components/TopNav';
 import { useStore, findWatchlistItem, normalizeCustomListItems } from '@/store/useStore';
-import { dedupeWatchedEpisodes } from '@/lib/utils';
+import { dedupeWatchedEpisodes, isWatchedNonSkipped } from '@/lib/utils';
 import { Edit3, Share, CheckCircle2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -126,7 +126,7 @@ export default function ProfilePage() {
 
   Object.entries(watchedEpisodes).forEach(([idStr, epList]) => {
     const showId = Number(idStr);
-    const validEps = dedupeWatchedEpisodes(epList);
+    const validEps = dedupeWatchedEpisodes(epList).filter(isWatchedNonSkipped);
     if (validEps.length === 0) return;
 
     totalEpisodes += validEps.length;
@@ -208,17 +208,17 @@ export default function ProfilePage() {
               </Link>
             )}
             <Link
-              href="/notifications"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
+              href="/diary"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-semibold transition-colors"
             >
-              <span className="material-symbols-rounded text-[16px]">notifications</span>
-              <span>Notifications</span>
+              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">history_edu</span>
+              <span>Watch Diary</span>
             </Link>
             <Link
               href="/settings"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
+              className="md:hidden inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
             >
-              <span className="material-symbols-rounded text-[16px]">settings</span>
+              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">settings</span>
               <span>Settings</span>
             </Link>
           </div>
@@ -239,19 +239,19 @@ export default function ProfilePage() {
             </h3>
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
-                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{months}</span>
+                <span className="font-sans text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{months}</span>
                 <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
                   Months
                 </span>
               </div>
               <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
-                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{days}</span>
+                <span className="font-sans text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{days}</span>
                 <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
                   Days
                 </span>
               </div>
               <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
-                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-primary)] tabular-nums">{hours}</span>
+                <span className="font-sans text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-primary)] tabular-nums">{hours}</span>
                 <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
                   Hours
                 </span>
@@ -272,7 +272,7 @@ export default function ProfilePage() {
                 </span>
               </div>
               <div>
-                <div className="font-display text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalEpisodes}</div>
+                <div className="font-sans text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalEpisodes}</div>
                 <div className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
                   Episodes Watched
                 </div>
@@ -286,7 +286,7 @@ export default function ProfilePage() {
                 </span>
               </div>
               <div>
-                <div className="font-display text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalMovies}</div>
+                <div className="font-sans text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalMovies}</div>
                 <div className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
                   Movies Watched
                 </div>

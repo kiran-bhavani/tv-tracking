@@ -1,7 +1,7 @@
 "use client";
 
 import { useStore } from '@/store/useStore';
-import { dedupeWatchedEpisodes } from '@/lib/utils';
+import { dedupeWatchedEpisodes, isWatchedNonSkipped } from '@/lib/utils';
 import { Film, Tv, Edit3, Crown, Sparkles } from 'lucide-react';
 
 export default function AchievementBadges() {
@@ -13,7 +13,7 @@ export default function AchievementBadges() {
   let totalWatchedEpisodesCount = 0;
 
   Object.values(watchedEpisodes).forEach((epList) => {
-    totalWatchedEpisodesCount += dedupeWatchedEpisodes(epList).length;
+    totalWatchedEpisodesCount += dedupeWatchedEpisodes(epList).filter(isWatchedNonSkipped).length;
   });
 
   const watchedMovieIds = Object.keys(watchedMovies || {}).map(Number);

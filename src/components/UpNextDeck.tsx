@@ -190,9 +190,9 @@ export default function UpNextDeck({
   const epCode = `S${String(heroItem.season).padStart(2, '0')} · E${String(heroItem.episode).padStart(2, '0')}`;
 
   return (
-    <section className="relative w-full">
-      {/* Full-Bleed Cinema Stage Hero */}
-      <div className="relative overflow-hidden min-h-[370px] sm:min-h-[430px] flex items-end border-b border-[var(--bp-glass-border)]">
+    <section className="relative w-full max-w-7xl mx-auto px-4 pt-4">
+      {/* Framed Cinema Stage Hero */}
+      <div className="relative overflow-hidden min-h-[340px] sm:min-h-[400px] flex items-end rounded-2xl bg-[#050507] border border-[var(--bp-glass-border)] shadow-xl">
         <AnimatePresence mode="wait">
           <motion.div
             key={`${heroItem.show.id}-${stageImage || 'none'}`}
@@ -215,7 +215,7 @@ export default function UpNextDeck({
 
         {/* Cinematic Gradient Vignette + Subtle Film Grain */}
         <div className="absolute inset-0 cinema-grain pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[#050507]/65 to-[#050507]/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/70 to-[#050507]/35" />
         <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#050507]/90 via-[#050507]/45 to-transparent" />
 
         {/* Stage Content */}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useStore, findWatchlistItem, MediaType } from '@/store/useStore';
-import { dedupeWatchedEpisodes } from '@/lib/utils';
+import { dedupeWatchedEpisodes, isWatchedNonSkipped } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { showAppToast } from '@/components/ui/ToastProvider';
+import AccessibleModal from '@/components/ui/AccessibleModal';
 
 export default function ShowProgress({
   showId,
@@ -19,6 +20,7 @@ export default function ShowProgress({
   const [mounted, setMounted] = useState(false);
   const [nowMs, setNowMs] = useState(0);
   const [showRuns, setShowRuns] = useState(false);
+  const [confirmRewatchOpen, setConfirmRewatchOpen] = useState(false);
   const watchlist = useStore((state) => state.watchlist);
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
   const watchedMovies = useStore((state) => state.watchedMovies);
@@ -37,17 +39,19 @@ export default function ShowProgress({
   const isInWatchlist = Boolean(watchlistItem);
   if (!isInWatchlist) return null;
 
+  const allResolved = dedupeWatchedEpisodes(watchedEpisodes[showId]);
   const totalWatched =
     mediaType === 'movie'
       ? watchedMovies[showId]
         ? 1
         : 0
-      : dedupeWatchedEpisodes(watchedEpisodes[showId]).length;
+      : allResolved.filter(isWatchedNonSkipped).length;
+  const totalResolved = mediaType === 'movie' ? totalWatched : allResolved.length;
 
   const progressPercent =
-    totalEpisodes > 0 ? Math.min(100, Math.round((totalWatched / totalEpisodes) * 100)) : 0;
+    totalEpisodes > 0 ? Math.min(100, Math.round((totalResolved / totalEpisodes) * 100)) : 0;
 
-  const remainingEpisodes = Math.max(0, totalEpisodes - totalWatched);
+  const remainingEpisodes = Math.max(0, totalEpisodes - totalResolved);
   const remainingMins = remainingEpisodes * (watchlistItem?.runtime || 45);
   const remHours = Math.floor(remainingMins / 60);
   const remLabel =
@@ -77,7 +81,8 @@ export default function ShowProgress({
     }
   }
 
-  const handleStartRewatch = () => {
+  const handleConfirmRewatch = () => {
+    setConfirmRewatchOpen(false);
     startShowRewatch(showId);
     showAppToast(`Started Rewatch #${rewatchPass + 1}! Previous watch run archived.`, 'success');
   };
@@ -122,13 +127,46 @@ export default function ShowProgress({
       {isFinishedTv && (
         <button
           type="button"
-          onClick={handleStartRewatch}
+          onClick={() => setConfirmRewatchOpen(true)}
           className="w-full mt-2 py-2 px-3 rounded-xl bg-[var(--md-sys-color-surface-container-high)] hover:bg-[var(--md-sys-color-primary-container)]/40 border border-[var(--md-sys-color-outline-variant)]/50 text-xs font-bold text-[var(--md-sys-color-on-surface)] flex items-center justify-center gap-1.5 transition-colors"
         >
-          <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary)]">replay</span>
+          <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary)]" aria-hidden="true">replay</span>
           Start Rewatch #{rewatchPass + 1}
         </button>
       )}
+
+      <AccessibleModal
+        open={confirmRewatchOpen}
+        onClose={() => setConfirmRewatchOpen(false)}
+        labelledBy={`confirm-rewatch-${showId}`}
+        variant="dialog"
+        className="!max-w-sm"
+      >
+        <div className="p-6">
+          <h3 id={`confirm-rewatch-${showId}`} className="font-display text-lg font-bold text-[var(--md-sys-color-on-surface)] mb-2">
+            Start Rewatch #{rewatchPass + 1}?
+          </h3>
+          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] leading-relaxed mb-5">
+            Your current completed watch run will be archived in Watch Runs, and episodes will reset to unwatched for your new pass.
+          </p>
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              onClick={() => setConfirmRewatchOpen(false)}
+              className="flex-1 py-2.5 rounded-xl bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] text-xs font-bold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmRewatch}
+              className="flex-1 py-2.5 rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold"
+            >
+              Start Rewatch
+            </button>
+          </div>
+        </div>
+      </AccessibleModal>
 
       {pastRuns.length > 0 && (
         <div className="pt-1">

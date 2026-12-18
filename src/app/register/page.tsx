@@ -51,7 +51,7 @@ export default function RegisterPage() {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      router.push('/profile');
+      router.push('/');
     } catch (err: any) {
       if (err.code === 'auth/account-exists-with-different-credential') {
         setError('An account already exists with this email. Please log in instead.');
@@ -86,6 +86,15 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6 py-12">
       <div className="w-full max-w-sm mx-auto flex flex-col items-center">
+        <div className="w-full flex justify-start mb-4">
+          <Link
+            href="/"
+            className="min-h-10 px-3 py-1.5 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] inline-flex items-center gap-1.5 transition-colors"
+          >
+            <span className="material-symbols-rounded text-[16px]" aria-hidden="true">arrow_back</span>
+            Continue as Guest
+          </Link>
+        </div>
         <div className="mb-6 shadow-lg shadow-[#F43F5E]/20 rounded-2xl overflow-hidden">
           <BrandMark size={64} />
         </div>

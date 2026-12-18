@@ -4,6 +4,7 @@ import { useStore, WatchlistShow, findWatchlistItem, LibraryStatus } from '@/sto
 import { getMediaKey } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { showAppToast } from '@/components/ui/ToastProvider';
 
 const STATUS_OPTIONS: Array<{ value: LibraryStatus; label: string }> = [
   { value: 'watching', label: 'Watching' },
@@ -46,6 +47,10 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
     if (isInWatchlist) {
       setStatusMenuOpen(false);
       removeFromWatchlist(show.id, show.type);
+      showAppToast(`Removed ${show.name} from watchlist`, 'info', false, {
+        label: 'Undo',
+        onClick: () => addToWatchlist(show),
+      });
     } else {
       addToWatchlist(show);
     }
@@ -113,7 +118,7 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
                 className="fixed inset-0 z-40"
                 onClick={() => setStatusMenuOpen(false)}
               />
-              <div className="absolute right-0 mt-2 w-44 rounded-2xl glass-panel border border-[var(--bp-glass-border)] shadow-2xl p-1.5 z-50">
+              <div className="absolute right-0 mt-2 w-44 rounded-2xl bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--bp-glass-border)] shadow-2xl p-1.5 z-50">
                 {STATUS_OPTIONS.map((opt) => {
                   const active = opt.value === currentStatus;
                   return (

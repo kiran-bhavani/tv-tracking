@@ -72,6 +72,7 @@ export async function fetchTvmazeEpisode(showName: string, season: number, episo
     if (!show || !show.id) return null;
     
     const res = await fetch(`https://api.tvmaze.com/shows/${show.id}/episodebynumber?season=${season}&number=${episode}`, {
+      signal: AbortSignal.timeout(6000),
       next: { revalidate: 86400 }
     });
     if (!res.ok) return null;

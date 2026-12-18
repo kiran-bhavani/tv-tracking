@@ -54,16 +54,16 @@ export default function DiscoverClient({
     <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
       <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)] shrink-0">
             Discover
           </h1>
 
-          <div className="bg-[var(--bp-glass-pill)] p-1 rounded-full flex gap-1 border border-[var(--bp-glass-border)]">
+          <div className="hidden sm:flex bg-[var(--bp-glass-pill)] p-1 rounded-full gap-1 border border-[var(--bp-glass-border)]">
             <button
               type="button"
               data-focusable="true"
               onClick={() => setType('tv')}
-              className={`px-3 sm:px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-colors ${
+              className={`px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
                 !isMovie
                   ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
                   : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
@@ -75,7 +75,7 @@ export default function DiscoverClient({
               type="button"
               data-focusable="true"
               onClick={() => setType('movie')}
-              className={`px-3 sm:px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm transition-colors ${
+              className={`px-4 py-1.5 rounded-full font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors ${
                 isMovie
                   ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
                   : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
@@ -87,28 +87,12 @@ export default function DiscoverClient({
 
           <div className="flex items-center gap-1.5 md:hidden">
             <Link
-              href="/community"
-              data-focusable="true"
-              aria-label="Community"
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
-            >
-              <span className="material-symbols-rounded text-[18px]">forum</span>
-            </Link>
-            <Link
               href="/notifications"
               data-focusable="true"
               aria-label="Notifications"
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+              className="w-10 h-10 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
             >
-              <span className="material-symbols-rounded text-[18px]">notifications</span>
-            </Link>
-            <Link
-              href="/settings"
-              data-focusable="true"
-              aria-label="Settings"
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors"
-            >
-              <span className="material-symbols-rounded text-[18px]">settings</span>
+              <span className="material-symbols-rounded text-[19px]" aria-hidden="true">notifications</span>
             </Link>
           </div>
 
@@ -117,9 +101,37 @@ export default function DiscoverClient({
             data-focusable="true"
             className="hidden md:flex md:min-w-[220px] items-center gap-2.5 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] rounded-full py-2 px-4 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
           >
-            <span className="material-symbols-rounded text-[18px]">search</span>
+            <span className="material-symbols-rounded text-[18px]" aria-hidden="true">search</span>
             <span className="text-xs sm:text-sm">Search shows, movies...</span>
           </Link>
+        </div>
+
+        {/* Mobile Segmented Type Toggle */}
+        <div className="sm:hidden mt-2.5">
+          <div className="grid grid-cols-2 bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
+            <button
+              type="button"
+              onClick={() => setType('tv')}
+              className={`py-1.5 rounded-full font-semibold text-xs whitespace-nowrap transition-colors ${
+                !isMovie
+                  ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
+                  : 'text-[var(--md-sys-color-on-surface-variant)]'
+              }`}
+            >
+              TV Shows
+            </button>
+            <button
+              type="button"
+              onClick={() => setType('movie')}
+              className={`py-1.5 rounded-full font-semibold text-xs whitespace-nowrap transition-colors ${
+                isMovie
+                  ? 'bg-[var(--md-sys-color-primary)] text-white shadow-sm'
+                  : 'text-[var(--md-sys-color-on-surface-variant)]'
+              }`}
+            >
+              Movies
+            </button>
+          </div>
         </div>
       </header>
 
@@ -195,9 +207,9 @@ export default function DiscoverClient({
                 See all
               </Link>
             </div>
-            <div className="flex overflow-x-auto gap-3.5 px-4 pb-2 snap-x snap-mandatory hide-scrollbar">
-              {trending.slice(1, 11).map((item: any, idx: number) => (
-                <ShowCard key={item.id} show={{ ...item, media_type: activeType }} rank={idx + 2} />
+            <div className="flex overflow-x-auto gap-3.5 px-4 py-2 -my-2 snap-x snap-mandatory hide-scrollbar">
+              {trending.slice(0, 10).map((item: any, idx: number) => (
+                <ShowCard key={item.id} show={{ ...item, media_type: activeType }} rank={idx + 1} />
               ))}
             </div>
           </section>

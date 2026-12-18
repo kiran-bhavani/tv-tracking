@@ -7,7 +7,8 @@ import AccessibleModal from '@/components/ui/AccessibleModal';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { searchMulti } from '@/lib/tmdb-client';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useStore, ThemePreference } from '@/store/useStore';
+import { useStore } from '@/store/useStore';
+import { applyThemePreference } from '@/lib/theme';
 import {
   canonicalEpisodeId,
   computeNextEpisode,
@@ -57,14 +58,7 @@ export default function CommandPaletteModal({
   useEffect(() => {
     if (open) {
       const id = window.setTimeout(() => inputRef.current?.focus(), 40);
-      const cycleTvMode = () => {
-    const order = ['auto', 'standard', 'tv'] as const;
-    const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
-    setTvModePreference(next);
-    showAppToast(`TV Mode switched to ${next}`, 'success');
-  };
-
-  return () => window.clearTimeout(id);
+      return () => window.clearTimeout(id);
     }
     setQuery('');
     setResults([]);
@@ -89,14 +83,7 @@ export default function CommandPaletteModal({
       .finally(() => {
         if (active) setSearching(false);
       });
-    const cycleTvMode = () => {
-    const order = ['auto', 'standard', 'tv'] as const;
-    const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
-    setTvModePreference(next);
-    showAppToast(`TV Mode switched to ${next}`, 'success');
-  };
-
-  return () => {
+    return () => {
       active = false;
     };
   }, [debouncedQuery]);
@@ -126,14 +113,9 @@ export default function CommandPaletteModal({
   };
 
   const cycleTheme = () => {
-    const order: ThemePreference[] = ['dark', 'light', 'system'];
-    const next = order[(order.indexOf(themePreference) + 1) % order.length];
+    const next = themePreference === 'dark' ? 'light' : 'dark';
     setThemePreference(next);
-    try {
-      window.localStorage.setItem('bingepulse-color-scheme', next);
-    } catch {}
-    const meta = document.querySelector('meta[name="color-scheme"]');
-    if (meta) meta.setAttribute('content', next === 'system' ? 'light dark' : next);
+    applyThemePreference(next);
     showAppToast(`Theme switched to ${next}`, 'success');
   };
 
@@ -322,14 +304,7 @@ export default function CommandPaletteModal({
                   const title = item.title || item.name;
                   const path = isPerson ? `/person/${item.id}` : isMovie ? `/movie/${item.id}` : `/show/${item.id}`;
                   const isSelected = idx === selectedIndex;
-                  const cycleTvMode = () => {
-    const order = ['auto', 'standard', 'tv'] as const;
-    const next = order[(order.indexOf(tvModePreference) + 1) % order.length];
-    setTvModePreference(next);
-    showAppToast(`TV Mode switched to ${next}`, 'success');
-  };
-
-  return (
+                  return (
                     <button
                       key={`${item.media_type}_${item.id}`}
                       type="button"

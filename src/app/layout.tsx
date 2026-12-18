@@ -10,9 +10,9 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import TVFocusProvider from "@/components/TVFocusProvider";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: '--font-sans' });
-const syne = Syne({ subsets: ["latin"], weight: ["600", "700", "800"], variable: '--font-display' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: '--font-mono' });
+const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: '--font-jakarta' });
+const syne = Syne({ subsets: ["latin"], weight: ["600", "700", "800"], variable: '--font-syne' });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "600", "700"], variable: '--font-jetbrains' });
 
 export const viewport: Viewport = {
   themeColor: [

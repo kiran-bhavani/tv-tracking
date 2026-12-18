@@ -11,6 +11,7 @@ import { getImageUrl, getMediaKey } from '@/lib/utils';
 import { deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import AccessibleModal from '@/components/ui/AccessibleModal';
+import { showAppToast } from '@/components/ui/ToastProvider';
 
 interface ManageListModalProps {
   list: CustomList | null;
@@ -107,7 +108,6 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
 
   const [showsData, setShowsData] = useState<any[]>([]);
   const [loadingInitial, setLoadingInitial] = useState(!isCreateMode);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -211,7 +211,7 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
 
   const handleSave = () => {
     if (!name.trim()) {
-      setToast({ message: "List name cannot be empty", type: "error" });
+      showAppToast("List name cannot be empty", "error");
       return;
     }
 
@@ -297,7 +297,6 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
   return (
     <>
       <AnimatePresence>
-        {toast && <Toast key="toast" message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
         {showConfirmDelete && (
           <ConfirmModal
             key="confirmDelete"
@@ -480,57 +479,63 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 pb-6">
                   {showsData.map((show, idx) => {
                     const mediaType = show.media_type || (show.title ? 'movie' : 'tv');
+                    const itemTitle = show.name || show.title || 'Title';
                     return (
                       <motion.div
                         key={`${mediaType}_${show.id}`}
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: idx * 0.03 }}
-                        className="relative aspect-[2/3] rounded-xl overflow-hidden border border-border/50 group shadow-sm bg-[var(--md-sys-color-surface-container-highest)]"
+                        className="flex flex-col gap-1"
                       >
-                        <Image
-                          src={getImageUrl(show.poster_path, 'w342')}
-                          alt={show.name || show.title || 'Title'}
-                          fill
-                          sizes="120px"
-                          className="object-cover"
-                        />
-                        {isRanked && (
-                          <span className="absolute top-1.5 left-1.5 bg-black/80 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
-                            #{idx + 1}
-                          </span>
-                        )}
-                        <div className="absolute inset-0 bg-black/65 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-all flex flex-col items-center justify-center gap-2 backdrop-blur-[1px]">
-                          <div className="flex gap-1.5">
+                        <div className="relative aspect-[2/3] rounded-xl overflow-hidden border border-border/50 group shadow-sm bg-[var(--md-sys-color-surface-container-highest)]">
+                          <Image
+                            src={getImageUrl(show.poster_path, 'w342')}
+                            alt={itemTitle}
+                            fill
+                            sizes="120px"
+                            className="object-cover"
+                          />
+                          {isRanked && (
+                            <span className="absolute top-1.5 left-1.5 bg-black/80 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+                              #{idx + 1}
+                            </span>
+                          )}
+                          <div className="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/85 via-black/60 to-transparent sm:inset-0 sm:bg-black/65 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-all flex items-center justify-center gap-1.5 sm:flex-col sm:backdrop-blur-[1px]">
+                            <div className="flex gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleMoveItem(idx, -1)}
+                                disabled={idx === 0}
+                                aria-label={`Move ${itemTitle} earlier`}
+                                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 text-white flex items-center justify-center disabled:opacity-30 hover:bg-white/30"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleMoveItem(idx, 1)}
+                                disabled={idx === showsData.length - 1}
+                                aria-label={`Move ${itemTitle} later`}
+                                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 text-white flex items-center justify-center disabled:opacity-30 hover:bg-white/30"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                              </button>
+                            </div>
                             <button
                               type="button"
-                              onClick={() => handleMoveItem(idx, -1)}
-                              disabled={idx === 0}
-                              aria-label="Move earlier"
-                              className="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center disabled:opacity-30 hover:bg-white/25"
+                              onClick={() => handleRemoveItem(show.id, mediaType)}
+                              aria-label={`Remove ${itemTitle}`}
+                              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-rose-600/90 text-white flex items-center justify-center hover:bg-rose-600"
+                              title="Remove from list"
                             >
-                              <ArrowUp className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleMoveItem(idx, 1)}
-                              disabled={idx === showsData.length - 1}
-                              aria-label="Move later"
-                              className="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center disabled:opacity-30 hover:bg-white/25"
-                            >
-                              <ArrowDown className="w-4 h-4" />
+                              <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             </button>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveItem(show.id, mediaType)}
-                            aria-label="Remove from list"
-                            className="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
-                            title="Remove from list"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
                         </div>
+                        <p className="text-[11px] font-semibold text-[var(--md-sys-color-on-surface)] truncate px-0.5">
+                          {itemTitle}
+                        </p>
                       </motion.div>
                     );
                   })}

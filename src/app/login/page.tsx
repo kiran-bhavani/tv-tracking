@@ -92,6 +92,15 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6 py-12">
       <div className="w-full max-w-sm mx-auto flex flex-col items-center">
+        <div className="w-full flex justify-start mb-4">
+          <Link
+            href="/"
+            className="min-h-10 px-3 py-1.5 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-xs font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] inline-flex items-center gap-1.5 transition-colors"
+          >
+            <span className="material-symbols-rounded text-[16px]" aria-hidden="true">arrow_back</span>
+            Continue as Guest
+          </Link>
+        </div>
         <BrandMark size={64} className="mb-6 shadow-xl shadow-[#F43F5E]/20" />
         <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-8">
           {pendingLink ? 'Link Accounts' : 'Welcome Back'}

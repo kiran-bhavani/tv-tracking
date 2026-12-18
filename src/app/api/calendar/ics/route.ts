@@ -27,6 +27,9 @@ function toIcsDate(isoDate: string): string {
 
 export async function GET(request: NextRequest) {
   const token = process.env.TMDB_API_TOKEN || '';
+  if (!token) {
+    return NextResponse.json({ error: 'TMDB_API_TOKEN is not configured' }, { status: 503 });
+  }
   const origin = request.nextUrl.origin;
   const showsParam = request.nextUrl.searchParams.get('shows') || '';
   const alarmMinutes = Math.min(1440, Math.max(0, Number(request.nextUrl.searchParams.get('alarm') ?? 30) || 0));

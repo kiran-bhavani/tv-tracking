@@ -11,10 +11,10 @@ function isVisible(el: HTMLElement): boolean {
 }
 
 function getFocusableElements(scope: ParentNode): HTMLElement[] {
-  const marked = Array.from(scope.querySelectorAll<HTMLElement>('[data-focusable="true"]')).filter(isVisible);
-  if (marked.length > 0) return marked;
   return Array.from(
-    scope.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])')
+    scope.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [data-focusable="true"]'
+    )
   ).filter(isVisible);
 }
 

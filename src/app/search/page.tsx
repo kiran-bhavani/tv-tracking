@@ -131,9 +131,9 @@ function SearchContent() {
     : results;
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] pt-safe pb-32">
-      <div className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] px-4 py-3.5">
-        <div className="max-w-5xl mx-auto flex flex-col gap-3">
+    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
+      <div className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3.5">
+        <div className="max-w-7xl mx-auto flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -156,7 +156,7 @@ function SearchContent() {
                 placeholder="Search shows, movies, actors..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-full py-2.5 pl-11 pr-10 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] transition"
+                className="w-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-full py-2.5 pl-11 pr-10 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] transition [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button

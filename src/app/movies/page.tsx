@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
-import { getImageUrl } from '@/lib/utils';
+import { getImageUrl, getMediaKey } from '@/lib/utils';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
 import AccessibleModal from '@/components/ui/AccessibleModal';
 import SwipeableActionCard from '@/components/ui/SwipeableActionCard';
@@ -29,6 +29,7 @@ export default function MoviesWatchlistPage() {
 
   const watchlistMap = useStore((state) => state.watchlist);
   const watchedMovies = useStore((state) => state.watchedMovies);
+  const libraryStatuses = useStore((state) => state.libraryStatuses);
   const removeFromWatchlist = useStore((state) => state.removeFromWatchlist);
   const markMovieWatched = useStore((state) => state.markMovieWatched);
 
@@ -50,7 +51,11 @@ export default function MoviesWatchlistPage() {
   };
 
   const sortedMovies = allMovies.toSorted(sortFn);
-  const activeMovies = sortedMovies.filter((m) => !isMovieWatched(m.id));
+  const activeMovies = sortedMovies.filter((m) => {
+    if (isMovieWatched(m.id)) return false;
+    const st = libraryStatuses[getMediaKey(m.id, 'movie')];
+    return st !== 'on_hold' && st !== 'dropped';
+  });
   const finishedMovies = sortedMovies.filter((m) => isMovieWatched(m.id));
 
   const handleToggleWatched = (movie: (typeof allMovies)[0]) => {
@@ -112,7 +117,7 @@ export default function MoviesWatchlistPage() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {mounted && activeMovies.length > 0 && (
+            {mounted && (
               <button
                 type="button"
                 data-focusable="true"
@@ -124,50 +129,18 @@ export default function MoviesWatchlistPage() {
                 title="Pick a random movie to watch"
                 className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/35 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary)] hover:text-white transition-all active:scale-95"
               >
-                <span className="material-symbols-rounded text-[19px]">casino</span>
+                <span className="material-symbols-rounded text-[19px]" aria-hidden="true">casino</span>
               </button>
             )}
-
-            <Link
-              href="/community"
-              data-focusable="true"
-              aria-label="Community"
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors md:hidden"
-            >
-              <span className="material-symbols-rounded text-[18px]">forum</span>
-            </Link>
 
             <Link
               href="/notifications"
               data-focusable="true"
               aria-label="Notifications"
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors md:hidden"
+              className="w-10 h-10 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors md:hidden"
             >
-              <span className="material-symbols-rounded text-[18px]">notifications</span>
+              <span className="material-symbols-rounded text-[19px]" aria-hidden="true">notifications</span>
             </Link>
-
-            <Link
-              href="/settings"
-              data-focusable="true"
-              aria-label="Settings"
-              className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] transition-colors md:hidden"
-            >
-              <span className="material-symbols-rounded text-[18px]">settings</span>
-            </Link>
-
-            <button
-              type="button"
-              data-focusable="true"
-              onClick={() => {
-                triggerHaptic('light');
-                window.dispatchEvent(new CustomEvent('bp:open-search'));
-              }}
-              aria-label="Quick Search"
-              className="hidden sm:flex items-center gap-1.5 h-10 px-3 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-xs font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors"
-            >
-              <span className="material-symbols-rounded text-[18px]">search</span>
-              <span>Search...</span>
-            </button>
 
             <button
               type="button"
@@ -460,7 +433,13 @@ export default function MoviesWatchlistPage() {
                                   <button
                                     type="button"
                                     data-focusable="true"
-                                    onClick={() => removeFromWatchlist(show.id, 'movie')}
+                                    onClick={() => {
+                                      removeFromWatchlist(show.id, 'movie');
+                                      showAppToast(`Removed ${show.name} from watchlist`, 'info', false, {
+                                        label: 'Undo',
+                                        onClick: () => useStore.getState().addToWatchlist(show),
+                                      });
+                                    }}
                                     aria-label={`Remove ${show.name} from watchlist`}
                                     title="Remove from watchlist"
                                     className="hidden sm:flex w-10 h-10 bg-[var(--bp-glass-pill)] rounded-full justify-center items-center border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white hover:border-rose-500 transition-all"

@@ -37,6 +37,8 @@ export default function YouTubeTheaterModal({
   const [playlistVideos, setPlaylistVideos] = useState<any[]>([]);
   const [playerInstance, setPlayerInstance] = useState<any>(null);
   const [fetchingPlaylist, setFetchingPlaylist] = useState(Boolean(playlistId));
+  const [playlistError, setPlaylistError] = useState(false);
+  const [playlistRetryNonce, setPlaylistRetryNonce] = useState(0);
 
   const latestProgressRef = useRef<{ index: number; seconds: number }>({
     index: startPlaylistIndex,
@@ -70,15 +72,21 @@ export default function YouTubeTheaterModal({
     if (!playlistId) return;
     let mounted = true;
     setFetchingPlaylist(true);
+    setPlaylistError(false);
 
     fetch(`/api/youtube/playlist?id=${encodeURIComponent(playlistId)}`)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error('Playlist request failed');
+        return res.json();
+      })
       .then((data) => {
         if (mounted && Array.isArray(data?.videos) && data.videos.length > 0) {
           setPlaylistVideos(data.videos);
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (mounted) setPlaylistError(true);
+      })
       .finally(() => {
         if (mounted) setFetchingPlaylist(false);
       });
@@ -86,7 +94,7 @@ export default function YouTubeTheaterModal({
     return () => {
       mounted = false;
     };
-  }, [playlistId]);
+  }, [playlistId, playlistRetryNonce]);
 
   useEffect(() => {
     if (playlistId) return;
@@ -166,7 +174,7 @@ export default function YouTubeTheaterModal({
           type="button"
           onClick={handleClose}
           aria-label="Close Theater Player"
-          className="fixed top-4 right-4 w-11 h-11 bg-white/15 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-50 backdrop-blur-md"
+          className="fixed top-4 right-4 w-11 h-11 bg-[var(--md-sys-color-surface-container-highest)] hover:opacity-85 border border-[var(--bp-glass-border)] rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] transition-colors z-50 shadow-lg"
         >
           <X className="w-5 h-5" />
         </button>
@@ -320,6 +328,19 @@ export default function YouTubeTheaterModal({
                   <p className="text-[var(--md-sys-color-on-surface-variant)] text-xs animate-pulse p-2">
                     Loading full playlist...
                   </p>
+                ) : playlistError && playlistVideos.length === 0 ? (
+                  <div className="p-4 text-center space-y-2">
+                    <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                      Unable to load playlist items right now.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPlaylistRetryNonce((n) => n + 1)}
+                      className="px-3.5 py-1.5 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold"
+                    >
+                      Retry
+                    </button>
+                  </div>
                 ) : (
                   filteredPlaylist.map((video) => (
                     <button

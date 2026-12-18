@@ -89,9 +89,9 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
         <button
           type="button"
           onClick={onClick}
-          className="flex-1 min-w-0 flex gap-3 sm:gap-4 items-center text-left focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)] rounded-xl"
+          className="flex-1 min-w-0 flex gap-2.5 sm:gap-4 items-center text-left focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)] rounded-xl"
         >
-          <div className="w-28 sm:w-36 aspect-video relative rounded-xl overflow-hidden flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--bp-glass-border)] shadow-sm">
+          <div className="w-20 sm:w-28 aspect-video relative rounded-xl overflow-hidden flex-shrink-0 bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--bp-glass-border)] shadow-sm">
             {episode.still_path ? (
               <Image
                 src={getImageUrl(episode.still_path, 'w500')}
@@ -115,7 +115,7 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
             <h4 className="font-semibold text-[var(--md-sys-color-on-surface)] text-[14px] sm:text-[15px] truncate group-hover:text-[var(--md-sys-color-primary)] transition-colors">
               {spoilerHidden ? `Episode ${episodeNumber}` : episode.name}
             </h4>
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
               <p className="text-[12px] text-[var(--md-sys-color-primary)] font-medium">
                 {episode.air_date ? new Date(`${episode.air_date}T00:00:00`).toLocaleDateString() : 'TBA'}
               </p>

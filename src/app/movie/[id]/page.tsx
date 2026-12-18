@@ -131,7 +131,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
           </div>
 
           <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start mt-4">
-            <div className="lg:col-span-5 lg:sticky lg:top-6">
+            <div className="lg:col-span-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto hide-scrollbar">
               {movie.genres && movie.genres.length > 0 && (
                 <div className="px-4 flex flex-wrap gap-2">
                   {movie.genres.map((genre: any) => (

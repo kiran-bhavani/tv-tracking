@@ -23,7 +23,7 @@ export default function VideoPlayerModal({ videoKey, onClose }: VideoPlayerModal
           type="button"
           aria-label="Close video player"
           onClick={onClose}
-          className="absolute -top-12 right-0 w-10 h-10 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full flex items-center justify-center text-white transition-colors z-50"
+          className="absolute top-3 right-3 w-10 h-10 bg-black/75 hover:bg-black/95 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center text-white transition-colors z-50 shadow-lg"
         >
           <span className="material-symbols-rounded text-[22px]">close</span>
         </button>

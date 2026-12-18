@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getImageUrl } from '@/lib/utils';
-import { DollarSign, Award, UserCheck, Clock, Globe } from 'lucide-react';
+import { DollarSign, Award, UserCheck } from 'lucide-react';
 
 interface MovieSpecsCardProps {
   movie: any;

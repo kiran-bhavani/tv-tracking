@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import { useSpatialNavigation } from '@/hooks/useSpatialNavigation';
 
@@ -33,5 +34,5 @@ export default function TVFocusProvider({ children }: { children: React.ReactNod
 
   useSpatialNavigation(isTvLayout);
 
-  return <>{children}</>;
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

@@ -22,7 +22,7 @@ export default function NextEpisodeCard({ nextEpisode }: NextEpisodeCardProps) {
   const airIso = nextEpisode.air_date.slice(0, 10);
   const isFuture = todayIso ? airIso > todayIso : false;
   const timeDistance = !todayIso
-    ? airDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    ? airIso
     : isFuture
     ? formatDistanceToNow(airDate, { addSuffix: true })
     : 'Airing today';
@@ -65,7 +65,7 @@ export default function NextEpisodeCard({ nextEpisode }: NextEpisodeCardProps) {
             </p>
           ) : (
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-0.5">
-              Air Date: {airDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+              Air Date: {todayIso ? airDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : airIso}
             </p>
           )}
         </div>

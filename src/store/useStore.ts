@@ -546,19 +546,26 @@ export const useStore = create<AppState>()(
       toggleEpisodeWatched: (showId, episode) =>
         set((state) => {
           const showEpisodes = dedupeWatchedEpisodes(state.watchedEpisodes[showId]) as WatchedEpisode[];
-          const exists = showEpisodes.some((e) =>
+          const existing = showEpisodes.find((e) =>
             isSameEpisode(e, episode.season, episode.episode, episode.id)
           );
 
-          const updated = exists
+          const updated = existing && !existing.skipped
             ? showEpisodes.filter((e) => !isSameEpisode(e, episode.season, episode.episode, episode.id))
-            : dedupeWatchedEpisodes([
-                ...showEpisodes,
-                {
-                  ...episode,
-                  watchedAt: episode.watchedAt || new Date().toISOString(),
-                },
-              ]) as WatchedEpisode[];
+            : existing?.skipped
+              ? showEpisodes.map((e) =>
+                  isSameEpisode(e, episode.season, episode.episode, episode.id)
+                    ? { ...e, skipped: false, watchedAt: episode.watchedAt || new Date().toISOString() }
+                    : e
+                )
+              : dedupeWatchedEpisodes([
+                  ...showEpisodes,
+                  {
+                    ...episode,
+                    skipped: false,
+                    watchedAt: episode.watchedAt || new Date().toISOString(),
+                  },
+                ]) as WatchedEpisode[];
 
           const tvKey = getMediaKey(showId, 'tv');
           const nextWatchlist = state.watchlist[tvKey]

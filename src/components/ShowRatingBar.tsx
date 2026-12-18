@@ -12,7 +12,13 @@ export default function ShowRatingBar({ showId }: { showId: number }) {
 
   useEffect(() => setMounted(true), []);
 
-  if (!mounted) return null;
+  if (!mounted) {
+    return (
+      <div className="px-4 mt-4">
+        <div className="h-[62px] rounded-2xl bg-[var(--bp-track-bg)] animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div className="px-4 mt-4">

@@ -9,10 +9,11 @@ interface MovieRatingModalProps {
   movieId: number;
   movieTitle: string;
   movieData?: WatchlistShow;
+  defaultRewatch?: boolean;
   onClose: () => void;
 }
 
-export default function MovieRatingModal({ movieId, movieTitle, movieData, onClose }: MovieRatingModalProps) {
+export default function MovieRatingModal({ movieId, movieTitle, movieData, defaultRewatch = false, onClose }: MovieRatingModalProps) {
   const existingReview = useStore((state) => state.movieReviews[movieId]);
   const watchlist = useStore((state) => state.watchlist);
   const addToWatchlist = useStore((state) => state.addToWatchlist);
@@ -20,12 +21,12 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, onClo
   const saveMovieReview = useStore((state) => state.saveMovieReview);
   const deleteMovieReview = useStore((state) => state.deleteMovieReview);
 
-  const [rating, setRating] = useState<number>(existingReview?.rating || 4);
+  const [rating, setRating] = useState<number>(defaultRewatch ? 4 : (existingReview?.rating || 4));
   const [hoverRating, setHoverRating] = useState<number | null>(null);
-  const [reviewText, setReviewText] = useState<string>(existingReview?.review || '');
-  const [isRewatch, setIsRewatch] = useState<boolean>(existingReview?.isRewatch || false);
+  const [reviewText, setReviewText] = useState<string>(defaultRewatch ? '' : (existingReview?.review || ''));
+  const [isRewatch, setIsRewatch] = useState<boolean>(defaultRewatch || existingReview?.isRewatch || false);
   const [watchedDate, setWatchedDate] = useState<string>(
-    existingReview?.watchedDate
+    !defaultRewatch && existingReview?.watchedDate
       ? existingReview.watchedDate.slice(0, 10)
       : new Date().toISOString().slice(0, 10)
   );
@@ -79,18 +80,18 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, onClo
           <div className="flex items-center gap-2">
             {[1, 2, 3, 4, 5].map((star) => {
               const nextRating =
-                rating === star ? star - 0.5 : rating === star - 0.5 ? 0.5 : star;
+                rating === star ? star - 0.5 : rating === star - 0.5 ? 0 : star;
               const isHalf = activeDisplayRating >= star - 0.5 && activeDisplayRating < star;
               const isFull = activeDisplayRating >= star;
               return (
                 <button
                   key={star}
                   type="button"
-                  aria-label={`Rate ${star} stars (tap again for half-star)`}
+                  aria-label={`Rate ${star} stars (tap again for half-star, or zero to clear)`}
                   onMouseEnter={() => setHoverRating(star)}
                   onMouseLeave={() => setHoverRating(null)}
                   onClick={() => setRating(nextRating)}
-                  className="p-1 transition-transform hover:scale-125 focus:outline-none"
+                  className="p-1.5 rounded-full transition-transform hover:scale-115 focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)]"
                 >
                   <span
                     className={`material-symbols-rounded text-[32px] transition-colors ${

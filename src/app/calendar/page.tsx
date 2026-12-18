@@ -36,7 +36,10 @@ export default function ReleaseCalendarPage() {
 
   const [scheduleItems, setScheduleItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [viewMode, setViewMode] = useState<'list' | 'month'>('list');
+  const [selectedDayIso, setSelectedDayIso] = useState<string>(() => getLocalIsoDate());
   const [monthCursor, setMonthCursor] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -112,12 +115,16 @@ export default function ReleaseCalendarPage() {
         cacheManager.set(`${CALENDAR_CACHE_KEY}_${activeShowIdsKey}`, parsed, 1000 * 60 * 30);
 
         if (isMounted) {
+          setFetchError(false);
           setScheduleItems(parsed);
           setLoading(false);
         }
       } catch (err) {
         console.error("Failed to load release calendar schedule:", err);
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          setFetchError(true);
+          setLoading(false);
+        }
       }
     }
 
@@ -125,7 +132,7 @@ export default function ReleaseCalendarPage() {
     return () => {
       isMounted = false;
     };
-  }, [mounted, activeShowIdsKey, activeTvShows]);
+  }, [mounted, activeShowIdsKey, activeTvShows, reloadNonce]);
 
   const visibleItems = useMemo(
     () =>
@@ -226,21 +233,25 @@ export default function ReleaseCalendarPage() {
       <TopNav title="Schedule" />
 
       <div className="max-w-5xl mx-auto pt-6 flex flex-col gap-6">
-        {mounted && activeShowIdsKey && (
+        {mounted && (
           <div className="px-4">
             <div className="glass-panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
-                  Add to Your Personal Calendar
+                  Release Schedule
                 </p>
                 <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                  Export upcoming episode air dates for Google, Apple, or Outlook Calendar
+                  {activeShowIdsKey
+                    ? 'Export upcoming episode air dates for Google, Apple, or Outlook Calendar'
+                    : 'Switch between upcoming list and monthly calendar view'}
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <div className="flex items-center bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]">
+                <div className="flex items-center bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]" role="tablist" aria-label="Schedule view">
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'list'}
                     onClick={() => setViewMode('list')}
                     className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
                       viewMode === 'list'
@@ -252,6 +263,8 @@ export default function ReleaseCalendarPage() {
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'month'}
                     onClick={() => setViewMode('month')}
                     className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
                       viewMode === 'month'
@@ -262,13 +275,15 @@ export default function ReleaseCalendarPage() {
                     Month
                   </button>
                 </div>
-                <a
-                  href={`/api/calendar/ics?shows=${encodeURIComponent(activeShowIdsKey)}&alarm=30`}
-                  download="bingepulse-schedule.ics"
-                  className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
-                >
-                  Export .ics
-                </a>
+                {activeShowIdsKey && (
+                  <a
+                    href={`/api/calendar/ics?shows=${encodeURIComponent(activeShowIdsKey)}&alarm=30`}
+                    download="bingepulse-schedule.ics"
+                    className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity"
+                  >
+                    Export .ics
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -277,6 +292,27 @@ export default function ReleaseCalendarPage() {
           <div className="text-center text-[var(--md-sys-color-on-surface-variant)] py-16 px-6">
             <div className="w-10 h-10 border-2 border-[var(--md-sys-color-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-sm font-medium">Loading release schedule...</p>
+          </div>
+        ) : fetchError ? (
+          <div className="px-4">
+            <div className="glass-panel rounded-2xl p-8 text-center flex flex-col items-center gap-3">
+              <span className="material-symbols-rounded text-[32px] text-[var(--md-sys-color-error)]" aria-hidden="true">error</span>
+              <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">Unable to Load Schedule</h3>
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] max-w-xs">
+                Check your connection and try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFetchError(false);
+                  setLoading(true);
+                  setReloadNonce((n) => n + 1);
+                }}
+                className="px-5 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90"
+              >
+                Retry
+              </button>
+            </div>
           </div>
         ) : visibleItems.length === 0 ? (
           <div className="px-4">
@@ -343,36 +379,93 @@ export default function ReleaseCalendarPage() {
                     const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                     const dayItems = visibleItems.filter((it) => it.airDate.slice(0, 10) === iso);
                     const isToday = iso === todayIso;
+                    const isSelected = iso === selectedDayIso;
                     return (
-                      <div
+                      <button
                         key={iso}
-                        className={`min-h-[72px] rounded-xl p-1.5 border flex flex-col gap-1 ${
-                          isToday
-                            ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10'
-                            : 'border-[var(--bp-glass-border)] bg-[var(--md-sys-color-surface-container)]/60'
+                        type="button"
+                        onClick={() => setSelectedDayIso(iso)}
+                        className={`min-h-[60px] sm:min-h-[72px] rounded-xl p-1.5 border flex flex-col gap-1 text-left transition-colors ${
+                          isSelected
+                            ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15'
+                            : isToday
+                              ? 'border-[var(--md-sys-color-secondary)] bg-[var(--md-sys-color-secondary)]/10'
+                              : 'border-[var(--bp-glass-border)] bg-[var(--md-sys-color-surface-container)]/60 hover:bg-[var(--md-sys-color-surface-container-high)]'
                         }`}
                       >
-                        <span className={`text-[11px] font-bold ${isToday ? 'text-[var(--md-sys-color-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}>
-                          {day}
-                        </span>
-                        {dayItems.slice(0, 2).map((item) => (
-                          <Link
-                            key={`${item.showId}_S${item.season}E${item.episode}`}
-                            href={`/show/${item.showId}`}
-                            className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-primary)] truncate hover:bg-[var(--md-sys-color-primary)]/25"
-                            title={`${item.showName} S${item.season}E${item.episode}`}
-                          >
-                            {item.showName}
-                          </Link>
-                        ))}
-                        {dayItems.length > 2 && (
-                          <span className="text-[9px] text-[var(--md-sys-color-on-surface-variant)] font-bold px-1">
-                            +{dayItems.length - 2} more
+                        <div className="flex items-center justify-between w-full">
+                          <span className={`text-[11px] font-bold ${isToday || isSelected ? 'text-[var(--md-sys-color-primary)]' : 'text-[var(--md-sys-color-on-surface-variant)]'}`}>
+                            {day}
                           </span>
-                        )}
-                      </div>
+                          {dayItems.length > 0 && (
+                            <span className="sm:hidden w-1.5 h-1.5 rounded-full bg-[var(--md-sys-color-primary)]" />
+                          )}
+                        </div>
+                        <div className="hidden sm:flex flex-col gap-1 w-full">
+                          {dayItems.slice(0, 2).map((item) => (
+                            <span
+                              key={`${item.showId}_S${item.season}E${item.episode}`}
+                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-primary)] truncate"
+                            >
+                              {item.showName}
+                            </span>
+                          ))}
+                          {dayItems.length > 2 && (
+                            <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold px-1">
+                              +{dayItems.length - 2} more
+                            </span>
+                          )}
+                        </div>
+                      </button>
                     );
                   });
+                })()}
+              </div>
+
+              {/* Selected Day Agenda */}
+              <div className="mt-4 pt-4 border-t border-[var(--bp-glass-border)]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] mb-2.5">
+                  {new Date(`${selectedDayIso}T00:00:00`).toLocaleDateString(language || 'en-US', {
+                    weekday: 'long',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </p>
+                {(() => {
+                  const selectedItems = visibleItems.filter((it) => it.airDate.slice(0, 10) === selectedDayIso);
+                  if (selectedItems.length === 0) {
+                    return (
+                      <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                        No episodes airing on this date.
+                      </p>
+                    );
+                  }
+                  return (
+                    <div className="flex flex-col gap-2">
+                      {selectedItems.map((item) => (
+                        <div
+                          key={`${item.showId}_S${item.season}E${item.episode}`}
+                          className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[var(--md-sys-color-surface-container)] border border-[var(--bp-glass-border)]"
+                        >
+                          <Link href={`/show/${item.showId}`} className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-[var(--md-sys-color-on-surface)] truncate hover:text-[var(--md-sys-color-primary)]">
+                              {item.showName}
+                            </p>
+                            <p className="text-xs text-[var(--md-sys-color-primary)] font-mono-tech font-semibold">
+                              S{String(item.season).padStart(2, '0')} · E{String(item.episode).padStart(2, '0')} · {item.episodeName || 'Upcoming'}
+                            </p>
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleMarkWatched(item)}
+                            className="px-3 py-1.5 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold shrink-0"
+                          >
+                            Watched
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  );
                 })()}
               </div>
             </div>

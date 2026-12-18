@@ -71,6 +71,11 @@ export interface EpisodeLike {
   rating?: number;
   note?: string;
   watchedAt?: string;
+  skipped?: boolean;
+}
+
+export function isWatchedNonSkipped(ep: EpisodeLike | undefined | null): boolean {
+  return Boolean(ep && !ep.skipped);
 }
 
 export function isSameEpisode(a: EpisodeLike, season: number, episode: number, tmdbEpisodeId?: number): boolean {
@@ -119,6 +124,7 @@ export function dedupeWatchedEpisodes(rawList: unknown): EpisodeLike[] {
         ...(ep.rating !== undefined ? { rating: ep.rating } : {}),
         ...(ep.note !== undefined ? { note: ep.note } : {}),
         ...(ep.watchedAt ? { watchedAt: ep.watchedAt } : {}),
+        ...(ep.skipped ? { skipped: true } : {}),
       });
     } else {
       // Prefer real TMDB episode ID (anything other than synthetic fallback) and keep ratings/notes/timestamps
@@ -126,6 +132,7 @@ export function dedupeWatchedEpisodes(rawList: unknown): EpisodeLike[] {
         existing.id === syntheticId || (existing.id >= 1000 && existing.id % 1000 === episode);
       const bestId =
         existingIsSynthetic && candidateId !== syntheticId ? candidateId : existing.id;
+      const mergedSkipped = Boolean(existing.skipped && ep.skipped);
       byKey.set(key, {
         id: bestId,
         season,
@@ -145,6 +152,7 @@ export function dedupeWatchedEpisodes(rawList: unknown): EpisodeLike[] {
           : ep.watchedAt
           ? { watchedAt: ep.watchedAt }
           : {}),
+        ...(mergedSkipped ? { skipped: true } : {}),
       });
     }
   }

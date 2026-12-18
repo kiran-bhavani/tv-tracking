@@ -9,7 +9,7 @@ const YouTubeTheaterModal = dynamic(() => import('@/components/YouTubeTheaterMod
 import Image from 'next/image';
 import Link from 'next/link';
 import { canonicalEpisodeId, findWatchedEpisode, getImageUrl } from '@/lib/utils';
-import { useStore, findWatchlistItem, ShowPlaylist } from '@/store/useStore';
+import { useStore, findWatchlistItem, ShowPlaylist, WatchedEpisode } from '@/store/useStore';
 import { logActivity } from '@/lib/activity';
 import EpisodeComments from './EpisodeComments';
 import EpisodeReactions from './EpisodeReactions';
@@ -52,6 +52,7 @@ export default function EpisodeDetailsModal({
   const watchlist = useStore((state) => state.watchlist);
   const hideSpoilers = useStore((state) => state.hideSpoilers);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
+  const toggleEpisodeSkipped = useStore((state) => state.toggleEpisodeSkipped);
   const rateEpisode = useStore((state) => state.rateEpisode);
   const setEpisodeNote = useStore((state) => state.setEpisodeNote);
   const rawShowPlaylists = useStore((state) => state.showPlaylists[showId]);
@@ -65,8 +66,9 @@ export default function EpisodeDetailsModal({
   const matchedEpisode = episode
     ? findWatchedEpisode(watchedEpisodes[showId], seasonNumber, episodeNumber, episode.id)
     : undefined;
-  const isWatched = Boolean(matchedEpisode);
-  const spoilerHidden = hideSpoilers && !isWatched;
+  const isSkipped = Boolean((matchedEpisode as WatchedEpisode | undefined)?.skipped);
+  const isWatched = Boolean(matchedEpisode) && !isSkipped;
+  const spoilerHidden = hideSpoilers && !isWatched && !isSkipped;
   const episodeRating = matchedEpisode?.rating ?? 0;
   const [noteInput, setNoteInput] = useState('');
 
@@ -231,6 +233,7 @@ export default function EpisodeDetailsModal({
             opacity: { duration: 0.2 },
           }}
           drag="x"
+          dragDirectionLock
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={1}
           onDragEnd={(_, { offset, velocity }) => {
@@ -257,27 +260,53 @@ export default function EpisodeDetailsModal({
                   Season {seasonNumber} • Episode {episodeNumber}
                 </p>
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggle();
-                  }}
-                  aria-label={isWatched ? "Marked as watched" : "Mark as watched"}
-                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-sm ${
-                    isWatched
-                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
-                      : 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90'
-                  }`}
-                  title={isWatched ? "Marked as Watched" : "Mark as Watched"}
-                >
-                  <span
-                    className="material-symbols-rounded text-[24px]"
-                    style={isWatched ? { fontVariationSettings: "'FILL' 1" } : {}}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const epObj = {
+                        id: canonicalEpisodeId(seasonNumber, episodeNumber, episode.id),
+                        season: seasonNumber,
+                        episode: episodeNumber,
+                      };
+                      toggleEpisodeSkipped(showId, epObj);
+                      showAppToast(isSkipped ? `Unskipped S${seasonNumber}E${episodeNumber}` : `Skipped S${seasonNumber}E${episodeNumber}`, 'info');
+                    }}
+                    aria-label={isSkipped ? 'Unskip episode' : 'Skip episode'}
+                    title={isSkipped ? 'Skipped (Click to unskip)' : 'Skip episode'}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-sm ${
+                      isSkipped
+                        ? 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] border border-[var(--bp-glass-border)]'
+                        : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                    }`}
                   >
-                    check
-                  </span>
-                </button>
+                    <span className="material-symbols-rounded text-[20px]" aria-hidden="true">skip_next</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggle();
+                    }}
+                    aria-label={isWatched ? "Marked as watched" : "Mark as watched"}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-sm ${
+                      isWatched
+                        ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+                        : 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90'
+                    }`}
+                    title={isWatched ? "Marked as Watched" : "Mark as Watched"}
+                  >
+                    <span
+                      className="material-symbols-rounded text-[24px]"
+                      aria-hidden="true"
+                      style={isWatched ? { fontVariationSettings: "'FILL' 1" } : {}}
+                    >
+                      check
+                    </span>
+                  </button>
+                </div>
               </div>
 
               <h2 id="episode-modal-title" className="text-3xl sm:text-4xl font-medium text-[var(--md-sys-color-on-surface)] leading-tight">

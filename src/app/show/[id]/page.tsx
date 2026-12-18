@@ -171,7 +171,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
           </div>
 
           <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start mt-4">
-            <div className="lg:col-span-5 lg:sticky lg:top-6">
+            <div className="lg:col-span-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto hide-scrollbar">
               {show.genres && show.genres.length > 0 && (
                 <div className="px-4 flex flex-wrap gap-2">
                   {show.genres.map((genre: any) => (

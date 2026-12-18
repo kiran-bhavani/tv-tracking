@@ -120,6 +120,10 @@ export default function AccessibleModal({
           </div>
           {children}
         </motion.div>
+      ) : variant === 'dialog' ? (
+        <div className="rounded-2xl bg-[var(--md-sys-color-surface)] border border-[var(--bp-glass-border)] shadow-2xl overflow-hidden">
+          {children}
+        </div>
       ) : (
         children
       )}

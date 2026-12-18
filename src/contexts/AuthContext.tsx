@@ -5,26 +5,9 @@ import { User, onAuthStateChanged, updateProfile } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { cacheManager } from '@/lib/cache';
-import { useStore, ThemePreference } from '@/store/useStore';
+import { useStore } from '@/store/useStore';
 import { dedupeWatchedEpisodes } from '@/lib/utils';
-
-function applyThemeToDom(pref: ThemePreference) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem('bingepulse-color-scheme', pref);
-  } catch {
-    // Ignore storage errors
-  }
-  const resolved =
-    pref === 'system'
-      ? window.matchMedia('(prefers-color-scheme: light)').matches
-        ? 'light'
-        : 'dark'
-      : pref;
-  document.documentElement.style.colorScheme = resolved;
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta) meta.setAttribute('content', resolved);
-}
+import { applyThemePreference } from '@/lib/theme';
 
 export interface OnboardingProfileData {
   displayName: string;
@@ -187,7 +170,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 }
               );
               if (data.themePreference) {
-                applyThemeToDom(data.themePreference);
+                applyThemePreference(data.themePreference);
               }
             } finally {
               queueMicrotask(() => {
@@ -221,9 +204,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   watchedMovies: mergedWatchedMovies,
                   movieReviews: mergedReviews,
                   libraryStatuses: mergedStatuses,
-                  watchHistory: mergedWatchHistory,
-                  movieWatchLogs: mergedMovieWatchLogs,
-                  showRatings: mergedShowRatings,
                   updatedAt: nowIso,
                 },
                 { merge: true }
