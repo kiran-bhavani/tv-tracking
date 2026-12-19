@@ -94,15 +94,23 @@ export default function ProfilePage() {
     try {
       const normalizedItems = normalizeCustomListItems(list, watchlistMap);
       const listRef = doc(db, 'public_lists', list.id);
-      await setDoc(listRef, {
-        ...list,
-        items: normalizedItems,
-        shows: normalizedItems.map((i) => i.id),
-        authorId: user.uid,
-        authorName: user.displayName || user.email?.split('@')[0] || 'User',
-        isPublic: true,
-        updatedAt: new Date().toISOString(),
-      });
+      const nowIso = new Date().toISOString();
+      await setDoc(
+        listRef,
+        {
+          id: list.id,
+          name: String(list.name || '').slice(0, 120),
+          description: String(list.description || '').slice(0, 500),
+          items: normalizedItems.slice(0, 500),
+          shows: normalizedItems.slice(0, 500).map((i) => i.id),
+          isRanked: Boolean(list.isRanked),
+          isPublic: true,
+          authorId: user.uid,
+          authorName: (user.displayName || user.email?.split('@')[0] || 'User').slice(0, 120),
+          updatedAt: nowIso,
+        },
+        { merge: true }
+      );
       useStore.getState().updateList(list.id, list.name, list.description, list.items, list.isRanked, true);
 
       const shareUrl = `${window.location.origin}/list/${list.id}`;

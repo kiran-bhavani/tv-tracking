@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+
+const CANONICAL_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://bingepulse.vercel.app').replace(/\/+$/, '');
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 async function fetchLightweightShow(id: number, token: string) {
   const res = await fetch(`https://api.themoviedb.org/3/tv/${id}?language=en-US`, {
@@ -15,44 +19,55 @@ async function fetchLightweightShow(id: number, token: string) {
 
 function escapeIcs(text: string): string {
   return String(text || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '')
     .replace(/\\/g, '\\\\')
     .replace(/\n/g, '\\n')
     .replace(/,/g, '\\,')
     .replace(/;/g, '\\;');
 }
 
-function toIcsDate(isoDate: string): string {
-  return isoDate.replace(/-/g, '').slice(0, 8);
+function toIcsDate(isoDate: string): string | null {
+  const clean = String(isoDate || '').slice(0, 10);
+  if (!ISO_DATE_RE.test(clean)) return null;
+  return clean.replace(/-/g, '');
 }
 
 export async function GET(request: NextRequest) {
+  const rl = checkRateLimit(`ics:${getClientIp(request.headers)}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } });
+  }
+
   const token = process.env.TMDB_API_TOKEN || '';
   if (!token) {
-    return NextResponse.json({ error: 'TMDB_API_TOKEN is not configured' }, { status: 503 });
+    return NextResponse.json({ error: 'Calendar service unavailable' }, { status: 503 });
   }
-  const origin = request.nextUrl.origin;
+
   const showsParam = request.nextUrl.searchParams.get('shows') || '';
-  const alarmMinutes = Math.min(1440, Math.max(0, Number(request.nextUrl.searchParams.get('alarm') ?? 30) || 0));
-  const ids = showsParam
-    .split(',')
-    .map((s) => Number(s.trim()))
-    .filter((n) => Number.isInteger(n) && n > 0)
-    .slice(0, 40);
+  const rawAlarm = Number(request.nextUrl.searchParams.get('alarm') ?? 30);
+  const alarmMinutes = Number.isFinite(rawAlarm) ? Math.floor(Math.min(1440, Math.max(0, rawAlarm))) : 30;
+
+  const ids = Array.from(
+    new Set(
+      showsParam
+        .split(',')
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isInteger(n) && n > 0 && n < 100_000_000)
+    )
+  ).slice(0, 40);
 
   const events: string[] = [];
-
-  const settled = token
-    ? await Promise.allSettled(ids.map((id) => fetchLightweightShow(id, token)))
-    : [];
+  const settled = await Promise.allSettled(ids.map((id) => fetchLightweightShow(id, token)));
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 
   for (const res of settled) {
     if (res.status !== 'fulfilled' || !res.value?.next_episode_to_air) continue;
     const show = res.value;
     const ep = show.next_episode_to_air;
-    if (!ep?.air_date) continue;
+    const dtStart = toIcsDate(ep?.air_date);
+    if (!dtStart) continue;
 
-    const dtStart = toIcsDate(ep.air_date);
     const summary = `${show.name} S${ep.season_number}E${ep.episode_number}${ep.name ? ` - ${ep.name}` : ''}`;
     const alarmBlock =
       alarmMinutes > 0
@@ -72,7 +87,7 @@ export async function GET(request: NextRequest) {
         `DTSTART;VALUE=DATE:${dtStart}`,
         `SUMMARY:${escapeIcs(summary)}`,
         `DESCRIPTION:${escapeIcs(ep.overview || `New episode of ${show.name}`)}`,
-        `URL:${origin}/show/${show.id}`,
+        `URL:${CANONICAL_SITE_URL}/show/${show.id}`,
         ...alarmBlock,
         'END:VEVENT',
       ].join('\r\n')
@@ -94,6 +109,7 @@ export async function GET(request: NextRequest) {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': 'attachment; filename="bingepulse-schedule.ics"',
+      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
     },
   });

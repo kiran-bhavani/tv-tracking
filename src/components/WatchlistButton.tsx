@@ -68,9 +68,9 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
         className={`flex-1 min-w-[150px] h-11 px-5 rounded-full font-bold text-[13px] flex justify-center items-center gap-2 transition-all shadow-md ${
           isInWatchlist
             ? isHovered
-              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/40'
-              : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface)] border border-[var(--bp-glass-border)]'
-            : 'bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-[#E11D48]/30'
+              ? 'bg-[var(--md-sys-color-error-container)]/40 text-[var(--md-sys-color-error)] border border-[var(--md-sys-color-error)]/40'
+              : 'glass-tier-2 text-[var(--md-sys-color-on-surface)]'
+            : 'bg-[var(--md-sys-color-primary-container)] hover:brightness-110 text-[var(--bp-on-amber)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
         }`}
         title={isInWatchlist ? "Click to remove from Watchlist" : "Click to add to Watchlist"}
       >
@@ -102,9 +102,13 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
             type="button"
             data-focusable="true"
             aria-label="Library status"
+            aria-haspopup="menu"
             aria-expanded={statusMenuOpen}
             onClick={() => setStatusMenuOpen((prev) => !prev)}
-            className="h-11 pl-4 pr-3 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5 transition-colors cursor-pointer"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setStatusMenuOpen(false);
+            }}
+            className="h-11 pl-4 pr-3 rounded-full glass-tier-2 hover:bg-[var(--bp-surface-hover)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>{currentStatusLabel}</span>
             <span className={`material-symbols-rounded text-[18px] text-[var(--md-sys-color-on-surface-variant)] transition-transform ${statusMenuOpen ? 'rotate-180' : ''}`}>
@@ -118,21 +122,30 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
                 className="fixed inset-0 z-40"
                 onClick={() => setStatusMenuOpen(false)}
               />
-              <div className="absolute right-0 mt-2 w-44 rounded-2xl bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--bp-glass-border)] shadow-2xl p-1.5 z-50">
+              <div
+                role="menu"
+                aria-label="Select library status"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setStatusMenuOpen(false);
+                }}
+                className="absolute right-0 mt-2 w-44 rounded-2xl glass-tier-2 shadow-2xl p-1.5 z-[60]"
+              >
                 {STATUS_OPTIONS.map((opt) => {
                   const active = opt.value === currentStatus;
                   return (
                     <button
                       key={opt.value}
                       type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
                       onClick={() => {
                         setLibraryStatus(show.id, show.type, opt.value);
                         setStatusMenuOpen(false);
                       }}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
                         active
-                          ? 'bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-primary)]'
-                          : 'text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-glass-pill-hover)]'
+                          ? 'bg-[var(--md-sys-color-primary-container)]/20 text-[var(--md-sys-color-primary)]'
+                          : 'text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)]'
                       }`}
                     >
                       <span>{opt.label}</span>

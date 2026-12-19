@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useStore } from '@/store/useStore';
 import { getTrendingByRegion } from '@/lib/tmdb-client';
 import ShowCard from '@/components/ShowCard';

@@ -7,7 +7,6 @@ import {
   persistentMultipleTabManager,
   Firestore,
 } from "firebase/firestore";
-import { getMessaging, isSupported } from "firebase/messaging";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -40,16 +39,3 @@ try {
 }
 
 export { db };
-
-let messaging: any = null;
-if (typeof window !== 'undefined') {
-  isSupported()
-    .then((supported) => {
-      if (supported) {
-        messaging = getMessaging(app);
-      }
-    })
-    .catch(() => {});
-}
-
-export { messaging };

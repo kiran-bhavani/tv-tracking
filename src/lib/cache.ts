@@ -1,5 +1,5 @@
 /**
- * CacheManager: Bounded LRU LocalStorage cache with per-entry TTL and user-prefix clearing.
+ * CacheManager: Bounded LRU LocalStorage cache with per-entry TTL and TV/WebView-safe sorting.
  * Prevents QuotaExceededError from wiping the entire cache store.
  */
 
@@ -15,31 +15,46 @@ interface CacheItem<T> {
   data: T;
 }
 
-function listCacheEntries(): Array<{ key: string; bytes: number; lastAccess: number }> {
-  const entries: Array<{ key: string; bytes: number; lastAccess: number }> = [];
+function listCacheEntries(now: number): Array<{ key: string; bytes: number; lastAccess: number; expired: boolean }> {
+  const entries: Array<{ key: string; bytes: number; lastAccess: number; expired: boolean }> = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (!key || !key.startsWith(CACHE_PREFIX)) continue;
     const raw = localStorage.getItem(key) || '';
     let lastAccess = 0;
+    let expired = false;
     try {
       const parsed = JSON.parse(raw) as Partial<CacheItem<unknown>>;
-      lastAccess = parsed.lastAccess || parsed.timestamp || 0;
+      const ts = typeof parsed.timestamp === 'number' && Number.isFinite(parsed.timestamp) ? parsed.timestamp : 0;
+      const ttl = typeof parsed.ttl === 'number' && parsed.ttl > 0 ? parsed.ttl : DEFAULT_TTL;
+      lastAccess = typeof parsed.lastAccess === 'number' && Number.isFinite(parsed.lastAccess) ? parsed.lastAccess : ts;
+      expired = ts === 0 || now - ts > ttl;
     } catch {
-      lastAccess = 0;
+      expired = true;
     }
-    entries.push({ key, bytes: raw.length * 2, lastAccess });
+    entries.push({ key, bytes: (key.length + raw.length) * 2, lastAccess, expired });
   }
-  return entries.toSorted((a, b) => a.lastAccess - b.lastAccess);
+  // ES5-safe sort for older Smart-TV / embedded WebViews
+  return entries.sort((a, b) => {
+    if (a.expired !== b.expired) return a.expired ? -1 : 1;
+    return a.lastAccess - b.lastAccess;
+  });
 }
 
-function evictIfNeeded(incomingBytes: number) {
-  const entries = listCacheEntries();
-  let totalBytes = entries.reduce((sum, e) => sum + e.bytes, 0);
-  let count = entries.length;
+function evictIfNeeded(incomingBytes: number, existingKey: string) {
+  const now = Date.now();
+  const entries = listCacheEntries(now);
+  let totalBytes = 0;
+  let count = 0;
+  for (const e of entries) {
+    if (e.key === existingKey) continue;
+    totalBytes += e.bytes;
+    count += 1;
+  }
 
   for (const entry of entries) {
-    if (count < MAX_ENTRIES && totalBytes + incomingBytes <= MAX_BYTES) break;
+    if (entry.key === existingKey) continue;
+    if (!entry.expired && count < MAX_ENTRIES && totalBytes + incomingBytes <= MAX_BYTES) break;
     localStorage.removeItem(entry.key);
     totalBytes -= entry.bytes;
     count -= 1;
@@ -57,6 +72,10 @@ export const cacheManager = {
 
       const item = JSON.parse(itemStr) as CacheItem<T>;
       const now = Date.now();
+      if (typeof item.timestamp !== 'number' || !Number.isFinite(item.timestamp)) {
+        localStorage.removeItem(fullKey);
+        return null;
+      }
       const ttl = typeof item.ttl === 'number' && item.ttl > 0 ? item.ttl : DEFAULT_TTL;
 
       if (now - item.timestamp > ttl) {
@@ -83,31 +102,32 @@ export const cacheManager = {
     if (typeof window === 'undefined') return;
 
     const fullKey = `${CACHE_PREFIX}${key}`;
+    const now = Date.now();
     const payload: CacheItem<T> = {
-      timestamp: Date.now(),
-      lastAccess: Date.now(),
+      timestamp: now,
+      lastAccess: now,
       ttl: ttlMs,
       data,
     };
 
     try {
       const serialized = JSON.stringify(payload);
-      const estimatedBytes = serialized.length * 2;
-      if (estimatedBytes > MAX_BYTES / 2) return; // Never store giant blobs
+      const estimatedBytes = (fullKey.length + serialized.length) * 2;
+      if (estimatedBytes > MAX_BYTES / 2) return;
 
-      evictIfNeeded(estimatedBytes);
+      // Only scan/evict when key count approaches budget
+      if (localStorage.length >= MAX_ENTRIES) {
+        evictIfNeeded(estimatedBytes, fullKey);
+      }
       localStorage.setItem(fullKey, serialized);
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'QuotaExceededError') {
-        // Evict oldest half cleanly before retrying once
-        const entries = listCacheEntries();
+    } catch {
+      try {
+        const entries = listCacheEntries(now);
         const dropCount = Math.max(1, Math.ceil(entries.length / 2));
         entries.slice(0, dropCount).forEach((entry) => localStorage.removeItem(entry.key));
-        try {
-          localStorage.setItem(fullKey, JSON.stringify(payload));
-        } catch {
-          // Best-effort cache: swallow cleanly if storage remains unavailable
-        }
+        localStorage.setItem(fullKey, JSON.stringify(payload));
+      } catch {
+        // Best-effort cache: swallow cleanly if storage is blocked/full
       }
     }
   },
@@ -123,8 +143,8 @@ export const cacheManager = {
         }
       }
       keysToRemove.forEach((key) => localStorage.removeItem(key));
-    } catch (e) {
-      console.error("Failed to clear cache", e);
+    } catch {
+      // Ignore storage errors
     }
   },
 };

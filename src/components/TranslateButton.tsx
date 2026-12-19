@@ -18,13 +18,16 @@ export default function TranslateButton({ text, onTranslate }: { text: string; o
         setErrorMsg("Sign in to translate");
         return;
       }
-      const translated = await translateText(text, idToken);
-      if (translated) {
-        onTranslate(translated);
+      const result = await translateText(text, idToken);
+      if (result.error) {
+        setErrorMsg(result.error);
+        return;
       }
-    } catch (e: any) {
-      console.error(e);
-      setErrorMsg(e?.message || "Translation failed");
+      if (result.text) {
+        onTranslate(result.text);
+      }
+    } catch {
+      setErrorMsg("Translation failed");
     } finally {
       setLoading(false);
     }
@@ -32,6 +35,7 @@ export default function TranslateButton({ text, onTranslate }: { text: string; o
 
   return (
     <button
+      type="button"
       onClick={handleTranslate}
       disabled={loading}
       className="inline-flex items-center gap-1.5 px-3 py-1.5 mt-3 text-xs font-bold bg-[var(--md-sys-color-primary)]/10 text-[var(--md-sys-color-primary)] rounded-full hover:bg-[var(--md-sys-color-primary)]/20 transition-colors disabled:opacity-50"

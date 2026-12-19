@@ -154,7 +154,7 @@ export default function TrendingTrailersCarousel() {
 
             {/* Play Button Overlay */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-primary)]/90 text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
                 <span className="material-symbols-rounded text-[28px] ml-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>
                   play_arrow
                 </span>

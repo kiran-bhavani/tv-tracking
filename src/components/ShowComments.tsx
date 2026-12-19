@@ -165,19 +165,22 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
     };
   }, [id, type, title, isAnime]);
 
+  const [cooldown, setCooldown] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim() || !user) return;
+    if (!newComment.trim() || !user || cooldown) return;
 
+    setCooldown(true);
     try {
       await addDoc(collection(db, 'comments'), {
         showId: id,
-        showName: title,
+        showName: String(title || '').slice(0, 300),
         mediaType: type === 'movie' ? 'movie' : 'tv',
         seasonNumber: 0,
         episodeNumber: 0,
         userId: user.uid,
-        userDisplayName: user.displayName || user.email?.split('@')[0] || 'User',
+        userDisplayName: (user.displayName || user.email?.split('@')[0] || 'User').slice(0, 120),
         text: newComment.trim().slice(0, 500),
         isSpoiler,
         timestamp: serverTimestamp()
@@ -188,6 +191,8 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
     } catch (err) {
       console.error("Error submitting show comment:", err);
       showAppToast('Could not post review. Please try again.', 'error');
+    } finally {
+      setTimeout(() => setCooldown(false), 3000);
     }
   };
 

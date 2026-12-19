@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AccessibleModal from '@/components/ui/AccessibleModal';
 import { triggerHaptic } from '@/lib/haptics';
+import { getLocalIsoDate } from '@/lib/utils';
 
 interface LogEntrySheetProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface LogEntrySheetProps {
   initialRating?: number;
   initialNote?: string;
   initialRewatch?: boolean;
+  initialDate?: string;
   onSave: (entry: { rating: number; note: string; isRewatch: boolean; watchedDate: string }) => void;
 }
 
@@ -23,12 +25,22 @@ export default function LogEntrySheet({
   initialRating = 0,
   initialNote = '',
   initialRewatch = false,
+  initialDate,
   onSave,
 }: LogEntrySheetProps) {
   const [rating, setRating] = useState(initialRating);
   const [note, setNote] = useState(initialNote);
   const [isRewatch, setIsRewatch] = useState(initialRewatch);
-  const [watchedDate, setWatchedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [watchedDate, setWatchedDate] = useState(() => initialDate || getLocalIsoDate());
+
+  useEffect(() => {
+    if (open) {
+      setRating(initialRating);
+      setNote(initialNote);
+      setIsRewatch(initialRewatch);
+      setWatchedDate(initialDate || getLocalIsoDate());
+    }
+  }, [open, initialRating, initialNote, initialRewatch, initialDate]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,15 +51,10 @@ export default function LogEntrySheet({
 
   return (
     <AccessibleModal open={open} onClose={onClose} labelledBy="log-entry-sheet-title" variant="sheet">
-      <form
-        onSubmit={handleSubmit}
-        className="glass-tier-2 rounded-t-[2rem] sm:rounded-[2rem] p-5 sm:p-6 space-y-5 border border-white/15"
-      >
-        <div className="mx-auto h-1 w-10 rounded-full bg-[var(--md-sys-color-on-surface-variant)]/40 sm:hidden" />
-
+      <form onSubmit={handleSubmit} className="px-5 sm:px-6 pb-6 pt-3 space-y-5 overflow-y-auto">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary-container)]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)]">
               Log Entry &amp; Review
             </span>
             <h2 id="log-entry-sheet-title" className="text-[20px] font-bold text-[var(--md-sys-color-on-surface)] truncate mt-0.5">
@@ -61,7 +68,7 @@ export default function LogEntrySheet({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-9 h-9 rounded-full liquid-glass-pill flex items-center justify-center text-[var(--md-sys-color-on-surface)] shrink-0"
+            className="w-9 h-9 rounded-full liquid-glass-pill flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] shrink-0"
           >
             <span className="material-symbols-rounded text-[18px]">close</span>
           </button>
@@ -73,7 +80,7 @@ export default function LogEntrySheet({
             <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
               Your Rating
             </span>
-            <span className="text-[13px] font-bold text-[var(--md-sys-color-primary-container)] tabular-nums">
+            <span className="text-[13px] font-bold text-[var(--md-sys-color-primary)] tabular-nums">
               {rating > 0 ? `${rating}.0 / 5` : 'Tap to rate'}
             </span>
           </div>
@@ -82,11 +89,12 @@ export default function LogEntrySheet({
               <button
                 key={star}
                 type="button"
+                aria-pressed={star <= rating}
                 onClick={() => setRating(rating === star ? 0 : star)}
                 aria-label={`Rate ${star} stars`}
                 className={`w-11 h-11 rounded-full flex items-center justify-center liquid-spring ${
                   star <= rating
-                    ? 'bg-[var(--md-sys-color-primary-container)]/20 text-[var(--md-sys-color-primary-container)] border border-[var(--md-sys-color-primary-container)]/40'
+                    ? 'bg-[var(--md-sys-color-primary-container)]/20 text-[var(--md-sys-color-primary)] border border-[var(--md-sys-color-primary-container)]/40'
                     : 'liquid-glass-pill text-[var(--md-sys-color-on-surface-variant)]'
                 }`}
               >
@@ -110,14 +118,16 @@ export default function LogEntrySheet({
             <input
               id="log-entry-date"
               type="date"
+              max={getLocalIsoDate()}
               value={watchedDate}
               onChange={(e) => setWatchedDate(e.target.value)}
-              className="w-full rounded-full bg-white/5 border border-white/15 px-4 py-2.5 text-[13px] text-[var(--md-sys-color-on-surface)] focus:outline-none focus:border-[var(--md-sys-color-primary-container)]"
+              className="w-full rounded-full bg-[var(--bp-input-bg)] border border-[var(--bp-glass-border)] px-4 py-2.5 text-[13px] text-[var(--md-sys-color-on-surface)] focus:outline-none focus:border-[var(--md-sys-color-primary-container)]"
             />
           </div>
           <div className="flex flex-col justify-end">
             <button
               type="button"
+              aria-pressed={isRewatch}
               onClick={() => setIsRewatch((v) => !v)}
               className={`w-full rounded-full py-2.5 px-4 text-[13px] font-semibold flex items-center justify-center gap-2 liquid-spring ${
                 isRewatch
@@ -139,16 +149,17 @@ export default function LogEntrySheet({
           <textarea
             id="log-entry-note"
             rows={3}
+            maxLength={1000}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Write a quick thought or review..."
-            className="w-full rounded-2xl bg-white/5 border border-white/15 p-3.5 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/60 focus:outline-none focus:border-[var(--md-sys-color-primary-container)]"
+            className="w-full rounded-2xl bg-[var(--bp-input-bg)] border border-[var(--bp-glass-border)] p-3.5 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/60 focus:outline-none focus:border-[var(--md-sys-color-primary-container)]"
           />
         </div>
 
         <button
           type="submit"
-          className="w-full py-3.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[14px] font-bold hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+          className="w-full py-3.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] text-[14px] font-bold hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
         >
           Save Log Entry
         </button>

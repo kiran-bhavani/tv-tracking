@@ -11,6 +11,8 @@ interface AccessibleModalProps {
   children: React.ReactNode;
   className?: string;
   variant?: 'dialog' | 'sheet' | 'fullscreen';
+  unstyled?: boolean;
+  locked?: boolean;
 }
 
 /**
@@ -25,9 +27,12 @@ export default function AccessibleModal({
   children,
   className = '',
   variant = 'dialog',
+  unstyled = false,
+  locked = false,
 }: AccessibleModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pointerStartedOutsideRef = useRef(false);
+  const closingProgrammaticallyRef = useRef(false);
   const dragControls = useDragControls();
 
   useEffect(() => {
@@ -41,12 +46,16 @@ export default function AccessibleModal({
         // Already open or detached
       }
     } else if (!open && dialog.open) {
+      closingProgrammaticallyRef.current = true;
       dialog.close();
+      closingProgrammaticallyRef.current = false;
     }
 
     return () => {
       if (dialog.open) {
+        closingProgrammaticallyRef.current = true;
         dialog.close();
+        closingProgrammaticallyRef.current = false;
       }
     };
   }, [open]);
@@ -63,13 +72,32 @@ export default function AccessibleModal({
     );
   };
 
+  const handleCancel = (e: React.SyntheticEvent<HTMLDialogElement>) => {
+    if (locked) {
+      e.preventDefault();
+    }
+  };
+
+  const handleNativeClose = () => {
+    if (closingProgrammaticallyRef.current) return;
+    if (locked) {
+      try {
+        dialogRef.current?.showModal();
+      } catch {
+        // Ignore if detached
+      }
+      return;
+    }
+    onClose();
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDialogElement>) => {
-    if ('closedBy' in HTMLDialogElement.prototype) return;
+    if (locked || 'closedBy' in HTMLDialogElement.prototype) return;
     pointerStartedOutsideRef.current = e.target === dialogRef.current && isOutsideDialogBox(e);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDialogElement>) => {
-    if ('closedBy' in HTMLDialogElement.prototype) return;
+    if (locked || 'closedBy' in HTMLDialogElement.prototype) return;
     if (pointerStartedOutsideRef.current && e.target === dialogRef.current && isOutsideDialogBox(e)) {
       onClose();
     }
@@ -77,6 +105,7 @@ export default function AccessibleModal({
   };
 
   const handleSheetDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (locked) return;
     if (info.offset.y > 105 || info.velocity.y > 460) {
       triggerHaptic('light');
       onClose();
@@ -93,37 +122,45 @@ export default function AccessibleModal({
   return (
     <dialog
       ref={dialogRef}
-      closedby="any"
+      closedby={locked ? 'none' : 'any'}
       aria-labelledby={labelledBy}
-      onClose={onClose}
+      onCancel={handleCancel}
+      onClose={handleNativeClose}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       className={`${variantClass} ${className}`}
     >
       {variant === 'sheet' ? (
         <motion.div
-          drag="y"
+          drag={locked ? false : 'y'}
           dragControls={dragControls}
           dragListener={false}
           dragConstraints={{ top: 0, bottom: 320 }}
           dragElastic={{ top: 0.04, bottom: 0.45 }}
           onDragEnd={handleSheetDragEnd}
-          className="relative flex flex-col w-full max-h-[92dvh] sm:max-h-[88dvh] rounded-t-2xl sm:rounded-2xl bg-[var(--md-sys-color-surface)]/95 backdrop-blur-2xl border border-[var(--bp-glass-border)] shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]"
+          className={`relative flex flex-col w-full max-h-[92dvh] sm:max-h-[88dvh] rounded-t-[2rem] sm:rounded-[2rem] glass-tier-2 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)] ${
+            unstyled ? '!bg-transparent !border-0 !shadow-none !backdrop-blur-none' : ''
+          }`}
         >
-          {/* Native Pull-Down Handle (Mobile Sheet) */}
-          <div
-            onPointerDown={(e) => dragControls.start(e)}
-            className="sm:hidden flex items-center justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing touch-none shrink-0"
-            aria-hidden="true"
-          >
-            <div className="w-10 h-1.5 rounded-full bg-[var(--md-sys-color-on-surface-variant)]/35" />
-          </div>
+          {!unstyled && (
+            <div
+              onPointerDown={(e) => dragControls.start(e)}
+              className="sm:hidden flex items-center justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none shrink-0"
+              aria-hidden="true"
+            >
+              <div className="w-10 h-1.5 rounded-full bg-[var(--md-sys-color-on-surface-variant)]/35" />
+            </div>
+          )}
           {children}
         </motion.div>
       ) : variant === 'dialog' ? (
-        <div className="rounded-2xl bg-[var(--md-sys-color-surface)] border border-[var(--bp-glass-border)] shadow-2xl overflow-hidden">
-          {children}
-        </div>
+        unstyled ? (
+          children
+        ) : (
+          <div className="rounded-[2rem] glass-tier-2 shadow-2xl overflow-hidden">
+            {children}
+          </div>
+        )
       ) : (
         children
       )}

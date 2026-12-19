@@ -88,8 +88,8 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
       <div className="min-h-screen pb-32 md:pb-12">
         <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
           {/* Liquid Glass Backdrop Hero */}
-          <section className="relative rounded-[2rem] overflow-hidden glass-tier-1">
-            <div className="absolute inset-0">
+          <section className="relative rounded-[2rem] glass-tier-1">
+            <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
               <Image
                 src={backdropUrl}
                 alt={show.name}
@@ -98,7 +98,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                 className="object-cover object-[50%_20%]"
                 priority
               />
-              <div className="cinema-grain" />
+              <div className="absolute inset-0 cinema-grain pointer-events-none" />
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)] via-[var(--md-sys-color-surface-container-lowest)]/80 to-[var(--md-sys-color-surface-container-lowest)]/30" />
               <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/60 to-transparent" />
             </div>
@@ -201,6 +201,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                       runtime: show.episode_run_time?.[0] || 45,
                       genres: show.genres || [],
                       seasons: compactSeasons,
+                      vote_average: typeof show.vote_average === 'number' ? show.vote_average : undefined,
                     }}
                   />
                   <MarkUpToDateButton showId={show.id} seasons={show.seasons || []} />
@@ -221,7 +222,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
           {/* 2-Column Content Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Sidebar (4 columns) */}
-            <aside className="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-5">
+            <aside className="lg:col-span-4 lg:sticky lg:top-6 flex flex-col gap-5">
               <ShowProgress
                 showId={show.id}
                 totalEpisodes={show.number_of_episodes || 0}
@@ -264,7 +265,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                       <Link
                         href={`/person/${actor.id}`}
                         key={actor.id}
-                        className="glass-tier-1 rounded-[1.25rem] p-2.5 flex flex-col gap-2 hover:bg-white/10 liquid-spring group"
+                        className="glass-tier-1 rounded-[1.25rem] p-2.5 flex flex-col gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring group"
                       >
                         <div className="w-full aspect-[3/4] rounded-[0.875rem] overflow-hidden relative bg-[var(--md-sys-color-surface-container-high)]">
                           {actor.profile_path ? (

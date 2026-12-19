@@ -74,8 +74,8 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
       <div className="min-h-screen pb-32 md:pb-12">
         <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
           {/* Liquid Glass Backdrop Hero */}
-          <section className="relative rounded-[2rem] overflow-hidden glass-tier-1">
-            <div className="absolute inset-0">
+          <section className="relative rounded-[2rem] glass-tier-1">
+            <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
               <Image
                 src={backdropUrl}
                 alt={movie.title}
@@ -84,7 +84,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                 className="object-cover object-[50%_20%]"
                 priority
               />
-              <div className="cinema-grain" />
+              <div className="absolute inset-0 cinema-grain pointer-events-none" />
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)] via-[var(--md-sys-color-surface-container-lowest)]/80 to-[var(--md-sys-color-surface-container-lowest)]/30" />
               <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/55 to-transparent" />
             </div>
@@ -115,7 +115,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                       {movieRating}
                     </span>
                   )}
-                  <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/20 text-[var(--md-sys-color-primary-container)] text-[12px] font-semibold flex items-center gap-1 ring-1 ring-[var(--md-sys-color-primary-container)]/35 tabular-nums">
+                  <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/20 text-[var(--md-sys-color-primary)] text-[12px] font-semibold flex items-center gap-1 ring-1 ring-[var(--md-sys-color-primary-container)]/35 tabular-nums">
                     <span className="material-symbols-rounded text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                     <span>
                       {typeof movie.vote_average === 'number' ? movie.vote_average.toFixed(1) : 'N/A'} TMDB
@@ -163,6 +163,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                       type: 'movie',
                       runtime: movie.runtime || 120,
                       genres: movie.genres || [],
+                      vote_average: typeof movie.vote_average === 'number' ? movie.vote_average : undefined,
                     }}
                   />
                   <WatchlistButton
@@ -176,6 +177,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                       type: 'movie',
                       runtime: movie.runtime || 120,
                       genres: movie.genres || [],
+                      vote_average: typeof movie.vote_average === 'number' ? movie.vote_average : undefined,
                     }}
                   />
                   <SaveToListButton showId={movie.id} mediaType="movie" />
@@ -196,7 +198,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
           {/* 2-Column Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Sidebar (4 columns) */}
-            <aside className="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-5">
+            <aside className="lg:col-span-4 lg:sticky lg:top-6 flex flex-col gap-5">
               <ShowProgress showId={movie.id} totalEpisodes={1} mediaType="movie" />
               <div className="glass-tier-1 rounded-[2rem] p-5">
                 <MdlBadges
@@ -227,6 +229,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                   type: 'movie',
                   runtime: movie.runtime || 120,
                   genres: movie.genres || [],
+                  vote_average: typeof movie.vote_average === 'number' ? movie.vote_average : undefined,
                 }}
               />
 
@@ -250,7 +253,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                       <Link
                         href={`/person/${actor.id}`}
                         key={actor.id}
-                        className="glass-tier-1 rounded-[1.25rem] p-2.5 flex flex-col gap-2 hover:bg-white/10 liquid-spring group"
+                        className="glass-tier-1 rounded-[1.25rem] p-2.5 flex flex-col gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring group"
                       >
                         <div className="w-full aspect-[3/4] rounded-[0.875rem] overflow-hidden relative bg-[var(--md-sys-color-surface-container-high)]">
                           {actor.profile_path ? (

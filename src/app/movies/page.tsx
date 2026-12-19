@@ -118,7 +118,7 @@ export default function MoviesWatchlistPage() {
                     triggerHaptic('light');
                     setShowRoulette(true);
                   }}
-                  className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-primary)] hover:bg-white/12 liquid-spring"
+                  className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-primary)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
                 >
                   <span className="material-symbols-rounded text-[18px]">casino</span>
                   <span>Roulette</span>
@@ -131,9 +131,9 @@ export default function MoviesWatchlistPage() {
                   triggerHaptic('light');
                   setFilterSheetOpen(true);
                 }}
-                className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-white/12 liquid-spring"
+                className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
               >
-                <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary-container)]">sort</span>
+                <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]">sort</span>
                 <span>Sort: {sortLabel}</span>
               </button>
             </div>
@@ -145,9 +145,10 @@ export default function MoviesWatchlistPage() {
               <button
                 type="button"
                 data-focusable="true"
+                aria-pressed={mounted ? activeTab === 'watchlist' : undefined}
                 onClick={() => setActiveTab('watchlist')}
                 className={`px-4 py-2 rounded-full text-[13px] font-semibold liquid-spring tabular-nums ${
-                  activeTab === 'watchlist'
+                  mounted && activeTab === 'watchlist'
                     ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                     : 'glass-tier-1 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                 }`}
@@ -157,9 +158,10 @@ export default function MoviesWatchlistPage() {
               <button
                 type="button"
                 data-focusable="true"
+                aria-pressed={mounted ? activeTab === 'watched' : undefined}
                 onClick={() => setActiveTab('watched')}
                 className={`px-4 py-2 rounded-full text-[13px] font-semibold liquid-spring tabular-nums ${
-                  activeTab === 'watched'
+                  mounted && activeTab === 'watched'
                     ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                     : 'glass-tier-1 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                 }`}
@@ -186,10 +188,10 @@ export default function MoviesWatchlistPage() {
 
         {!mounted ? (
           <div className="flex flex-col gap-5">
-            <div className="h-[300px] rounded-[2rem] bg-white/5 animate-pulse" />
+            <div className="h-[300px] rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="aspect-[2/3] rounded-[2rem] bg-white/5 animate-pulse" />
+                <div key={i} className="aspect-[2/3] rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
               ))}
             </div>
           </div>
@@ -200,7 +202,7 @@ export default function MoviesWatchlistPage() {
               if (currentList.length === 0) {
                 return (
                   <div className="glass-tier-1 rounded-[2rem] p-8 my-4 text-center flex flex-col items-center gap-3">
-                    <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 flex items-center justify-center text-[var(--md-sys-color-primary-container)] mb-1">
+                    <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
                       <span className="material-symbols-rounded text-[32px]">movie</span>
                     </div>
                     <h3 className="text-[20px] font-bold text-[var(--md-sys-color-on-surface)]">
@@ -245,7 +247,7 @@ export default function MoviesWatchlistPage() {
                       {/* Poster */}
                       <Link
                         href={`/movie/${heroPick.id}`}
-                        className="relative z-10 w-36 sm:w-48 shrink-0 rounded-[1rem] overflow-hidden shadow-2xl ring-1 ring-white/20"
+                        className="relative z-10 w-36 sm:w-48 shrink-0 rounded-[1rem] overflow-hidden shadow-2xl ring-1 ring-[var(--bp-divider)]"
                       >
                         <Image
                           src={getImageUrl(heroPick.poster_path, 'w500')}
@@ -259,7 +261,7 @@ export default function MoviesWatchlistPage() {
                       {/* Details */}
                       <div className="relative z-10 flex flex-col gap-3.5 flex-1 min-w-0 w-full">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary-container)] text-[11px] font-bold uppercase tracking-wider">
+                          <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary)] text-[11px] font-bold uppercase tracking-wider">
                             Featured Spotlight
                           </span>
                           {heroPick.runtime ? (
@@ -282,7 +284,7 @@ export default function MoviesWatchlistPage() {
                           {heroPick.vote_average ? (
                             <>
                               <span>·</span>
-                              <span className="flex items-center gap-1 text-[var(--md-sys-color-primary-container)] font-semibold">
+                              <span className="flex items-center gap-1 text-[var(--md-sys-color-primary)] font-semibold">
                                 <span>★</span>
                                 <span>{heroPick.vote_average.toFixed(1)} TMDB</span>
                               </span>
@@ -304,7 +306,7 @@ export default function MoviesWatchlistPage() {
                           <Link
                             href={`/movie/${heroPick.id}`}
                             data-focusable="true"
-                            className="px-5 py-3 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold flex items-center gap-2 hover:bg-white/15 liquid-spring"
+                            className="px-5 py-3 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold flex items-center gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring"
                           >
                             <span className="material-symbols-rounded text-[18px]">info</span>
                             <span>Details</span>
@@ -331,7 +333,7 @@ export default function MoviesWatchlistPage() {
                           {remainingList.map((show) => (
                             <article
                               key={show.id}
-                              className="glass-tier-1 rounded-[2rem] p-3 flex flex-col gap-3 group hover:bg-white/10 liquid-spring"
+                              className="glass-tier-1 rounded-[2rem] p-3 flex flex-col gap-3 group hover:bg-[var(--bp-surface-hover)] liquid-spring"
                             >
                               <Link
                                 href={`/movie/${show.id}`}
@@ -346,7 +348,7 @@ export default function MoviesWatchlistPage() {
                                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                                 />
                                 {show.vote_average ? (
-                                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-primary-container)] flex items-center gap-1 tabular-nums">
+                                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-primary)] flex items-center gap-1 tabular-nums">
                                     <span>★</span>
                                     <span>{show.vote_average.toFixed(1)}</span>
                                   </div>
@@ -393,6 +395,7 @@ export default function MoviesWatchlistPage() {
                                 transition={{ duration: 0.22 }}
                               >
                                 <SwipeableActionCard
+                                  roundedClassName="rounded-[1.5rem]"
                                   onSwipeRight={() => handleToggleWatched(show)}
                                   rightLabel={isMovieWatched(show.id) ? 'Unwatch' : 'Watched'}
                                   leftActions={[
@@ -404,7 +407,7 @@ export default function MoviesWatchlistPage() {
                                     },
                                   ]}
                                 >
-                                  <div className="glass-tier-1 rounded-[1.5rem] overflow-hidden flex group hover:bg-white/10 transition-colors">
+                                  <div className="glass-tier-1 rounded-[1.5rem] overflow-hidden flex group hover:bg-[var(--bp-surface-hover)] transition-colors">
                                     <Link
                                       href={`/movie/${show.id}`}
                                       data-focusable="true"

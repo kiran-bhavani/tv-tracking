@@ -168,7 +168,7 @@ export default function WatchlistPage() {
                 Shows
               </h1>
               {mounted && (
-                <span className="px-3.5 py-1 rounded-full glass-tier-1 text-[12px] font-semibold text-[var(--md-sys-color-primary-container)] border border-[var(--md-sys-color-primary-container)]/30 tabular-nums">
+                <span className="px-3.5 py-1 rounded-full glass-tier-1 text-[12px] font-semibold text-[var(--md-sys-color-primary)] border border-[var(--md-sys-color-primary-container)]/30 tabular-nums">
                   {activeShows.length} {statusCountLabel}
                 </span>
               )}
@@ -182,7 +182,7 @@ export default function WatchlistPage() {
                   triggerHaptic('light');
                   setFilterSheetOpen(true);
                 }}
-                className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-white/12 liquid-spring"
+                className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
               >
                 <span className="material-symbols-rounded text-[18px]">filter_list</span>
                 <span>Filter</span>
@@ -194,7 +194,7 @@ export default function WatchlistPage() {
                   triggerHaptic('light');
                   setFilterSheetOpen(true);
                 }}
-                className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-white/12 liquid-spring"
+                className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
               >
                 <span className="material-symbols-rounded text-[18px]">sort</span>
                 <span>Sort: {sortLabel}</span>
@@ -242,10 +242,10 @@ export default function WatchlistPage() {
         {/* Active Queue Section */}
         {!mounted ? (
           <div className="space-y-6">
-            <div className="h-[340px] rounded-[2rem] bg-white/5 animate-pulse" />
+            <div className="h-[340px] rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-52 rounded-[2rem] bg-white/5 animate-pulse" />
+                <div key={i} className="h-52 rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
               ))}
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function WatchlistPage() {
                       ? 'Your Active Queue'
                       : STATUS_OPTIONS.find((s) => s.id === statusFilter)?.label || 'My Shows'}
                   </h2>
-                  <span className="text-[13px] font-semibold text-[var(--md-sys-color-primary-container)] tabular-nums">
+                  <span className="text-[13px] font-semibold text-[var(--md-sys-color-primary)] tabular-nums">
                     {queueShows.length} {queueShows.length === 1 ? 'show' : 'shows'}
                   </span>
                 </div>
@@ -277,40 +277,38 @@ export default function WatchlistPage() {
                       return (
                         <article
                           key={show.id}
-                          className="group glass-tier-1 rounded-[1.5rem] p-2.5 flex flex-col gap-2.5 hover:bg-white/10 liquid-spring"
+                          className="group glass-tier-1 rounded-[1.5rem] p-2.5 flex flex-col gap-2.5 hover:bg-[var(--bp-surface-hover)] liquid-spring"
                         >
-                          <Link
-                            href={`/show/${show.id}`}
-                            data-focusable="true"
-                            className="aspect-[2/3] relative w-full rounded-[1rem] bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden"
-                          >
-                            <Image
-                              src={getImageUrl(show.poster_path, 'w342')}
-                              alt={show.name}
-                              fill
-                              sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
-                              className="object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                          <div className="aspect-[2/3] relative w-full rounded-[1rem] bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden">
+                            <Link
+                              href={`/show/${show.id}`}
+                              data-focusable="true"
+                              className="block relative w-full h-full"
+                            >
+                              <Image
+                                src={getImageUrl(show.poster_path, 'w342')}
+                                alt={show.name}
+                                fill
+                                sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
+                                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                            </Link>
                             <button
                               type="button"
                               data-focusable="true"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                handleQuickWatchNext(show);
-                              }}
+                              onClick={() => handleQuickWatchNext(show)}
                               aria-label={`Mark ${show.name} S${String(next.season).padStart(2, '0')}E${String(next.episode).padStart(2, '0')} watched`}
-                              className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all"
+                              className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all"
                             >
                               <span className="material-symbols-rounded text-[18px]">add</span>
                             </button>
-                            <div className="absolute bottom-2.5 left-2.5">
-                              <span className="font-mono-tech text-[11px] font-bold text-white glass-tier-2 px-2 py-0.5 rounded-full">
+                            <div className="absolute bottom-2.5 left-2.5 z-10 pointer-events-none">
+                              <span className="font-mono-tech text-[11px] font-bold text-white bg-black/65 backdrop-blur-md px-2 py-0.5 rounded-full">
                                 S{String(next.season).padStart(2, '0')}E{String(next.episode).padStart(2, '0')}
                               </span>
                             </div>
-                          </Link>
+                          </div>
 
                           <div className="px-1 flex flex-col gap-1.5">
                             <Link
@@ -320,7 +318,7 @@ export default function WatchlistPage() {
                               {show.name}
                             </Link>
                             {totalEpisodes > 0 && (
-                              <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                              <div className="w-full bg-[var(--bp-divider)] h-1.5 rounded-full overflow-hidden">
                                 <div
                                   className="bg-[var(--md-sys-color-primary-container)] h-full transition-all"
                                   style={{ width: `${progressPercent}%` }}
@@ -354,6 +352,7 @@ export default function WatchlistPage() {
                             transition={{ duration: 0.22 }}
                           >
                             <SwipeableActionCard
+                              roundedClassName="rounded-[2rem]"
                               onSwipeRight={() => handleQuickWatchNext(show)}
                               rightLabel={nextCode}
                               leftActions={[
@@ -383,7 +382,7 @@ export default function WatchlistPage() {
                                 },
                               ]}
                             >
-                              <article className="glass-tier-1 rounded-[2rem] p-4 flex flex-col gap-3.5 group hover:bg-white/10 liquid-spring">
+                              <article className="glass-tier-1 rounded-[2rem] p-4 flex flex-col gap-3.5 group hover:bg-[var(--bp-surface-hover)] liquid-spring">
                                 <Link
                                   href={`/show/${show.id}`}
                                   data-focusable="true"
@@ -398,7 +397,7 @@ export default function WatchlistPage() {
                                   />
                                   {show.vote_average ? (
                                     <div className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full glass-tier-2 text-[11px] font-semibold text-[var(--md-sys-color-on-surface)] tabular-nums flex items-center gap-1">
-                                      <span className="text-[var(--md-sys-color-primary-container)]">★</span>
+                                      <span className="text-[var(--md-sys-color-primary)]">★</span>
                                       <span>{show.vote_average.toFixed(1)}</span>
                                     </div>
                                   ) : null}
@@ -425,13 +424,13 @@ export default function WatchlistPage() {
                                       handleQuickWatchNext(show);
                                     }}
                                     aria-label={`Log next episode of ${show.name}`}
-                                    className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary-container)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)] liquid-spring shrink-0"
+                                    className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)] liquid-spring shrink-0"
                                   >
                                     <span className="material-symbols-rounded text-[18px]">add</span>
                                   </button>
                                 </div>
 
-                                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div className="w-full h-1.5 rounded-full bg-[var(--bp-divider)] overflow-hidden">
                                   <div
                                     className="h-full rounded-full bg-[var(--md-sys-color-primary-container)] transition-all duration-300"
                                     style={{ width: `${progressPercent}%` }}
@@ -450,7 +449,7 @@ export default function WatchlistPage() {
 
             {activeShows.length === 0 && (
               <div className="glass-tier-1 rounded-[2rem] p-8 my-4 text-center flex flex-col items-center gap-3">
-                <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 flex items-center justify-center text-[var(--md-sys-color-primary-container)] mb-1">
+                <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
                   <span className="material-symbols-rounded text-[32px]">tv</span>
                 </div>
                 <h3 className="text-[20px] font-bold text-[var(--md-sys-color-on-surface)]">
@@ -494,11 +493,11 @@ export default function WatchlistPage() {
             {finishedShows.length > 0 && statusFilter === 'active' && (
               <section className="mt-4 flex flex-col gap-5">
                 <div className="flex items-center gap-4">
-                  <div className="h-px bg-white/10 flex-1" />
+                  <div className="h-px bg-[var(--bp-divider)] flex-1" />
                   <h2 className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-widest">
                     Finished / Caught Up
                   </h2>
-                  <div className="h-px bg-white/10 flex-1" />
+                  <div className="h-px bg-[var(--bp-divider)] flex-1" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {finishedShows.map((show) => {

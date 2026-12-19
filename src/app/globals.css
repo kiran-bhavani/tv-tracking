@@ -92,12 +92,17 @@
   --bp-glass-pill-hover: light-dark(rgb(18 19 24 / 0.11), rgb(255 255 255 / 0.13));
   --bp-glass-border: light-dark(rgb(18 19 24 / 0.12), rgb(255 255 255 / 0.12));
   --bp-track-bg: light-dark(rgb(18 19 24 / 0.10), rgb(255 255 255 / 0.12));
+  --bp-surface-subtle: light-dark(rgb(18 19 24 / 0.04), rgb(255 255 255 / 0.05));
+  --bp-surface-hover: light-dark(rgb(18 19 24 / 0.08), rgb(255 255 255 / 0.10));
+  --bp-input-bg: light-dark(rgb(18 19 24 / 0.05), rgb(0 0 0 / 0.30));
+  --bp-divider: light-dark(rgb(18 19 24 / 0.10), rgb(255 255 255 / 0.10));
+  --bp-on-amber: #2B1700;
   --bp-header-scrim: light-dark(rgb(246 247 250 / 0.88), rgb(18 19 24 / 0.72));
 
   --md-sys-color-primary: light-dark(#C27200, #FFC688);
   --md-sys-color-on-primary: light-dark(#FFFFFF, #482900);
   --md-sys-color-primary-container: light-dark(#FF9F0A, #FF9F0A);
-  --md-sys-color-on-primary-container: light-dark(#2B1700, #673D00);
+  --md-sys-color-on-primary-container: light-dark(#2B1700, #2B1700);
   --md-sys-color-primary-fixed: light-dark(#FFDDBB, #FFDDBB);
   --md-sys-color-primary-fixed-dim: light-dark(#FFB868, #FFB868);
   --md-sys-color-on-primary-fixed: light-dark(#2B1700, #2B1700);
@@ -168,7 +173,7 @@ html {
 body {
   background-color: var(--md-sys-color-background);
   color: var(--md-sys-color-on-background);
-  overflow-x: hidden;
+  overflow-x: clip;
   font-variant-numeric: tabular-nums;
 }
 

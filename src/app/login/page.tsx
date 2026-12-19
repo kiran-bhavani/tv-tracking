@@ -126,7 +126,7 @@ export default function LoginPage() {
       {/* Frosted Liquid Glass Auth Card */}
       <section className="glass-tier-2 rounded-[2rem] p-6 flex flex-col gap-5 my-6">
         {!pendingLink && (
-          <div className="bg-black/30 p-1 rounded-full grid grid-cols-2 gap-1 border border-white/10">
+          <div className="bg-[var(--bp-input-bg)] p-1 rounded-full grid grid-cols-2 gap-1 border border-[var(--bp-divider)]">
             <span className="rounded-full py-2 px-4 text-[13px] font-semibold bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-center shadow-sm">
               Sign In
             </span>
@@ -162,7 +162,7 @@ export default function LoginPage() {
               autoCapitalize="none"
               enterKeyHint="next"
               placeholder="alex@bingepulse.app"
-              className="w-full rounded-full bg-black/30 border border-white/15 px-4 py-3 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/50 focus:outline-none focus:border-[var(--md-sys-color-primary-container)] focus:ring-1 focus:ring-[var(--md-sys-color-primary-container)] transition-all disabled:opacity-50"
+              className="w-full rounded-full bg-[var(--bp-input-bg)] border border-[var(--bp-divider)] px-4 py-3 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/50 focus:outline-none focus:border-[var(--md-sys-color-primary-container)] focus:ring-1 focus:ring-[var(--md-sys-color-primary-container)] transition-all disabled:opacity-50"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -176,7 +176,7 @@ export default function LoginPage() {
                 Password
               </label>
               {!pendingLink && (
-                <Link href="/forgot-password" className="text-[12px] font-semibold text-[var(--md-sys-color-primary-container)] hover:underline">
+                <Link href="/forgot-password" className="text-[12px] font-semibold text-[var(--md-sys-color-primary)] hover:underline">
                   Forgot password?
                 </Link>
               )}
@@ -189,7 +189,7 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 enterKeyHint="done"
                 placeholder="••••••••••••"
-                className="w-full rounded-full bg-black/30 border border-white/15 pl-4 pr-12 py-3 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/50 focus:outline-none focus:border-[var(--md-sys-color-primary-container)] focus:ring-1 focus:ring-[var(--md-sys-color-primary-container)] transition-all"
+                className="w-full rounded-full bg-[var(--bp-input-bg)] border border-[var(--bp-divider)] pl-4 pr-12 py-3 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/50 focus:outline-none focus:border-[var(--md-sys-color-primary-container)] focus:ring-1 focus:ring-[var(--md-sys-color-primary-container)] transition-all"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -219,35 +219,25 @@ export default function LoginPage() {
         {!pendingLink && (
           <>
             <div className="flex items-center gap-3 my-0.5">
-              <div className="h-px flex-1 bg-white/10" />
+              <div className="h-px flex-1 bg-[var(--bp-divider)]" />
               <span className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">or continue with</span>
-              <div className="h-px flex-1 bg-white/10" />
+              <div className="h-px flex-1 bg-[var(--bp-divider)]" />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={handleGoogleLogin}
-                disabled={loading}
-                className="liquid-glass-pill rounded-full py-2.5 px-3 flex items-center justify-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-white/15 liquid-spring"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M22.56 12.25C22.56 11.47 22.49 10.72 22.36 10H12V14.26H17.92C17.66 15.63 16.88 16.81 15.69 17.6V20.36H19.26C21.35 18.44 22.56 15.6 22.56 12.25Z" fill="#4285F4" />
-                  <path d="M12 23C14.97 23 17.46 22.02 19.26 20.36L15.69 17.6C14.71 18.25 13.46 18.66 12 18.66C9.17001 18.66 6.77001 16.75 5.86001 14.18H2.17001V17.04C3.99001 20.64 7.69001 23 12 23Z" fill="#34A853" />
-                  <path d="M5.86001 14.18C5.63001 13.51 5.5 12.78 5.5 12.02C5.5 11.26 5.63001 10.53 5.86001 9.86001V7.00001H2.17001C1.41001 8.52001 1 10.22 1 12.02C1 13.82 1.41001 15.52 2.17001 17.04L5.86001 14.18Z" fill="#FBBC05" />
-                  <path d="M12 5.38C13.62 5.38 15.07 5.94 16.21 7.03L19.34 3.9C17.45 2.14 14.97 1 12 1C7.69 1 3.99 3.36 2.17 6.96L5.86 9.82C6.77 7.25 9.17 5.38 12 5.38Z" fill="#EA4335" />
-                </svg>
-                <span>Google</span>
-              </button>
-
-              <Link
-                href="/login/email"
-                className="liquid-glass-pill rounded-full py-2.5 px-3 flex items-center justify-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-white/15 liquid-spring"
-              >
-                <span className="material-symbols-rounded text-[18px]">mail</span>
-                <span>Email</span>
-              </Link>
-            </div>
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={loading}
+              className="w-full liquid-glass-pill rounded-full py-2.5 px-4 flex items-center justify-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M22.56 12.25C22.56 11.47 22.49 10.72 22.36 10H12V14.26H17.92C17.66 15.63 16.88 16.81 15.69 17.6V20.36H19.26C21.35 18.44 22.56 15.6 22.56 12.25Z" fill="#4285F4" />
+                <path d="M12 23C14.97 23 17.46 22.02 19.26 20.36L15.69 17.6C14.71 18.25 13.46 18.66 12 18.66C9.17001 18.66 6.77001 16.75 5.86001 14.18H2.17001V17.04C3.99001 20.64 7.69001 23 12 23Z" fill="#34A853" />
+                <path d="M5.86001 14.18C5.63001 13.51 5.5 12.78 5.5 12.02C5.5 11.26 5.63001 10.53 5.86001 9.86001V7.00001H2.17001C1.41001 8.52001 1 10.22 1 12.02C1 13.82 1.41001 15.52 2.17001 17.04L5.86001 14.18Z" fill="#FBBC05" />
+                <path d="M12 5.38C13.62 5.38 15.07 5.94 16.21 7.03L19.34 3.9C17.45 2.14 14.97 1 12 1C7.69 1 3.99 3.36 2.17 6.96L5.86 9.82C6.77 7.25 9.17 5.38 12 5.38Z" fill="#EA4335" />
+              </svg>
+              <span>Continue with Google</span>
+            </button>
           </>
         )}
 
@@ -268,8 +258,8 @@ export default function LoginPage() {
 
       <footer className="text-center">
         <Link href="/settings" className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors">
-          Import from <span className="text-[var(--md-sys-color-primary-container)] font-semibold">Letterboxd</span> or{' '}
-          <span className="text-[var(--md-sys-color-primary-container)] font-semibold">Trakt</span>
+          Import from <span className="text-[var(--md-sys-color-primary)] font-semibold">Letterboxd</span> or{' '}
+          <span className="text-[var(--md-sys-color-primary)] font-semibold">Trakt</span>
         </Link>
       </footer>
     </div>

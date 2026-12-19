@@ -45,15 +45,19 @@ export default function SocialStoryModal({
         // User cancelled share sheet
       }
     } else {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      showAppToast('Link copied to clipboard!', 'success');
-      window.setTimeout(() => setCopied(false), 2000);
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        setCopied(true);
+        showAppToast('Link copied to clipboard!', 'success');
+        window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        showAppToast('Could not copy link automatically.', 'error');
+      }
     }
   };
 
   return (
-    <AccessibleModal open={true} onClose={onClose} labelledBy="story-card-title" className="w-[min(92vw,24rem)]">
+    <AccessibleModal open={true} onClose={onClose} unstyled labelledBy="story-card-title" className="w-[min(92vw,24rem)]">
       <div className="w-full flex flex-col items-center gap-3 p-2 max-h-[90dvh] overflow-y-auto hide-scrollbar">
         <div className="w-full flex justify-end">
           <button

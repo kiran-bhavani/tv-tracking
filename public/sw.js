@@ -1,5 +1,7 @@
-const SHELL_CACHE = 'bingepulse-shell-v1';
-const DATA_CACHE = 'bingepulse-data-v1';
+const SHELL_CACHE = 'bingepulse-shell-v2';
+const STATIC_CACHE = 'bingepulse-static-v2';
+const API_CACHE = 'bingepulse-api-v2';
+const CURRENT_CACHES = new Set([SHELL_CACHE, STATIC_CACHE, API_CACHE]);
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -17,13 +19,26 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k !== SHELL_CACHE && k !== DATA_CACHE)
+            .filter((k) => !CURRENT_CACHES.has(k))
             .map((k) => caches.delete(k))
         )
       )
       .then(() => self.clients.claim())
   );
 });
+
+async function shouldCacheResponse(url, res) {
+  if (!res || !res.ok) return false;
+  if (url.pathname.startsWith('/api/omdb')) {
+    try {
+      const json = await res.clone().json();
+      return Boolean(json && json.Response === 'True');
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -32,18 +47,30 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Stale-while-revalidate for Edge-cached TMDB/OMDb JSON & Next static assets
-  if (
-    url.pathname.startsWith('/api/tmdb') ||
-    url.pathname.startsWith('/api/omdb') ||
-    url.pathname.startsWith('/_next/static/')
-  ) {
+  // Separate immutable Next.js static chunks so API browsing cannot evict live bundles
+  if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
-      caches.open(DATA_CACHE).then(async (cache) => {
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res && res.ok) {
+          await cache.put(request, res.clone());
+        }
+        return res;
+      })
+    );
+    return;
+  }
+
+  // Bounded SWR cache for TMDB / valid OMDb API JSON
+  if (url.pathname.startsWith('/api/tmdb') || url.pathname.startsWith('/api/omdb')) {
+    event.respondWith(
+      caches.open(API_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
         const networkPromise = fetch(request)
           .then(async (res) => {
-            if (res && res.ok) {
+            if (await shouldCacheResponse(url, res)) {
               await cache.put(request, res.clone());
               const keys = await cache.keys();
               if (keys.length > 120) {

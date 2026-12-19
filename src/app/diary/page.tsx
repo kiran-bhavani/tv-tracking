@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import TopNav from '@/components/TopNav';
-import { useStore, findWatchlistItem } from '@/store/useStore';
-import { getImageUrl } from '@/lib/utils';
+import LogEntrySheet from '@/components/LogEntrySheet';
+import { showAppToast } from '@/components/ui/ToastProvider';
+import { useStore, findWatchlistItem, type WatchlistShow } from '@/store/useStore';
+import { canonicalEpisodeId, computeNextEpisode, dedupeWatchedEpisodes, getImageUrl } from '@/lib/utils';
 
 type DiaryFilter = 'all' | 'tv' | 'movie' | 'rewatch' | 'skipped';
 
@@ -26,12 +28,59 @@ interface DiaryItem {
 export default function DiaryPage() {
   const [mounted, setMounted] = useState(false);
   const [filter, setFilter] = useState<DiaryFilter>('all');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [selectedTitle, setSelectedTitle] = useState<WatchlistShow | null>(null);
 
   const watchlist = useStore((s) => s.watchlist);
   const watchedEpisodes = useStore((s) => s.watchedEpisodes);
   const watchedMovies = useStore((s) => s.watchedMovies);
   const movieReviews = useStore((s) => s.movieReviews);
   const movieWatchLogs = useStore((s) => s.movieWatchLogs);
+  const markMovieWatched = useStore((s) => s.markMovieWatched);
+  const saveMovieReview = useStore((s) => s.saveMovieReview);
+  const toggleEpisodeWatched = useStore((s) => s.toggleEpisodeWatched);
+  const rateEpisode = useStore((s) => s.rateEpisode);
+  const setEpisodeNote = useStore((s) => s.setEpisodeNote);
+
+  const watchlistItems = useMemo(
+    () =>
+      Object.values(watchlist || {})
+        .filter((item): item is WatchlistShow => Boolean(item && item.id && item.name))
+        .toSorted((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)),
+    [watchlist]
+  );
+
+  const handleSaveLogEntry = (entry: { rating: number; note: string; isRewatch: boolean; watchedDate: string }) => {
+    if (!selectedTitle) return;
+    const watchedAtIso = new Date(`${entry.watchedDate}T12:00:00`).toISOString();
+
+    if (selectedTitle.type === 'movie') {
+      markMovieWatched(selectedTitle.id, true);
+      saveMovieReview(selectedTitle.id, {
+        rating: entry.rating,
+        review: entry.note || undefined,
+        isRewatch: entry.isRewatch,
+        watchedDate: watchedAtIso,
+      });
+      showAppToast(`Logged ${selectedTitle.name}`, 'success');
+    } else {
+      const showWatched = dedupeWatchedEpisodes(watchedEpisodes[selectedTitle.id]);
+      const next = computeNextEpisode(selectedTitle.seasons, showWatched);
+      const epId = canonicalEpisodeId(next.season, next.episode);
+      const alreadyWatched = showWatched.some((e) => e.season === next.season && e.episode === next.episode);
+      if (!alreadyWatched) {
+        toggleEpisodeWatched(selectedTitle.id, { id: epId, season: next.season, episode: next.episode, watchedAt: watchedAtIso });
+      }
+      if (entry.rating > 0) {
+        rateEpisode(selectedTitle.id, epId, entry.rating, next.season, next.episode);
+      }
+      if (entry.note) {
+        setEpisodeNote(selectedTitle.id, epId, entry.note, next.season, next.episode);
+      }
+      showAppToast(`Logged ${selectedTitle.name} S${next.season}E${next.episode}`, 'success');
+    }
+    setSelectedTitle(null);
+  };
 
   useEffect(() => setMounted(true), []);
 
@@ -128,8 +177,8 @@ export default function DiaryPage() {
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
         {/* Page Header Row */}
-        <section className="hidden md:flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <section className="flex flex-wrap items-center justify-between gap-4">
+          <div className="hidden md:flex items-center gap-4">
             <h1 className="text-[32px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
               Watch Diary
             </h1>
@@ -139,7 +188,52 @@ export default function DiaryPage() {
               </span>
             )}
           </div>
+          {mounted && watchlistItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setPickerOpen((v) => !v)}
+              className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] text-[13px] font-bold flex items-center gap-1.5 hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+            >
+              <span className="material-symbols-rounded text-[18px]">add</span>
+              <span>Log Entry</span>
+            </button>
+          )}
         </section>
+
+        {mounted && pickerOpen && (
+          <section className="glass-tier-2 rounded-[1.5rem] p-4 border border-[var(--bp-divider)] flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
+                Choose a title to log
+              </span>
+              <button
+                type="button"
+                onClick={() => setPickerOpen(false)}
+                className="text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+              >
+                Cancel
+              </button>
+            </div>
+            <div className="flex overflow-x-auto gap-2.5 pb-1 no-scrollbar">
+              {watchlistItems.slice(0, 12).map((item) => (
+                <button
+                  key={`${item.type}_${item.id}`}
+                  type="button"
+                  onClick={() => {
+                    setSelectedTitle(item);
+                    setPickerOpen(false);
+                  }}
+                  className="shrink-0 flex items-center gap-2.5 px-3 py-2 rounded-full glass-tier-1 hover:bg-[var(--bp-surface-hover)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] liquid-spring"
+                >
+                  <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary)]">
+                    {item.type === 'movie' ? 'movie' : 'tv'}
+                  </span>
+                  <span className="max-w-[160px] truncate">{item.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 3-Column Stats Glass Cards */}
         {mounted && entries.length > 0 && (
@@ -147,7 +241,7 @@ export default function DiaryPage() {
             <div className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">Total Logs</span>
-                <span className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary-container)] text-[11px] font-semibold flex items-center gap-1.5">
+                <span className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary)] text-[11px] font-semibold flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--md-sys-color-primary-container)] animate-pulse" />
                   Synced
                 </span>
@@ -168,7 +262,7 @@ export default function DiaryPage() {
               <span className="text-2xl font-bold text-[var(--md-sys-color-on-surface)] tabular-nums">
                 {tvCount} TV · {movieCount} Films
               </span>
-              <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden flex">
+              <div className="w-full h-2 rounded-full bg-[var(--bp-divider)] overflow-hidden flex">
                 <div className="h-full bg-[var(--md-sys-color-primary-container)]" style={{ width: `${tvPct}%` }} />
               </div>
             </div>
@@ -176,7 +270,7 @@ export default function DiaryPage() {
             <div className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">Rated Entries</span>
-                <span className="material-symbols-rounded text-[var(--md-sys-color-primary-container)] text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                <span className="material-symbols-rounded text-[var(--md-sys-color-primary)] text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
               </div>
               <span className="text-3xl font-bold text-[var(--md-sys-color-on-surface)] tabular-nums">
                 {entries.filter((e) => typeof e.rating === 'number' && e.rating > 0).length}
@@ -202,6 +296,7 @@ export default function DiaryPage() {
             <button
               key={tab.id}
               type="button"
+              aria-pressed={filter === tab.id}
               onClick={() => setFilter(tab.id)}
               className={`px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap liquid-spring ${
                 filter === tab.id
@@ -217,12 +312,12 @@ export default function DiaryPage() {
         {!mounted ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-24 rounded-[1.5rem] bg-white/5 animate-pulse" />
+              <div key={i} className="h-24 rounded-[1.5rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
             ))}
           </div>
         ) : filteredEntries.length === 0 ? (
           <div className="glass-tier-1 rounded-[2rem] p-10 text-center flex flex-col items-center gap-3">
-            <span className="material-symbols-rounded text-[36px] text-[var(--md-sys-color-primary-container)]">history_edu</span>
+            <span className="material-symbols-rounded text-[36px] text-[var(--md-sys-color-primary)]">history_edu</span>
             <h2 className="text-[20px] font-bold text-[var(--md-sys-color-on-surface)]">
               No Diary Entries Yet
             </h2>
@@ -236,9 +331,9 @@ export default function DiaryPage() {
               <Link
                 key={entry.id}
                 href={entry.mediaType === 'movie' ? `/movie/${entry.mediaId}` : `/show/${entry.mediaId}`}
-                className="glass-tier-1 rounded-[1.5rem] p-4 flex gap-4 hover:bg-white/10 liquid-spring"
+                className="glass-tier-1 rounded-[1.5rem] p-4 flex gap-4 hover:bg-[var(--bp-surface-hover)] liquid-spring"
               >
-                <div className="w-20 h-28 relative rounded-[0.875rem] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] shrink-0 border border-white/10">
+                <div className="w-20 h-28 relative rounded-[0.875rem] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] shrink-0 border border-[var(--bp-divider)]">
                   <Image
                     src={getImageUrl(entry.posterPath, 'w185')}
                     alt={entry.title}
@@ -251,7 +346,7 @@ export default function DiaryPage() {
                 <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[12px] font-semibold text-[var(--md-sys-color-primary-container)] tabular-nums">
+                      <span className="text-[12px] font-semibold text-[var(--md-sys-color-primary)] tabular-nums">
                         {new Date(entry.watchedAt).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
@@ -259,7 +354,7 @@ export default function DiaryPage() {
                         })}
                       </span>
                       {typeof entry.rating === 'number' && entry.rating > 0 && (
-                        <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary-container)] text-[12px] font-semibold tabular-nums">
+                        <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary)] text-[12px] font-semibold tabular-nums">
                           <span className="material-symbols-rounded text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                           {entry.rating}
                         </span>
@@ -270,7 +365,7 @@ export default function DiaryPage() {
                       <h3 className="font-semibold text-[16px] text-[var(--md-sys-color-on-surface)] truncate">
                         {entry.title}
                       </h3>
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[var(--md-sys-color-on-surface-variant)] text-[11px] font-semibold tabular-nums">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[var(--bp-surface-subtle)] text-[var(--md-sys-color-on-surface-variant)] text-[11px] font-semibold tabular-nums">
                         {entry.subtitle}
                       </span>
                     </div>
@@ -300,6 +395,14 @@ export default function DiaryPage() {
           </div>
         )}
       </div>
+
+      <LogEntrySheet
+        open={Boolean(selectedTitle)}
+        onClose={() => setSelectedTitle(null)}
+        title={selectedTitle?.name || ''}
+        subtitle={selectedTitle ? (selectedTitle.type === 'movie' ? 'Movie Log' : 'Next Episode Log') : undefined}
+        onSave={handleSaveLogEntry}
+      />
     </div>
   );
 }

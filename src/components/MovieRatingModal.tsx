@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useStore, WatchlistShow } from '@/store/useStore';
-import { getMediaKey } from '@/lib/utils';
+import { getLocalIsoDate, getMediaKey } from '@/lib/utils';
 import AccessibleModal from './ui/AccessibleModal';
 
 interface MovieRatingModalProps {
@@ -28,7 +28,7 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, defau
   const [watchedDate, setWatchedDate] = useState<string>(
     !defaultRewatch && existingReview?.watchedDate
       ? existingReview.watchedDate.slice(0, 10)
-      : new Date().toISOString().slice(0, 10)
+      : getLocalIsoDate()
   );
 
   const handleSave = () => {
@@ -54,8 +54,8 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, defau
   const activeDisplayRating = hoverRating !== null ? hoverRating : rating;
 
   return (
-    <AccessibleModal open={true} onClose={onClose} labelledBy="movie-rating-title" className="w-[min(94vw,28rem)]">
-      <div className="w-full glass-panel rounded-2xl p-6 shadow-2xl relative flex flex-col gap-5">
+    <AccessibleModal open={true} onClose={onClose} unstyled labelledBy="movie-rating-title" className="w-[min(94vw,28rem)]">
+      <div className="w-full glass-tier-2 rounded-[2rem] border border-[var(--bp-divider)] p-6 shadow-2xl relative flex flex-col gap-5">
         <button
           type="button"
           onClick={onClose}
@@ -96,7 +96,7 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, defau
                   <span
                     className={`material-symbols-rounded text-[32px] transition-colors ${
                       isFull || isHalf
-                        ? 'text-[#F5B400] icon-filled'
+                        ? 'text-[var(--md-sys-color-primary-container)] icon-filled'
                         : 'text-[var(--md-sys-color-on-surface-variant)]/35'
                     }`}
                   >
@@ -120,7 +120,7 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, defau
             id="movie-watched-date"
             type="date"
             value={watchedDate}
-            max={new Date().toISOString().slice(0, 10)}
+            max={getLocalIsoDate()}
             onChange={(e) => setWatchedDate(e.target.value)}
             className="w-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-xl px-3 py-2 text-sm text-[var(--md-sys-color-on-surface)] outline-none focus:border-[var(--md-sys-color-primary)]"
           />
@@ -173,7 +173,7 @@ export default function MovieRatingModal({ movieId, movieTitle, movieData, defau
           <button
             type="button"
             onClick={handleSave}
-            className="flex-1 py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white hover:brightness-110 text-xs font-bold transition-all shadow-lg shadow-[#F43F5E]/25"
+            className="flex-1 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] hover:brightness-110 text-xs font-bold transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
           >
             {existingReview ? 'Update Log' : 'Save Log'}
           </button>

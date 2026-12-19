@@ -120,8 +120,8 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
   };
 
   return (
-    <AccessibleModal open={true} onClose={onClose} labelledBy="roulette-modal-title" className="w-[min(94vw,32rem)]">
-      <div className="w-full glass-panel rounded-2xl p-6 shadow-2xl relative flex flex-col gap-4 overflow-hidden max-h-[90dvh] overflow-y-auto hide-scrollbar">
+    <AccessibleModal open={true} onClose={onClose} unstyled labelledBy="roulette-modal-title" className="w-[min(94vw,32rem)]">
+      <div className="w-full glass-tier-2 rounded-[2rem] border border-[var(--bp-divider)] p-6 shadow-2xl relative flex flex-col gap-4 overflow-hidden max-h-[90dvh] overflow-y-auto hide-scrollbar">
         <button
           type="button"
           onClick={onClose}
@@ -155,7 +155,7 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
                 onClick={() => setMediaType(t)}
                 className={`py-1.5 rounded-full text-xs font-bold transition-colors ${
                   mediaType === t
-                    ? 'bg-[var(--md-sys-color-primary)] text-white'
+                    ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
                     : 'text-[var(--md-sys-color-on-surface-variant)]'
                 }`}
               >
@@ -199,7 +199,7 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
                   onClick={() => setSelectedVibe(vibe.id)}
                   className={`text-xs font-semibold px-3 py-1 rounded-full border transition-all ${
                     selectedVibe === vibe.id
-                      ? 'bg-[var(--md-sys-color-primary)] text-white border-[var(--md-sys-color-primary)]'
+                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] border-[var(--md-sys-color-primary)]'
                       : 'bg-[var(--bp-glass-pill)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                   }`}
                 >
@@ -251,7 +251,7 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
           type="button"
           onClick={handleSpin}
           disabled={isSpinning}
-          className="w-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold text-sm py-3.5 rounded-full shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] font-bold text-sm py-3.5 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(255,159,10,0.35)] hover:brightness-110 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <span className={`material-symbols-rounded text-[20px] ${isSpinning ? 'animate-spin' : ''}`}>
             {isSpinning ? 'progress_activity' : 'auto_awesome'}

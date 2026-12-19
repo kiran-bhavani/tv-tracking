@@ -220,13 +220,13 @@ export default function CommandPaletteModal({
   };
 
   return (
-    <AccessibleModal open={open} onClose={onClose} labelledBy="cmd-palette-label" className="w-[min(94vw,44rem)] mt-12 sm:mt-16">
-      <div className="w-full glass-tier-2 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[82dvh] border border-white/15">
-        <div className="px-5 py-4 border-b border-white/10 flex items-center gap-3">
+    <AccessibleModal open={open} onClose={onClose} labelledBy="cmd-palette-label" className="w-[min(94vw,44rem)] mt-12 sm:mt-16" unstyled>
+      <div className="w-full glass-tier-2 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[82dvh]">
+        <div className="px-5 py-4 border-b border-[var(--bp-divider)] flex items-center gap-3">
           <label id="cmd-palette-label" htmlFor="cmd-palette-input" className="sr-only">
             Quick Search
           </label>
-          <span className="material-symbols-rounded text-[22px] text-[var(--md-sys-color-primary-container)]">search</span>
+          <span className="material-symbols-rounded text-[22px] text-[var(--md-sys-color-primary)]">search</span>
           <input
             id="cmd-palette-input"
             ref={inputRef}
@@ -259,13 +259,13 @@ export default function CommandPaletteModal({
             placeholder="Search movies, TV shows, people, or > commands..."
             className="flex-1 bg-transparent py-1 text-[16px] font-medium text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
           />
-          <kbd className="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 border border-white/10 text-[var(--md-sys-color-on-surface-variant)]">
+          <kbd className="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]">
             ESC
           </kbd>
         </div>
 
         {/* Quick Filter Tabs */}
-        <div className="flex items-center gap-2 px-5 py-2.5 border-b border-white/10 bg-white/[0.03] overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 px-5 py-2.5 border-b border-[var(--bp-divider)] bg-[var(--bp-surface-subtle)] overflow-x-auto no-scrollbar">
           {(
             [
               { id: 'all', label: 'All' },
@@ -277,14 +277,15 @@ export default function CommandPaletteModal({
             <button
               key={t.id}
               type="button"
+              aria-pressed={activeTab === t.id}
               onClick={() => {
                 setActiveTab(t.id);
                 setSelectedIndex(0);
               }}
               className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap liquid-spring ${
                 activeTab === t.id
-                  ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
-                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-white/10 hover:text-[var(--md-sys-color-on-surface)]'
+                  ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)]'
+                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)]'
               }`}
             >
               {t.label}

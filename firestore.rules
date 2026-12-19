@@ -8,7 +8,7 @@ rules_version = '2';
 //
 // Collection: users
 // Document ID: {userId} (Firebase Auth UID)
-// Access: Strict owner-only read and write (contains private watch history & PII).
+// Access: Strict verified owner-only read and write (contains private watch history & PII).
 // Fields:
 //   - uid: string (optional, immutable once set, must equal userId)
 //   - displayName: string (optional, max 120 chars)
@@ -33,12 +33,12 @@ rules_version = '2';
 //   - themePreference: string (optional, 'dark' | 'light' | 'system')
 //   - hideSpoilers: bool (optional)
 //   - myProviders: list (optional, max 100 items)
-//   - createdAt: timestamp | string | int (optional, immutable once set)
-//   - updatedAt: timestamp | string | int (optional)
+//   - createdAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
+//   - updatedAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional)
 //
 // Collection: public_profiles
 // Document ID: {userId} (Firebase Auth UID)
-// Access: Publicly readable for /user/[uid] and WatchTogetherModal; owner-only write.
+// Access: Publicly readable for /user/[uid] and WatchTogetherModal; verified owner-only write.
 //         Strictly forbids PII fields (pushToken, email, dob, phone, phoneNumber, address).
 // Fields:
 //   - uid: string (optional, immutable once set, must equal userId)
@@ -49,12 +49,12 @@ rules_version = '2';
 //   - watchedMovies: map (optional, max 5000 entries)
 //   - libraryStatuses: map (optional, max 5000 entries)
 //   - likedGenres: list (optional, max 50 items)
-//   - createdAt: timestamp | string | int (optional, immutable once set)
-//   - updatedAt: timestamp | string | int (optional)
+//   - createdAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
+//   - updatedAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional)
 //
 // Collection: activityFeed
 // Document ID: auto-generated {entryId}
-// Access: Authenticated read; creator-only create & delete; updates forbidden.
+// Access: Verified-user read; verified creator-only create & delete; updates forbidden.
 // Fields:
 //   - userId: string (required, immutable, must equal request.auth.uid)
 //   - userDisplayName: string (required, 1..120 chars)
@@ -66,24 +66,26 @@ rules_version = '2';
 //   - timestamp: timestamp (required, recent server timestamp)
 //
 // Collection: public_lists
-// Document ID: {listId}
-// Access: Publicly readable for /list/[id] share links; author-only create, update, delete.
+// Document ID: {listId} (1..128 chars, UUID created by client)
+// Access: Publicly readable for /list/[id] share links; verified author-only create, update, delete.
 // Fields:
-//   - id: string (optional, 1..128 chars)
+//   - id: string (optional, 1..128 chars, must equal listId when present)
 //   - name: string (required, 1..120 chars)
 //   - description: string | null (optional, max 1000 chars)
-//   - shows: list (optional, max 500 items)
-//   - items: list (optional, max 500 items)
+//   - shows: list<int> (optional, max 500 items; index 0 checked as int)
+//   - items: list<{id: int, mediaType: 'tv'|'movie'}> (optional, max 500 items; index 0 checked)
 //   - isRanked: bool (optional)
+//   - isPublic: bool (optional, must be true when present)
 //   - authorId: string (required, immutable, must equal request.auth.uid)
 //   - authorName: string (optional, max 120 chars)
-//   - createdAt: timestamp | string (optional, immutable once set)
-//   - updatedAt: timestamp | string (optional)
+//   - createdAt: timestamp | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
+//   - updatedAt: timestamp (recent) | ISO 8601 string (optional)
 //
 // Collection: comments
 // Document ID: auto-generated {commentId}
-// Access: Publicly readable; creator-only create & delete; updates forbidden.
-//         Supports text comments (<= 2000 chars), GIF-only comments, or both.
+// Access: Publicly readable; verified creator-only create & delete; updates forbidden.
+//         Supports text comments (<= 2000 chars, non-whitespace required if no mediaUrl),
+//         GIF-only comments (https:// mediaUrl), or both.
 // Fields:
 //   - showId: int (required, > 0)
 //   - seasonNumber: int (optional, 0..500)
@@ -91,44 +93,53 @@ rules_version = '2';
 //   - mediaType: string (optional, 'tv' | 'movie')
 //   - userId: string (required, immutable, must equal request.auth.uid)
 //   - userDisplayName: string (optional, max 120 chars)
-//   - avatar: string | null (optional, empty or http(s) URL, max 2000 chars)
+//   - avatar: string | null (optional, empty or https:// URL, max 2000 chars)
 //   - showName: string (optional, max 300 chars)
-//   - text: string (optional, max 2000 chars; non-empty required if no mediaUrl)
-//   - mediaUrl: string | null (optional, http(s) URL, max 2000 chars)
+//   - text: string (optional, max 2000 chars; non-whitespace required if no mediaUrl)
+//   - mediaUrl: string | null (optional, https:// URL, max 2000 chars)
 //   - isSpoiler: bool (optional)
-//   - timestamp: timestamp (optional, recent server timestamp)
+//   - timestamp: timestamp (required, recent server timestamp)
 //
 // Collection: episodeReactions
-// Document ID: {docId} (e.g. "{showId}_{seasonNumber}_{episodeNumber}")
-// Access: Publicly readable aggregate tallies; authenticated create/update with bounded
-//         deltas (+/-1 per emotion, <= 2 keys affected); delete forbidden; userVotes forbidden.
+// Document ID: {docId} matching "{showId}_{seasonNumber}_{episodeNumber}"
+//   (positive showId 1..12 digits, season 0..999, episode 0..99999; no leading zeros)
+// Access: Publicly readable aggregate tallies; verified-user create/update ONLY inside an
+//         atomic transaction/batch paired with episodeReactions/{docId}/votes/{request.auth.uid}.
+//         Exact +1 / -1 / switch deltas with zero key removals; delete forbidden; userVotes forbidden.
 // Fields:
 //   - counts: map (required, keys in ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'], int >= 0)
-//   - updatedAt: timestamp | string (optional)
+//   - updatedAt: timestamp (recent) | ISO 8601 string (optional)
 //
 // Subcollection: episodeReactions/{docId}/votes
 // Document ID: {uid} (Firebase Auth UID)
-// Access: Strict owner-only read, create, update, delete.
+// Access: Strict verified owner-only read, create, update, delete.
+//         Every create/update/delete MUST atomically adjust episodeReactions/{docId}.counts
+//         by the exact matching delta via get()/getAfter().
 // Fields:
 //   - emotion: string (required, in ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'])
-//   - createdAt: timestamp | string (optional, immutable once set)
-//   - updatedAt: timestamp | string (optional)
+//   - createdAt: timestamp | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
+//   - updatedAt: timestamp (recent) | ISO 8601 string (optional)
 //
 // Collection: characterVotes
-// Document ID: {docId} (e.g. "{showId}_{seasonNumber}_{episodeNumber}")
-// Access: Publicly readable aggregate tallies; authenticated create/update with bounded
-//         map size and diff checks (<= 2 affected keys, no key removals); delete forbidden; userVotes forbidden.
+// Document ID: {docId} matching "{showId}_{seasonNumber}_{episodeNumber}"
+//   (positive showId 1..12 digits, season 0..999, episode 0..99999; no leading zeros)
+// Access: Publicly readable aggregate tallies; verified-user create/update ONLY inside an
+//         atomic transaction/batch paired with characterVotes/{docId}/votes/{request.auth.uid}.
+//         Exact +1 / -1 / directional A->B switch deltas with zero key removals; delete forbidden;
+//         userVotes forbidden.
 // Fields:
-//   - votes: map (required, max 200 keys mapping personId strings to int counts)
-//   - updatedAt: timestamp | string (optional)
+//   - votes: map (required, 1..200 keys mapping positive personId strings to non-negative int counts)
+//   - updatedAt: timestamp (recent) | ISO 8601 string (optional)
 //
 // Subcollection: characterVotes/{docId}/votes
 // Document ID: {uid} (Firebase Auth UID)
-// Access: Strict owner-only read, create, update, delete.
+// Access: Strict verified owner-only read, create, update, delete.
+//         Every create/update/delete MUST atomically adjust characterVotes/{docId}.votes
+//         by the exact matching delta via get()/getAfter().
 // Fields:
-//   - personId: int (required, > 0)
-//   - createdAt: timestamp | string (optional, immutable once set)
-//   - updatedAt: timestamp | string (optional)
+//   - personId: int (required, 1..999999999999)
+//   - createdAt: timestamp | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
+//   - updatedAt: timestamp (recent) | ISO 8601 string (optional)
 //
 // ===============================================================
 
@@ -144,9 +155,24 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Check if the user is authenticated, non-anonymous, and email-verified when using password auth
+    function isVerifiedUser() {
+      return isAuthenticated() &&
+        'firebase' in request.auth.token &&
+        request.auth.token.firebase is map &&
+        request.auth.token.firebase.get('sign_in_provider', '') != 'anonymous' &&
+        (request.auth.token.firebase.get('sign_in_provider', '') != 'password' ||
+          request.auth.token.get('email_verified', false) == true);
+    }
+
     // Check if user owns the resource (for user-owned documents)
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if verified user owns the resource
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && isOwner(userId);
     }
 
     // Verify UID hasn't been tampered with on create
@@ -184,10 +210,20 @@ service cloud.firestore {
         val.size() <= maxLen;
     }
 
-    // Validate URL format (must start with https:// or http://)
+    // Validate URL format (http:// or https://, non-empty host, no whitespace)
     function isValidUrl(url) {
       return url is string &&
-        (url.matches("^https://.*") || url.matches("^http://.*"));
+        url.size() >= 8 &&
+        url.size() <= 2000 &&
+        url.matches('^https?://[^\\s/?#]+([/?#][^\\s]*)?$');
+    }
+
+    // Validate strict HTTPS URL format (non-empty host, no whitespace)
+    function isValidHttpsUrl(url) {
+      return url is string &&
+        url.size() >= 9 &&
+        url.size() <= 2000 &&
+        url.matches('^https://[^\\s/?#]+([/?#][^\\s]*)?$');
     }
 
     // Validate email format
@@ -208,19 +244,56 @@ service cloud.firestore {
         time <= request.time;
     }
 
-    // Validate optional timestamp or ISO date string
-    function isValidOptionalTimestampOrIso(data, field) {
-      return !(field in data) ||
-        isRecent(data[field]) ||
-        isValidString(data[field], 1, 64);
+    // Validate strict ISO 8601 date-time string (e.g., Date.prototype.toISOString()).
+    // Note: validates format and numeric bounds only, not calendar-specific day limits (e.g., Feb 30).
+    function isValidIsoTimestamp(val) {
+      return val is string &&
+        val.size() >= 20 &&
+        val.size() <= 35 &&
+        val.matches('^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$');
     }
 
-    // Validate optional timestamp, int epoch, or ISO date string
+    // Validate optional stored timestamp or strict ISO 8601 date-time string
+    function isValidOptionalTimestampOrIso(data, field) {
+      return !(field in data) ||
+        data[field] is timestamp ||
+        isValidIsoTimestamp(data[field]);
+    }
+
+    // Validate optional freshly written timestamp (must be recent) or strict ISO 8601 date-time string
+    function isValidOptionalRecentTimestampOrIso(data, field) {
+      return !(field in data) ||
+        isRecent(data[field]) ||
+        isValidIsoTimestamp(data[field]);
+    }
+
+    // Validate optional timestamp, bounded epoch-ms int (1970..2100), or strict ISO 8601 string
     function isValidOptionalFlexibleTimestamp(data, field) {
       return !(field in data) ||
         data[field] is timestamp ||
-        data[field] is int ||
-        isValidString(data[field], 0, 64);
+        (data[field] is int && data[field] >= 0 && data[field] <= 4102444800000) ||
+        isValidIsoTimestamp(data[field]);
+    }
+
+    // Validate optional createdAt on create (timestamp must be recent if used)
+    function isValidOptionalCreateFlexibleTimestamp(data, field) {
+      return !(field in data) ||
+        isRecent(data[field]) ||
+        (data[field] is int && data[field] >= 0 && data[field] <= 4102444800000) ||
+        isValidIsoTimestamp(data[field]);
+    }
+
+    // Validate "{showId}_{seasonNumber}_{episodeNumber}" docId format
+    function isValidEpisodeDocId(docId) {
+      return docId is string &&
+        docId.size() >= 5 &&
+        docId.size() <= 24 &&
+        docId.matches('^[1-9][0-9]{0,11}_(0|[1-9][0-9]{0,2})_(0|[1-9][0-9]{0,4})$');
+    }
+
+    // Validate positive TMDB personId map key string (1..999999999999)
+    function isValidPersonKey(key) {
+      return key is string && key.matches('^[1-9][0-9]{0,11}$');
     }
 
     // Safely read an integer value from a map (defaults to 0 if missing)
@@ -228,13 +301,9 @@ service cloud.firestore {
       return (key in m && m[key] is int) ? m[key] : 0;
     }
 
-    // Sum all allowed reaction emotion counts
-    function totalReactionCount(counts) {
-      return getMapInt(counts, 'mind_blown') +
-        getMapInt(counts, 'sad') +
-        getMapInt(counts, 'hilarious') +
-        getMapInt(counts, 'shocked') +
-        getMapInt(counts, 'boring');
+    // Allowed episode reaction emotion keys
+    function validEmotions() {
+      return ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'];
     }
 
     // ===============================================================
@@ -254,7 +323,7 @@ service cloud.firestore {
       return hasOnlyAllowedFields(allowedFields) &&
         (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
         (!('displayName' in data) || isValidString(data.displayName, 0, 120)) &&
-        (!('photoURL' in data) || data.photoURL == null || (isValidString(data.photoURL, 0, 2000) && (data.photoURL == '' || isValidUrl(data.photoURL)))) &&
+        (!('photoURL' in data) || data.photoURL == null || data.photoURL == '' || isValidUrl(data.photoURL)) &&
         (!('email' in data) || (isValidString(data.email, 0, 320) && (data.email == '' || isValidEmail(data.email)))) &&
         (!('dob' in data) || isValidString(data.dob, 0, 32)) &&
         (!('languages' in data) || isValidList(data.languages, 50)) &&
@@ -290,7 +359,7 @@ service cloud.firestore {
         hasOnlyAllowedFields(allowedFields) &&
         (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
         (!('displayName' in data) || isValidString(data.displayName, 0, 120)) &&
-        (!('photoURL' in data) || data.photoURL == null || (isValidString(data.photoURL, 0, 2000) && (data.photoURL == '' || isValidUrl(data.photoURL)))) &&
+        (!('photoURL' in data) || data.photoURL == null || data.photoURL == '' || isValidUrl(data.photoURL)) &&
         (!('watchlist' in data) || (data.watchlist is map && data.watchlist.size() <= 5000)) &&
         (!('movieReviews' in data) || (data.movieReviews is map && data.movieReviews.size() <= 5000)) &&
         (!('watchedMovies' in data) || (data.watchedMovies is map && data.watchedMovies.size() <= 5000)) &&
@@ -325,37 +394,49 @@ service cloud.firestore {
     }
 
     // Public List Validator
-    function isValidPublicList(data) {
+    function isValidPublicListItem(item) {
+      return item is map &&
+        item.keys().hasOnly(['id', 'mediaType']) &&
+        item.keys().hasAll(['id', 'mediaType']) &&
+        item.id is int &&
+        item.id > 0 &&
+        item.mediaType is string &&
+        item.mediaType in ['tv', 'movie'];
+    }
+
+    function isValidPublicList(data, listId) {
       let allowedFields = [
         'id', 'name', 'description', 'shows', 'items',
-        'isRanked', 'authorId', 'authorName', 'createdAt', 'updatedAt'
+        'isRanked', 'isPublic', 'authorId', 'authorName', 'createdAt', 'updatedAt'
       ];
-      return hasOnlyAllowedFields(allowedFields) &&
+      return isValidString(listId, 1, 128) &&
+        hasOnlyAllowedFields(allowedFields) &&
         hasRequiredFields(['name', 'authorId']) &&
-        (!('id' in data) || isValidString(data.id, 1, 128)) &&
+        (!('id' in data) || (isValidString(data.id, 1, 128) && data.id == listId)) &&
         isValidString(data.name, 1, 120) &&
         (!('description' in data) || data.description == null || isValidString(data.description, 0, 1000)) &&
-        (!('shows' in data) || isValidList(data.shows, 500)) &&
-        (!('items' in data) || isValidList(data.items, 500)) &&
+        (!('shows' in data) || (isValidList(data.shows, 500) && (data.shows.size() == 0 || (data.shows[0] is int && data.shows[0] > 0)))) &&
+        (!('items' in data) || (isValidList(data.items, 500) && (data.items.size() == 0 || isValidPublicListItem(data.items[0])))) &&
         (!('isRanked' in data) || data.isRanked is bool) &&
+        (!('isPublic' in data) || (data.isPublic is bool && data.isPublic == true)) &&
         data.authorId is string &&
         data.authorId == request.auth.uid &&
         (!('authorName' in data) || isValidString(data.authorName, 0, 120)) &&
         isValidOptionalTimestampOrIso(data, 'createdAt') &&
-        isValidOptionalTimestampOrIso(data, 'updatedAt');
+        isValidOptionalRecentTimestampOrIso(data, 'updatedAt');
     }
 
-    // Comment Validator (supports text-only, GIF-only, or text + GIF)
+    // Comment Validator (supports non-whitespace text, HTTPS GIF, or both; timestamp required)
     function isValidComment(data) {
       let allowedFields = [
         'showId', 'seasonNumber', 'episodeNumber', 'mediaType', 'userId',
         'userDisplayName', 'avatar', 'showName', 'text',
         'mediaUrl', 'isSpoiler', 'timestamp'
       ];
-      let hasText = ('text' in data && isValidString(data.text, 1, 2000));
-      let hasMedia = ('mediaUrl' in data && isValidString(data.mediaUrl, 1, 2000) && isValidUrl(data.mediaUrl));
+      let hasText = ('text' in data && isValidString(data.text, 1, 2000) && data.text.matches('(?s).*\\S.*'));
+      let hasMedia = ('mediaUrl' in data && isValidHttpsUrl(data.mediaUrl));
       return hasOnlyAllowedFields(allowedFields) &&
-        hasRequiredFields(['userId', 'showId']) &&
+        hasRequiredFields(['userId', 'showId', 'timestamp']) &&
         data.userId is string &&
         data.userId == request.auth.uid &&
         data.showId is int &&
@@ -364,89 +445,175 @@ service cloud.firestore {
         (!('episodeNumber' in data) || (data.episodeNumber is int && data.episodeNumber >= 0 && data.episodeNumber <= 50000)) &&
         (!('mediaType' in data) || (data.mediaType is string && data.mediaType in ['tv', 'movie'])) &&
         (!('userDisplayName' in data) || isValidString(data.userDisplayName, 0, 120)) &&
-        (!('avatar' in data) || data.avatar == null || (isValidString(data.avatar, 0, 2000) && (data.avatar == '' || isValidUrl(data.avatar)))) &&
+        (!('avatar' in data) || data.avatar == null || data.avatar == '' || isValidHttpsUrl(data.avatar)) &&
         (!('showName' in data) || isValidString(data.showName, 0, 300)) &&
         (!('text' in data) || isValidString(data.text, 0, 2000)) &&
-        (!('mediaUrl' in data) || data.mediaUrl == null || (isValidString(data.mediaUrl, 1, 2000) && isValidUrl(data.mediaUrl))) &&
+        (!('mediaUrl' in data) || data.mediaUrl == null || isValidHttpsUrl(data.mediaUrl)) &&
         (!('isSpoiler' in data) || data.isSpoiler is bool) &&
-        (!('timestamp' in data) || isRecent(data.timestamp)) &&
+        isRecent(data.timestamp) &&
         (hasText || hasMedia);
     }
 
-    // Episode Reaction Per-User Vote Validator
+    // ── Episode Reactions Validators & Atomic Delta Helpers ────────
     function isValidEpisodeReactionVote(data) {
-      let validEmotions = ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'];
       return hasOnlyAllowedFields(['emotion', 'createdAt', 'updatedAt']) &&
         hasRequiredFields(['emotion']) &&
         data.emotion is string &&
-        data.emotion in validEmotions &&
+        data.emotion in validEmotions() &&
         isValidOptionalTimestampOrIso(data, 'createdAt') &&
-        isValidOptionalTimestampOrIso(data, 'updatedAt');
+        isValidOptionalRecentTimestampOrIso(data, 'updatedAt');
     }
 
-    // Episode Reactions Aggregate Base Validator (forbids public userVotes UID map)
+    function isValidEmotionCountVal(counts, key) {
+      return !(key in counts) || (counts[key] is int && counts[key] >= 0);
+    }
+
+    function allEmotionCountsValid(counts) {
+      return isValidEmotionCountVal(counts, 'mind_blown') &&
+        isValidEmotionCountVal(counts, 'sad') &&
+        isValidEmotionCountVal(counts, 'hilarious') &&
+        isValidEmotionCountVal(counts, 'shocked') &&
+        isValidEmotionCountVal(counts, 'boring');
+    }
+
     function isValidEpisodeReactions(data) {
-      let validEmotions = ['mind_blown', 'sad', 'hilarious', 'shocked', 'boring'];
       return !('userVotes' in data) &&
         hasOnlyAllowedFields(['counts', 'updatedAt']) &&
         hasRequiredFields(['counts']) &&
         data.counts is map &&
-        data.counts.keys().hasOnly(validEmotions) &&
+        data.counts.keys().hasOnly(validEmotions()) &&
         data.counts.size() <= 5 &&
-        isValidOptionalTimestampOrIso(data, 'updatedAt');
+        allEmotionCountsValid(data.counts) &&
+        isValidOptionalRecentTimestampOrIso(data, 'updatedAt');
     }
 
-    function isValidEmotionKeyCreate(counts, key) {
-      return !(key in counts) ||
-        (counts[key] is int && counts[key] >= 0 && counts[key] <= 1);
+    function isValidReactionAdd(oldCounts, newCounts, newEmotion) {
+      let diff = newCounts.diff(oldCounts);
+      return newEmotion is string &&
+        newEmotion in validEmotions() &&
+        diff.removedKeys().size() == 0 &&
+        diff.affectedKeys().hasOnly([newEmotion]) &&
+        newEmotion in newCounts &&
+        newCounts[newEmotion] is int &&
+        newCounts[newEmotion] >= 1 &&
+        newCounts[newEmotion] == getMapInt(oldCounts, newEmotion) + 1;
     }
 
-    function isValidEpisodeReactionsCreate(data) {
-      return isValidEpisodeReactions(data) &&
-        data.counts.size() >= 1 &&
-        isValidEmotionKeyCreate(data.counts, 'mind_blown') &&
-        isValidEmotionKeyCreate(data.counts, 'sad') &&
-        isValidEmotionKeyCreate(data.counts, 'hilarious') &&
-        isValidEmotionKeyCreate(data.counts, 'shocked') &&
-        isValidEmotionKeyCreate(data.counts, 'boring') &&
-        totalReactionCount(data.counts) <= 1;
+    function isValidReactionRemove(oldCounts, newCounts, prevEmotion) {
+      let diff = newCounts.diff(oldCounts);
+      return prevEmotion is string &&
+        prevEmotion in validEmotions() &&
+        diff.removedKeys().size() == 0 &&
+        diff.affectedKeys().hasOnly([prevEmotion]) &&
+        prevEmotion in oldCounts &&
+        oldCounts[prevEmotion] is int &&
+        oldCounts[prevEmotion] >= 1 &&
+        prevEmotion in newCounts &&
+        newCounts[prevEmotion] is int &&
+        newCounts[prevEmotion] == oldCounts[prevEmotion] - 1;
     }
 
-    function isValidEmotionKeyUpdate(newCounts, oldCounts, key) {
-      let oldVal = getMapInt(oldCounts, key);
-      return (!(key in newCounts) && oldVal <= 0) ||
-        (key in newCounts &&
-         newCounts[key] is int &&
-         (newCounts[key] >= 0 || newCounts[key] == oldVal) &&
-         newCounts[key] - oldVal >= -1 &&
-         newCounts[key] - oldVal <= 1);
+    function isValidReactionSwitch(oldCounts, newCounts, prevEmotion, newEmotion) {
+      let diff = newCounts.diff(oldCounts);
+      return prevEmotion is string &&
+        prevEmotion in validEmotions() &&
+        newEmotion is string &&
+        newEmotion in validEmotions() &&
+        prevEmotion != newEmotion &&
+        diff.removedKeys().size() == 0 &&
+        diff.affectedKeys().hasOnly([newEmotion, prevEmotion]) &&
+        newEmotion in newCounts &&
+        newCounts[newEmotion] is int &&
+        newCounts[newEmotion] >= 1 &&
+        newCounts[newEmotion] == getMapInt(oldCounts, newEmotion) + 1 &&
+        prevEmotion in oldCounts &&
+        oldCounts[prevEmotion] is int &&
+        oldCounts[prevEmotion] >= 1 &&
+        prevEmotion in newCounts &&
+        newCounts[prevEmotion] is int &&
+        newCounts[prevEmotion] == oldCounts[prevEmotion] - 1;
     }
 
-    function isValidEpisodeReactionsUpdate(data, oldData) {
-      let oldCounts = ('counts' in oldData && oldData.counts is map) ? oldData.counts : {};
-      let netDiff = totalReactionCount(data.counts) - totalReactionCount(oldCounts);
-      return isValidEpisodeReactions(data) &&
-        data.counts.diff(oldCounts).affectedKeys().size() <= 2 &&
-        isValidEmotionKeyUpdate(data.counts, oldCounts, 'mind_blown') &&
-        isValidEmotionKeyUpdate(data.counts, oldCounts, 'sad') &&
-        isValidEmotionKeyUpdate(data.counts, oldCounts, 'hilarious') &&
-        isValidEmotionKeyUpdate(data.counts, oldCounts, 'shocked') &&
-        isValidEmotionKeyUpdate(data.counts, oldCounts, 'boring') &&
-        netDiff >= -1 &&
-        netDiff <= 1;
+    function isValidEpisodeReactionsCreate(data, docId) {
+      let votePath = /databases/$(database)/documents/episodeReactions/$(docId)/votes/$(request.auth.uid);
+      let afterData = existsAfter(votePath) ? getAfter(votePath).data : {};
+      let newEmotion = ('emotion' in afterData && afterData.emotion is string) ? afterData.emotion : '';
+      return isValidEpisodeDocId(docId) &&
+        isValidEpisodeReactions(data) &&
+        !exists(votePath) &&
+        existsAfter(votePath) &&
+        data.counts.size() == 1 &&
+        isValidReactionAdd({}, data.counts, newEmotion);
     }
 
-    // Character MVP Per-User Vote Validator
+    function isValidEpisodeReactionsUpdate(data, oldData, docId) {
+      let votePath = /databases/$(database)/documents/episodeReactions/$(docId)/votes/$(request.auth.uid);
+      let hasBefore = exists(votePath);
+      let hasAfter = existsAfter(votePath);
+      let prevData = hasBefore ? get(votePath).data : {};
+      let afterData = hasAfter ? getAfter(votePath).data : {};
+      let prevEmotion = ('emotion' in prevData && prevData.emotion is string) ? prevData.emotion : '';
+      let newEmotion = ('emotion' in afterData && afterData.emotion is string) ? afterData.emotion : '';
+      return isValidEpisodeDocId(docId) &&
+        isValidEpisodeReactions(data) &&
+        'counts' in oldData &&
+        oldData.counts is map &&
+        (
+          (!hasBefore && hasAfter && isValidReactionAdd(oldData.counts, data.counts, newEmotion)) ||
+          (hasBefore && !hasAfter && isValidReactionRemove(oldData.counts, data.counts, prevEmotion)) ||
+          (hasBefore && hasAfter && isValidReactionSwitch(oldData.counts, data.counts, prevEmotion, newEmotion))
+        );
+    }
+
+    function isValidEpisodeVoteCreateLinked(docId, newEmotion) {
+      let aggPath = /databases/$(database)/documents/episodeReactions/$(docId);
+      let aggExisted = exists(aggPath);
+      let oldData = aggExisted ? get(aggPath).data : {};
+      let afterData = existsAfter(aggPath) ? getAfter(aggPath).data : {};
+      return existsAfter(aggPath) &&
+        (!aggExisted || ('counts' in oldData && oldData.counts is map)) &&
+        'counts' in afterData &&
+        afterData.counts is map &&
+        isValidReactionAdd(aggExisted ? oldData.counts : {}, afterData.counts, newEmotion);
+    }
+
+    function isValidEpisodeVoteUpdateLinked(docId, prevEmotion, newEmotion) {
+      let aggPath = /databases/$(database)/documents/episodeReactions/$(docId);
+      let oldData = exists(aggPath) ? get(aggPath).data : {};
+      let afterData = existsAfter(aggPath) ? getAfter(aggPath).data : {};
+      return exists(aggPath) &&
+        existsAfter(aggPath) &&
+        'counts' in oldData &&
+        oldData.counts is map &&
+        'counts' in afterData &&
+        afterData.counts is map &&
+        isValidReactionSwitch(oldData.counts, afterData.counts, prevEmotion, newEmotion);
+    }
+
+    function isValidEpisodeVoteDeleteLinked(docId, prevEmotion) {
+      let aggPath = /databases/$(database)/documents/episodeReactions/$(docId);
+      let oldData = exists(aggPath) ? get(aggPath).data : {};
+      let afterData = existsAfter(aggPath) ? getAfter(aggPath).data : {};
+      return exists(aggPath) &&
+        existsAfter(aggPath) &&
+        'counts' in oldData &&
+        oldData.counts is map &&
+        'counts' in afterData &&
+        afterData.counts is map &&
+        isValidReactionRemove(oldData.counts, afterData.counts, prevEmotion);
+    }
+
+    // ── Character MVP Votes Validators & Atomic Delta Helpers ──────
     function isValidCharacterVoteEntry(data) {
       return hasOnlyAllowedFields(['personId', 'createdAt', 'updatedAt']) &&
         hasRequiredFields(['personId']) &&
         data.personId is int &&
         data.personId > 0 &&
+        data.personId <= 999999999999 &&
         isValidOptionalTimestampOrIso(data, 'createdAt') &&
-        isValidOptionalTimestampOrIso(data, 'updatedAt');
+        isValidOptionalRecentTimestampOrIso(data, 'updatedAt');
     }
 
-    // Character Votes Aggregate Base Validator (forbids public userVotes UID map)
     function isValidCharacterVotes(data) {
       return !('userVotes' in data) &&
         hasOnlyAllowedFields(['votes', 'updatedAt']) &&
@@ -454,58 +621,125 @@ service cloud.firestore {
         data.votes is map &&
         data.votes.size() >= 1 &&
         data.votes.size() <= 200 &&
-        isValidOptionalTimestampOrIso(data, 'updatedAt');
+        isValidOptionalRecentTimestampOrIso(data, 'updatedAt');
     }
 
-    function isValidCharacterVotesCreateEntries(votes) {
-      let keys = votes.keys();
-      let vals = votes.values();
-      return keys[0] is string && keys[0].matches('^[1-9][0-9]{0,11}$') &&
-        vals[0] is int && vals[0] >= 0 && vals[0] <= 1 &&
-        (votes.size() < 2 || (
-          keys[1] is string && keys[1].matches('^[1-9][0-9]{0,11}$') &&
-          vals[1] is int && vals[1] >= 0 && vals[1] <= 1 &&
-          vals[0] + vals[1] <= 1
-        ));
+    function isValidCharacterAdd(oldVotes, newVotes, newKey) {
+      let diff = newVotes.diff(oldVotes);
+      return isValidPersonKey(newKey) &&
+        diff.removedKeys().size() == 0 &&
+        diff.affectedKeys().hasOnly([newKey]) &&
+        newKey in newVotes &&
+        newVotes[newKey] is int &&
+        newVotes[newKey] >= 1 &&
+        newVotes[newKey] == getMapInt(oldVotes, newKey) + 1;
     }
 
-    function isValidCharacterVotesCreate(data) {
-      return isValidCharacterVotes(data) &&
-        data.votes.size() <= 2 &&
-        isValidCharacterVotesCreateEntries(data.votes);
+    function isValidCharacterRemove(oldVotes, newVotes, prevKey) {
+      let diff = newVotes.diff(oldVotes);
+      return isValidPersonKey(prevKey) &&
+        diff.removedKeys().size() == 0 &&
+        diff.affectedKeys().hasOnly([prevKey]) &&
+        prevKey in oldVotes &&
+        oldVotes[prevKey] is int &&
+        oldVotes[prevKey] >= 1 &&
+        prevKey in newVotes &&
+        newVotes[prevKey] is int &&
+        newVotes[prevKey] == oldVotes[prevKey] - 1;
     }
 
-    function isValidCharacterVoteKeyUpdate(newVotes, oldVotes, key) {
-      let oldVal = getMapInt(oldVotes, key);
-      return key in newVotes &&
-        newVotes[key] is int &&
-        newVotes[key] >= 0 &&
-        newVotes[key] - oldVal >= -1 &&
-        newVotes[key] - oldVal <= 1;
+    function isValidCharacterSwitch(oldVotes, newVotes, prevKey, newKey) {
+      let diff = newVotes.diff(oldVotes);
+      return isValidPersonKey(prevKey) &&
+        isValidPersonKey(newKey) &&
+        prevKey != newKey &&
+        diff.removedKeys().size() == 0 &&
+        diff.affectedKeys().hasOnly([newKey, prevKey]) &&
+        newKey in newVotes &&
+        newVotes[newKey] is int &&
+        newVotes[newKey] >= 1 &&
+        newVotes[newKey] == getMapInt(oldVotes, newKey) + 1 &&
+        prevKey in oldVotes &&
+        oldVotes[prevKey] is int &&
+        oldVotes[prevKey] >= 1 &&
+        prevKey in newVotes &&
+        newVotes[prevKey] is int &&
+        newVotes[prevKey] == oldVotes[prevKey] - 1;
+    }
+
+    function isValidCharacterVotesCreate(data, docId) {
+      let votePath = /databases/$(database)/documents/characterVotes/$(docId)/votes/$(request.auth.uid);
+      let afterData = existsAfter(votePath) ? getAfter(votePath).data : {};
+      let newKey = ('personId' in afterData && afterData.personId is int && afterData.personId > 0 && afterData.personId <= 999999999999)
+        ? string(afterData.personId)
+        : '';
+      return isValidEpisodeDocId(docId) &&
+        isValidCharacterVotes(data) &&
+        !exists(votePath) &&
+        existsAfter(votePath) &&
+        data.votes.size() == 1 &&
+        isValidCharacterAdd({}, data.votes, newKey);
     }
 
     function isValidCharacterVotesUpdate(data, oldData, docId) {
-      let oldVotes = ('votes' in oldData && oldData.votes is map) ? oldData.votes : {};
       let votePath = /databases/$(database)/documents/characterVotes/$(docId)/votes/$(request.auth.uid);
-      let hasPrev = exists(votePath);
-      let prevData = hasPrev ? get(votePath).data : {};
-      let hasValidPrev = hasPrev && 'personId' in prevData && prevData.personId is int && prevData.personId > 0;
-      let prevKey = hasValidPrev ? string(prevData.personId) : '';
-      let afterVote = getAfter(votePath);
-      let afterData = (afterVote != null && afterVote.data != null) ? afterVote.data : {};
-      let newKey = ('personId' in afterData && afterData.personId is int && afterData.personId > 0)
+      let hasBefore = exists(votePath);
+      let hasAfter = existsAfter(votePath);
+      let prevData = hasBefore ? get(votePath).data : {};
+      let afterData = hasAfter ? getAfter(votePath).data : {};
+      let prevKey = ('personId' in prevData && prevData.personId is int && prevData.personId > 0 && prevData.personId <= 999999999999)
+        ? string(prevData.personId)
+        : '';
+      let newKey = ('personId' in afterData && afterData.personId is int && afterData.personId > 0 && afterData.personId <= 999999999999)
         ? string(afterData.personId)
         : '';
-      let diff = data.votes.diff(oldVotes);
-      let allowedChanged = (hasValidPrev && prevKey in oldVotes) ? [newKey, prevKey] : [newKey];
-      return isValidCharacterVotes(data) &&
-        newKey != '' &&
-        (!hasValidPrev || prevKey != newKey) &&
-        diff.affectedKeys().size() <= 2 &&
-        diff.removedKeys().size() == 0 &&
-        diff.affectedKeys().hasOnly(allowedChanged) &&
-        isValidCharacterVoteKeyUpdate(data.votes, oldVotes, newKey) &&
-        (!(hasValidPrev && prevKey in oldVotes) || isValidCharacterVoteKeyUpdate(data.votes, oldVotes, prevKey));
+      return isValidEpisodeDocId(docId) &&
+        isValidCharacterVotes(data) &&
+        'votes' in oldData &&
+        oldData.votes is map &&
+        (
+          (!hasBefore && hasAfter && isValidCharacterAdd(oldData.votes, data.votes, newKey)) ||
+          (hasBefore && !hasAfter && isValidCharacterRemove(oldData.votes, data.votes, prevKey)) ||
+          (hasBefore && hasAfter && isValidCharacterSwitch(oldData.votes, data.votes, prevKey, newKey))
+        );
+    }
+
+    function isValidCharacterVoteCreateLinked(docId, newKey) {
+      let aggPath = /databases/$(database)/documents/characterVotes/$(docId);
+      let aggExisted = exists(aggPath);
+      let oldData = aggExisted ? get(aggPath).data : {};
+      let afterData = existsAfter(aggPath) ? getAfter(aggPath).data : {};
+      return existsAfter(aggPath) &&
+        (!aggExisted || ('votes' in oldData && oldData.votes is map)) &&
+        'votes' in afterData &&
+        afterData.votes is map &&
+        isValidCharacterAdd(aggExisted ? oldData.votes : {}, afterData.votes, newKey);
+    }
+
+    function isValidCharacterVoteUpdateLinked(docId, prevKey, newKey) {
+      let aggPath = /databases/$(database)/documents/characterVotes/$(docId);
+      let oldData = exists(aggPath) ? get(aggPath).data : {};
+      let afterData = existsAfter(aggPath) ? getAfter(aggPath).data : {};
+      return exists(aggPath) &&
+        existsAfter(aggPath) &&
+        'votes' in oldData &&
+        oldData.votes is map &&
+        'votes' in afterData &&
+        afterData.votes is map &&
+        isValidCharacterSwitch(oldData.votes, afterData.votes, prevKey, newKey);
+    }
+
+    function isValidCharacterVoteDeleteLinked(docId, prevKey) {
+      let aggPath = /databases/$(database)/documents/characterVotes/$(docId);
+      let oldData = exists(aggPath) ? get(aggPath).data : {};
+      let afterData = existsAfter(aggPath) ? getAfter(aggPath).data : {};
+      return exists(aggPath) &&
+        existsAfter(aggPath) &&
+        'votes' in oldData &&
+        oldData.votes is map &&
+        'votes' in afterData &&
+        afterData.votes is map &&
+        isValidCharacterRemove(oldData.votes, afterData.votes, prevKey);
     }
 
     // ===============================================================
@@ -513,116 +747,146 @@ service cloud.firestore {
     // ===============================================================
 
     // ── Private User Profiles & Watch Data ────────────────────────
-    // Strictly owner-only read, create, update, and delete.
+    // Strictly verified owner-only read, create, update, and delete.
     match /users/{userId} {
-      allow read: if isOwner(userId);
-      allow create: if isOwner(userId) &&
+      allow read: if isVerifiedOwner(userId);
+      allow create: if isVerifiedOwner(userId) &&
         uidUnchanged() &&
-        isValidUser(request.resource.data, userId);
-      allow update: if isOwner(userId) &&
+        isValidUser(request.resource.data, userId) &&
+        isValidOptionalCreateFlexibleTimestamp(request.resource.data, 'createdAt');
+      allow update: if isVerifiedOwner(userId) &&
         uidNotModified() &&
         isValidUser(request.resource.data, userId) &&
         isImmutableFieldPreserved('createdAt');
-      allow delete: if isOwner(userId);
+      allow delete: if isVerifiedOwner(userId);
     }
 
     // ── Public User Profiles ──────────────────────────────────────
     // Publicly readable for /user/[uid] and WatchTogetherModal.
-    // Strictly owner-only write; PII fields (email, dob, pushToken) are forbidden.
+    // Strictly verified owner-only write; PII fields (email, dob, pushToken) are forbidden.
     match /public_profiles/{userId} {
       allow read: if true;
-      allow create: if isOwner(userId) &&
+      allow create: if isVerifiedOwner(userId) &&
         uidUnchanged() &&
-        isValidPublicProfile(request.resource.data, userId);
-      allow update: if isOwner(userId) &&
+        isValidPublicProfile(request.resource.data, userId) &&
+        isValidOptionalCreateFlexibleTimestamp(request.resource.data, 'createdAt');
+      allow update: if isVerifiedOwner(userId) &&
         uidNotModified() &&
         isValidPublicProfile(request.resource.data, userId) &&
         isImmutableFieldPreserved('createdAt');
-      allow delete: if isOwner(userId);
+      allow delete: if isVerifiedOwner(userId);
     }
 
     // ── Activity Feed ─────────────────────────────────────────────
-    // Authenticated users can read the feed and create their own entries.
-    // Only the author can delete their own entry; updates are immutable.
+    // Verified users can read the feed and create their own entries.
+    // Only the verified author can delete their own entry; updates are immutable.
     match /activityFeed/{entryId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated() &&
+      allow read: if isVerifiedUser();
+      allow create: if isVerifiedUser() &&
         isValidActivityEntry(request.resource.data);
       allow update: if false;
-      allow delete: if isAuthenticated() &&
+      allow delete: if isVerifiedUser() &&
         resource.data.userId == request.auth.uid;
     }
 
     // ── Public Lists ──────────────────────────────────────────────
     // Anyone can read shared lists (/list/[id]).
-    // Only the authenticated author can create, update (preserving authorId), or delete.
+    // Only the verified author can create, update (preserving authorId & createdAt), or delete.
     match /public_lists/{listId} {
       allow read: if true;
-      allow create: if isAuthenticated() &&
-        isValidPublicList(request.resource.data);
-      allow update: if isAuthenticated() &&
+      allow create: if isVerifiedUser() &&
+        isValidPublicList(request.resource.data, listId) &&
+        isValidOptionalRecentTimestampOrIso(request.resource.data, 'createdAt');
+      allow update: if isVerifiedUser() &&
         resource.data.authorId == request.auth.uid &&
         request.resource.data.authorId == resource.data.authorId &&
         isImmutableFieldPreserved('createdAt') &&
-        isValidPublicList(request.resource.data);
-      allow delete: if isAuthenticated() &&
+        isValidPublicList(request.resource.data, listId);
+      allow delete: if isVerifiedUser() &&
         resource.data.authorId == request.auth.uid;
     }
 
     // ── Episode & Show Comments ───────────────────────────────────
     // Anyone can read comments.
-    // Authenticated users can create comments with their own userId (text <= 2000 or GIF).
-    // Only the original author can delete; updates are forbidden.
+    // Verified users can create comments with their own userId, required recent timestamp,
+    // non-whitespace text (<= 2000) and/or https:// mediaUrl.
+    // Only the verified author can delete; updates are forbidden.
     match /comments/{commentId} {
       allow read: if true;
-      allow create: if isAuthenticated() &&
+      allow create: if isVerifiedUser() &&
         isValidComment(request.resource.data);
       allow update: if false;
-      allow delete: if isAuthenticated() &&
+      allow delete: if isVerifiedUser() &&
         resource.data.userId == request.auth.uid;
     }
 
     // ── Episode Emotion Reactions & Private User Votes ────────────
-    // Aggregate tallies are publicly readable; updates are delta-bounded; deletes forbidden.
-    // Per-user votes live in votes/{uid}, strictly private to the owner.
+    // Aggregate tallies are publicly readable; every create/update is strictly tied to
+    // episodeReactions/{docId}/votes/{request.auth.uid} via get()/getAfter().
+    // Deletes on aggregate docs are forbidden; per-user votes are strictly verified owner-only.
     match /episodeReactions/{docId} {
       allow read: if true;
-      allow create: if isAuthenticated() &&
-        isValidEpisodeReactionsCreate(request.resource.data);
-      allow update: if isAuthenticated() &&
-        isValidEpisodeReactionsUpdate(request.resource.data, resource.data);
+      allow create: if isVerifiedUser() &&
+        isValidEpisodeReactionsCreate(request.resource.data, docId);
+      allow update: if isVerifiedUser() &&
+        isValidEpisodeReactionsUpdate(request.resource.data, resource.data, docId);
       allow delete: if false;
 
       match /votes/{uid} {
-        allow read: if isOwner(uid);
-        allow create: if isOwner(uid) &&
-          isValidEpisodeReactionVote(request.resource.data);
-        allow update: if isOwner(uid) &&
+        allow read: if isVerifiedOwner(uid);
+        allow create: if isVerifiedOwner(uid) &&
+          isValidEpisodeDocId(docId) &&
           isValidEpisodeReactionVote(request.resource.data) &&
-          isImmutableFieldPreserved('createdAt');
-        allow delete: if isOwner(uid);
+          isValidOptionalRecentTimestampOrIso(request.resource.data, 'createdAt') &&
+          isValidEpisodeVoteCreateLinked(docId, request.resource.data.emotion);
+        allow update: if isVerifiedOwner(uid) &&
+          isValidEpisodeDocId(docId) &&
+          isValidEpisodeReactionVote(request.resource.data) &&
+          isImmutableFieldPreserved('createdAt') &&
+          'emotion' in resource.data &&
+          isValidEpisodeVoteUpdateLinked(docId, resource.data.emotion, request.resource.data.emotion);
+        allow delete: if isVerifiedOwner(uid) &&
+          isValidEpisodeDocId(docId) &&
+          'emotion' in resource.data &&
+          isValidEpisodeVoteDeleteLinked(docId, resource.data.emotion);
       }
     }
 
     // ── Character MVP Votes & Private User Votes ──────────────────
-    // Aggregate tallies are publicly readable; updates bound affected keys; deletes forbidden.
-    // Per-user votes live in votes/{uid}, strictly private to the owner.
+    // Aggregate tallies are publicly readable; every create/update is strictly tied to
+    // characterVotes/{docId}/votes/{request.auth.uid} via get()/getAfter() with exact
+    // directional deltas (+1 / -1 / A->B). Deletes on aggregate docs are forbidden.
     match /characterVotes/{docId} {
       allow read: if true;
-      allow create: if isAuthenticated() &&
-        isValidCharacterVotesCreate(request.resource.data);
-      allow update: if isAuthenticated() &&
+      allow create: if isVerifiedUser() &&
+        isValidCharacterVotesCreate(request.resource.data, docId);
+      allow update: if isVerifiedUser() &&
         isValidCharacterVotesUpdate(request.resource.data, resource.data, docId);
       allow delete: if false;
 
       match /votes/{uid} {
-        allow read: if isOwner(uid);
-        allow create: if isOwner(uid) &&
-          isValidCharacterVoteEntry(request.resource.data);
-        allow update: if isOwner(uid) &&
+        allow read: if isVerifiedOwner(uid);
+        allow create: if isVerifiedOwner(uid) &&
+          isValidEpisodeDocId(docId) &&
           isValidCharacterVoteEntry(request.resource.data) &&
-          isImmutableFieldPreserved('createdAt');
-        allow delete: if isOwner(uid);
+          isValidOptionalRecentTimestampOrIso(request.resource.data, 'createdAt') &&
+          isValidCharacterVoteCreateLinked(docId, string(request.resource.data.personId));
+        allow update: if isVerifiedOwner(uid) &&
+          isValidEpisodeDocId(docId) &&
+          isValidCharacterVoteEntry(request.resource.data) &&
+          isImmutableFieldPreserved('createdAt') &&
+          'personId' in resource.data &&
+          resource.data.personId is int &&
+          resource.data.personId > 0 &&
+          resource.data.personId <= 999999999999 &&
+          isValidCharacterVoteUpdateLinked(docId, string(resource.data.personId), string(request.resource.data.personId));
+        allow delete: if isVerifiedOwner(uid) &&
+          isValidEpisodeDocId(docId) &&
+          'personId' in resource.data &&
+          resource.data.personId is int &&
+          resource.data.personId > 0 &&
+          resource.data.personId <= 999999999999 &&
+          isValidCharacterVoteDeleteLinked(docId, string(resource.data.personId));
       }
     }
 

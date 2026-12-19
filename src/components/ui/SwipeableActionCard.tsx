@@ -20,6 +20,7 @@ interface SwipeableActionCardProps {
   onSwipeLeft?: () => void;
   disabled?: boolean;
   className?: string;
+  roundedClassName?: string;
 }
 
 const SWIPE_THRESHOLD = 84;
@@ -33,6 +34,7 @@ export default function SwipeableActionCard({
   onSwipeLeft,
   disabled = false,
   className = '',
+  roundedClassName = 'rounded-xl',
 }: SwipeableActionCardProps) {
   const x = useMotionValue(0);
   const [trayOpen, setTrayOpen] = useState(false);
@@ -107,13 +109,13 @@ export default function SwipeableActionCard({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-xl touch-pan-y ${className}`}>
+    <div className={`relative overflow-hidden ${roundedClassName} touch-pan-y ${className}`}>
       {/* Right Swipe Backdrop (Mark Watched) */}
       {onSwipeRight && (
         <motion.div
           aria-hidden="true"
           style={{ opacity: rightRevealOpacity }}
-          className="absolute inset-0 flex items-center justify-start pl-5 rounded-xl bg-gradient-to-r from-emerald-500/90 via-emerald-500/75 to-teal-500/60 text-white pointer-events-none"
+          className={`absolute inset-0 flex items-center justify-start pl-5 ${roundedClassName} bg-gradient-to-r from-emerald-500/90 via-emerald-500/75 to-teal-500/60 text-white pointer-events-none`}
         >
           <motion.div style={{ scale: rightIconScale }} className="flex items-center gap-2 font-semibold text-sm">
             <span className="material-symbols-rounded text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -128,23 +130,25 @@ export default function SwipeableActionCard({
       {(leftActions?.length || onSwipeLeft) && (
         <motion.div
           aria-hidden={!trayOpen}
+          inert={!trayOpen}
           style={{ opacity: leftRevealOpacity }}
-          className="absolute inset-y-0 right-0 flex items-center justify-end gap-1.5 pr-2.5 pl-6 rounded-xl bg-gradient-to-l from-zinc-900/95 via-zinc-900/80 to-transparent"
+          className={`absolute inset-y-0 right-0 flex items-center justify-end gap-1.5 pr-2.5 pl-6 ${roundedClassName} bg-gradient-to-l from-[var(--md-sys-color-surface-container-high)] via-[var(--md-sys-color-surface-container)] to-transparent`}
         >
           {leftActions?.map((action) => {
             const toneClass =
               action.tone === 'danger'
-                ? 'bg-rose-500/20 text-rose-300 border-rose-400/30 hover:bg-rose-500/35'
+                ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30 hover:bg-rose-500/25'
                 : action.tone === 'warning'
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-400/30 hover:bg-amber-500/35'
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
                   : action.tone === 'primary'
-                    ? 'bg-[var(--md-sys-color-primary)]/25 text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)]/40'
-                    : 'bg-white/10 text-white border-white/15 hover:bg-white/20';
+                    ? 'bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)]/40'
+                    : 'bg-[var(--bp-surface-subtle)] text-[var(--md-sys-color-on-surface)] border-[var(--bp-divider)] hover:bg-[var(--bp-surface-hover)]';
 
             return (
               <button
                 key={action.label}
                 type="button"
+                tabIndex={trayOpen ? 0 : -1}
                 onClick={(e) => {
                   e.stopPropagation();
                   triggerHaptic('light');

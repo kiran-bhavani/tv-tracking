@@ -27,15 +27,15 @@ export default function ShowCard({ show, rank, className = '' }: ShowCardProps) 
   const linkPath = isMovie ? `/movie/${show.id}` : `/show/${show.id}`;
 
   const releaseDate = show.first_air_date || show.release_date;
-  const parsedYear = releaseDate ? new Date(releaseDate).getFullYear() : null;
-  const year = parsedYear && !Number.isNaN(parsedYear) ? parsedYear : null;
+  const yearMatch = releaseDate?.match(/^(\d{4})/);
+  const year = yearMatch ? Number(yearMatch[1]) : null;
   const rating = typeof show.vote_average === 'number' && show.vote_average > 0 ? show.vote_average.toFixed(1) : null;
 
   return (
     <Link
       href={linkPath}
       data-focusable="true"
-      className={`group glass-tier-1 rounded-[1.5rem] p-2.5 flex flex-col gap-2.5 flex-shrink-0 snap-start hover:-translate-y-1 hover:bg-white/10 liquid-spring ${
+      className={`group glass-tier-1 rounded-[1.5rem] p-2.5 flex flex-col gap-2.5 flex-shrink-0 snap-start hover:-translate-y-1 hover:bg-[var(--bp-surface-hover)] liquid-spring ${
         className || 'w-[154px] sm:w-[176px]'
       }`}
     >

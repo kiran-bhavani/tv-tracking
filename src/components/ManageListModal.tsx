@@ -236,20 +236,26 @@ export default function ManageListModal({ list, onClose }: ManageListModalProps)
           publicRef,
           {
             id: targetId,
-            name: trimmedName,
-            description: trimmedDesc,
-            items,
-            shows: items.map((i) => i.id),
+            name: trimmedName.slice(0, 120),
+            description: trimmedDesc.slice(0, 500),
+            items: items.slice(0, 500),
+            shows: items.slice(0, 500).map((i) => i.id),
             isRanked,
             isPublic: true,
             authorId: auth.currentUser.uid,
-            authorName: auth.currentUser.displayName || auth.currentUser.email?.split('@')[0] || 'User',
+            authorName: (auth.currentUser.displayName || auth.currentUser.email?.split('@')[0] || 'User').slice(0, 120),
             updatedAt: new Date().toISOString(),
           },
           { merge: true }
-        ).catch(() => {});
+        ).catch((err) => {
+          console.error('Failed to publish public list:', err);
+          showAppToast('Saved locally, but could not publish list to the cloud.', 'error');
+        });
       } else if (!isCreateMode && list?.isPublic) {
-        deleteDoc(publicRef).catch(() => {});
+        deleteDoc(publicRef).catch((err) => {
+          console.error('Failed to unpublish public list:', err);
+          showAppToast('Could not remove public list link.', 'error');
+        });
       }
     }
 

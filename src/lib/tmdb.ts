@@ -3,12 +3,20 @@
 const BASE_URL = 'https://api.themoviedb.org/3';
 const FALLBACK_BASE_URL = 'https://api.tmdb.org/3';
 
+const ALLOWED_TMDB_PATH_RE =
+  /^\/(tv|movie|person|search|discover|trending|configuration|watch\/providers|genre|collection)(\/[a-zA-Z0-9_.,-]+)*$/;
+
 /**
- * Internal helper: fetch from TMDB server-side with path validation and fallback domain.
+ * Internal helper: fetch from TMDB server-side with strict path validation and fallback domain.
  */
 async function fetchTMDB(path: string) {
-  if (!path.startsWith('/') || path.includes('..') || path.includes('://')) {
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\') || path.includes('..') || path.includes('://')) {
     throw new Error(`Invalid TMDB path: ${path}`);
+  }
+  const parsed = new URL(`https://tmdb.invalid${path}`);
+  const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+  if (!ALLOWED_TMDB_PATH_RE.test(pathname)) {
+    throw new Error(`Disallowed TMDB path: ${pathname}`);
   }
   const token = process.env.TMDB_API_TOKEN;
   if (!token) {
@@ -61,21 +69,32 @@ export const getShowCredits = async (id: string | number) => {
 };
 
 export const getUpcomingEpisodes = async (showIds: number[]) => {
-  const promises = showIds.map(async (id) => {
-    const data = await fetchTMDB(`/tv/${id}`);
-    if (data.next_episode_to_air) {
-      return {
-        showId: id,
-        showName: data.name,
-        poster_path: data.poster_path,
-        next_episode_to_air: data.next_episode_to_air
-      };
-    }
-    return null;
-  });
+  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0))).slice(0, 40);
+  const results: any[] = [];
+  const CHUNK_SIZE = 6;
 
-  const results = await Promise.all(promises);
-  return results.filter(Boolean) as any[];
+  for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
+    const settled = await Promise.allSettled(
+      chunk.map(async (id) => {
+        const data = await fetchTMDB(`/tv/${id}`);
+        if (data?.next_episode_to_air) {
+          return {
+            showId: id,
+            showName: data.name,
+            poster_path: data.poster_path,
+            next_episode_to_air: data.next_episode_to_air,
+          };
+        }
+        return null;
+      })
+    );
+    for (const res of settled) {
+      if (res.status === 'fulfilled' && res.value) results.push(res.value);
+    }
+  }
+
+  return results;
 };
 
 export async function getShowDetails(seriesId: string | number) {
@@ -108,17 +127,20 @@ export async function getDiscoverByGenre(
   region?: string,
   watchProviderId?: string
 ) {
-  let queryParams = `page=${page}&sort_by=${sortBy}&language=en-US`;
-  if (genreId && genreId > 0) queryParams += `&with_genres=${genreId}`;
-  if (minRating && minRating > 0) queryParams += `&vote_average.gte=${minRating}`;
+  const params = new URLSearchParams({
+    page: String(Math.max(1, Math.min(500, Math.trunc(page) || 1))),
+    sort_by: sortBy,
+    language: 'en-US',
+  });
+  if (genreId && genreId > 0) params.set('with_genres', String(genreId));
+  if (minRating && minRating > 0) params.set('vote_average.gte', String(minRating));
   if (year && year > 0) {
-    if (type === 'movie') queryParams += `&primary_release_year=${year}`;
-    else queryParams += `&first_air_date_year=${year}`;
+    params.set(type === 'movie' ? 'primary_release_year' : 'first_air_date_year', String(year));
   }
-  if (region) queryParams += `&watch_region=${region}`;
-  if (watchProviderId) queryParams += `&with_watch_providers=${watchProviderId}`;
-  
-  return fetchTMDB(`/discover/${type}?${queryParams}`);
+  if (region) params.set('watch_region', region);
+  if (watchProviderId) params.set('with_watch_providers', watchProviderId);
+
+  return fetchTMDB(`/discover/${type}?${params.toString()}`);
 }
 
 
@@ -147,10 +169,10 @@ export async function getMovieReviews(id: string | number) {
 }
 
 export async function getLocalWatchProviders(type: 'tv' | 'movie', region: string) {
-  return fetchTMDB(`/watch/providers/${type}?language=en-US&watch_region=${region}`);
+  return fetchTMDB(`/watch/providers/${type}?language=en-US&watch_region=${encodeURIComponent(region)}`);
 }
 
 export async function getTrendingByRegion(type: 'tv' | 'movie', region: string) {
-  return fetchTMDB(`/discover/${type}?language=en-US&sort_by=popularity.desc&watch_region=${region}&page=1`);
+  return fetchTMDB(`/discover/${type}?language=en-US&sort_by=popularity.desc&watch_region=${encodeURIComponent(region)}&page=1`);
 }
 

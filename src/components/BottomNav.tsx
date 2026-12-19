@@ -44,20 +44,32 @@ const AUTH_HIDDEN_ROUTES = new Set([
 export default function BottomNav() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const unreadCount = useStore((state) => state.notifications.filter((n) => !n.read).length);
   const watchlist = useStore((state) => state.watchlist);
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
   const libraryStatuses = useStore((state) => state.libraryStatuses);
   const [cmdOpen, setCmdOpen] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.photoURL]);
+
   const totalEpisodesWatched = useMemo(() => {
+    if (!mounted) return 0;
     return Object.values(watchedEpisodes || {}).reduce(
       (sum, eps) => sum + dedupeWatchedEpisodes(eps).length,
       0
     );
-  }, [watchedEpisodes]);
+  }, [mounted, watchedEpisodes]);
 
   const activeShowsCount = useMemo(() => {
+    if (!mounted) return 0;
     return Object.values(watchlist || {}).filter((show) => {
       if (!show || show.type !== 'tv') return false;
       const status = libraryStatuses[getMediaKey(show.id, 'tv')];
@@ -68,7 +80,9 @@ export default function BottomNav() {
       const next = computeNextEpisode(show.seasons, w);
       return !next.isCaughtUp && !(show.number_of_episodes && show.number_of_episodes > 0 && w.length >= show.number_of_episodes);
     }).length;
-  }, [watchlist, watchedEpisodes, libraryStatuses]);
+  }, [mounted, watchlist, watchedEpisodes, libraryStatuses]);
+
+  const safeUnread = mounted ? unreadCount : 0;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -110,7 +124,7 @@ export default function BottomNav() {
       {/* Desktop Fixed Liquid Glass SideNavBar (md: Rail -> xl: Full Sidebar) */}
       <nav
         aria-label="Primary"
-        className="hidden md:flex fixed left-0 top-0 h-dvh w-[88px] xl:w-64 z-50 flex-col justify-between p-3 xl:p-4 bg-[var(--md-sys-color-surface-container-low)]/75 backdrop-blur-2xl rounded-r-[2rem] border-r border-white/10 shadow-[8px_0_32px_-12px_rgba(0,0,0,0.5)]"
+        className="hidden md:flex fixed left-0 top-0 h-dvh w-[88px] xl:w-64 z-50 flex-col justify-between p-3 xl:p-4 bg-[var(--md-sys-color-surface-container-low)]/80 backdrop-blur-2xl rounded-r-[2rem] border-r border-[var(--bp-glass-border)] shadow-[8px_0_32px_-12px_rgba(0,0,0,0.35)]"
       >
         <div className="flex flex-col gap-5 overflow-y-auto no-scrollbar">
           {/* Brand Header */}
@@ -118,7 +132,7 @@ export default function BottomNav() {
             href="/"
             data-focusable="true"
             aria-label="BingePulse Home"
-            className="flex items-center justify-center xl:justify-start gap-3 px-2 pt-1.5 pb-1 rounded-2xl hover:bg-white/5 transition-colors"
+            className="flex items-center justify-center xl:justify-start gap-3 px-2 pt-1.5 pb-1 rounded-2xl hover:bg-[var(--bp-surface-hover)] transition-colors"
           >
             <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_-4px_rgba(255,159,10,0.4)]">
               <BrandMark size={26} />
@@ -147,8 +161,8 @@ export default function BottomNav() {
                   title={item.name}
                   className={`relative flex items-center justify-center xl:justify-between px-3 py-2.5 rounded-full text-[14px] font-semibold liquid-spring group ${
                     isActive
-                      ? 'bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 text-[var(--md-sys-color-primary)]'
-                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-white/8 hover:text-[var(--md-sys-color-on-surface)] border border-transparent'
+                      ? 'bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary)]'
+                      : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)] border border-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -162,14 +176,14 @@ export default function BottomNav() {
                   </span>
 
                   {item.path === '/' && activeShowsCount > 0 && (
-                    <span className="hidden xl:inline-flex px-2 py-0.5 rounded-full font-mono-tech text-[11px] font-semibold bg-white/10 text-[var(--md-sys-color-primary)]">
+                    <span className="hidden xl:inline-flex px-2 py-0.5 rounded-full font-mono-tech text-[11px] font-semibold bg-[var(--bp-track-bg)] text-[var(--md-sys-color-primary)]">
                       {activeShowsCount}
                     </span>
                   )}
 
-                  {item.hasBadge && unreadCount > 0 && (
-                    <span className="absolute top-2 right-2 xl:static w-2 h-2 xl:w-auto xl:h-auto xl:px-2 xl:py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)] font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-primary-fixed)]">
-                      <span className="hidden xl:inline">{unreadCount}</span>
+                  {item.hasBadge && safeUnread > 0 && (
+                    <span className="absolute top-2 right-2 xl:static w-2 h-2 xl:w-auto xl:h-auto xl:px-2 xl:py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)] font-mono-tech text-[11px] font-bold text-[var(--bp-on-amber)]">
+                      <span className="hidden xl:inline">{safeUnread}</span>
                     </span>
                   )}
                 </Link>
@@ -180,15 +194,17 @@ export default function BottomNav() {
 
         {/* Bottom User Profile Pill */}
         <Link
-          href={user ? '/profile' : '/login'}
+          href={mounted && user ? '/profile' : '/login'}
           data-focusable="true"
-          className="glass-tier-1 rounded-full p-2 flex items-center justify-center xl:justify-start gap-3 hover:bg-white/10 liquid-spring mt-3"
+          className="glass-tier-1 rounded-full p-2 flex items-center justify-center xl:justify-start gap-3 hover:bg-[var(--bp-surface-hover)] liquid-spring mt-3"
         >
-          {user?.photoURL ? (
+          {mounted && user?.photoURL && !avatarFailed ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={user.photoURL}
               alt={user.displayName || 'User avatar'}
-              className="w-9 h-9 rounded-full object-cover border border-white/20 shrink-0"
+              onError={() => setAvatarFailed(true)}
+              className="w-9 h-9 rounded-full object-cover border border-[var(--bp-glass-border)] shrink-0"
             />
           ) : (
             <div className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 flex items-center justify-center text-[var(--md-sys-color-primary)] shrink-0">
@@ -197,7 +213,7 @@ export default function BottomNav() {
           )}
           <div className="hidden xl:flex flex-col flex-1 min-w-0">
             <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] truncate">
-              {user?.displayName || (user ? 'BingePulse Member' : 'Sign In')}
+              {mounted && user ? user.displayName || 'BingePulse Member' : 'Sign In'}
             </span>
             <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] truncate tabular-nums">
               {totalEpisodesWatched} Episodes
@@ -212,7 +228,7 @@ export default function BottomNav() {
       {/* Mobile Floating Capsule BottomNavBar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-[max(0.85rem,env(safe-area-inset-bottom))] left-4 right-4 z-50 bg-[var(--md-sys-color-surface-container-high)]/75 backdrop-blur-2xl rounded-full px-2 py-1.5 flex justify-around items-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_12px_32px_-8px_rgba(0,0,0,0.75)] border border-white/10"
+        className="md:hidden fixed bottom-[max(0.85rem,env(safe-area-inset-bottom))] left-4 right-4 z-50 glass-tier-2 rounded-full px-2 py-1.5 flex justify-around items-center"
       >
         {mobileNavItems.map((item) => {
           const isActive = item.path === '/' ? pathname === '/' : pathname.startsWith(item.path);

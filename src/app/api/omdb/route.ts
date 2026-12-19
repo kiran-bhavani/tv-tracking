@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function GET(request: NextRequest) {
+  const rl = checkRateLimit(`omdb:${getClientIp(request.headers)}`, 60, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } });
+  }
+
   const apiKey = process.env.OMDB_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ error: 'OMDb API key not configured' }, { status: 503 });
+    return NextResponse.json({ error: 'OMDb service unavailable' }, { status: 503 });
   }
 
   const sp = request.nextUrl.searchParams;
@@ -18,12 +24,13 @@ export async function GET(request: NextRequest) {
   }
 
   const params = new URLSearchParams({ apikey: apiKey });
-  if (imdbId && /^tt\d{5,12}$/.test(imdbId)) {
+  if (imdbId) {
+    if (!/^tt\d{5,12}$/.test(imdbId)) {
+      return NextResponse.json({ error: 'Invalid IMDb identifier' }, { status: 400 });
+    }
     params.set('i', imdbId);
   } else if (title) {
     params.set('t', title.slice(0, 120));
-  } else {
-    return NextResponse.json({ error: 'Invalid identifier' }, { status: 400 });
   }
 
   if (type === 'movie' || type === 'series') {
@@ -37,15 +44,17 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    // Bypass Next.js Data Cache so HTTP 200 `{ Response: "False" }` errors are never cached for 24h
     const res = await fetch(`https://www.omdbapi.com/?${params.toString()}`, {
       signal: AbortSignal.timeout(6000),
-      next: { revalidate: 86400 },
+      cache: 'no-store',
     });
     if (!res.ok) {
-      return NextResponse.json({ error: `OMDb status ${res.status}` }, { status: 502 });
+      return NextResponse.json({ error: 'Upstream OMDb error' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
     }
     const data = await res.json();
-    const isValid = data && data.Response === 'True';
+    const isValid = Boolean(data && data.Response === 'True');
+
     return NextResponse.json(data, {
       status: 200,
       headers: {
@@ -54,7 +63,7 @@ export async function GET(request: NextRequest) {
           : 'no-store',
       },
     });
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message || 'OMDb request failed' }, { status: 502 });
+  } catch {
+    return NextResponse.json({ error: 'OMDb request failed' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
   }
 }

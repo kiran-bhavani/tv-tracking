@@ -15,17 +15,35 @@ export interface TvmazeEpisode {
   summary?: string;
 }
 
+/** Linear-time HTML tag stripper (avoids regex backtracking on unclosed `<`). */
+function stripHtml(input: unknown): string {
+  if (typeof input !== 'string' || !input) return '';
+  let out = '';
+  let inTag = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (ch === '<') {
+      inTag = true;
+    } else if (ch === '>') {
+      inTag = false;
+    } else if (!inTag) {
+      out += ch;
+    }
+  }
+  return out.trim();
+}
+
 export async function fetchTvmazeShow(showName: string) {
+  const safeName = typeof showName === 'string' ? showName.trim().slice(0, 140) : '';
+  if (!safeName) return null;
   try {
-    const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(showName)}`, {
+    const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(safeName)}`, {
       signal: AbortSignal.timeout(6000),
-      next: { revalidate: 86400 }
+      next: { revalidate: 86400 },
     });
     if (!res.ok) return null;
-    const data = await res.json();
-    return data;
-  } catch (error) {
-    console.error("TVmaze Show Error:", error);
+    return await res.json();
+  } catch {
     return null;
   }
 }
@@ -33,58 +51,69 @@ export async function fetchTvmazeShow(showName: string) {
 export async function fetchTvmazeShowEpisodes(showName: string): Promise<TvmazeEpisode[]> {
   try {
     const show = await fetchTvmazeShow(showName);
-    if (!show || !show.id) return [];
+    const showId = Number(show?.id);
+    if (!Number.isInteger(showId) || showId <= 0) return [];
 
-    const res = await fetch(`https://api.tvmaze.com/shows/${show.id}/episodes?specials=1`, {
+    const res = await fetch(`https://api.tvmaze.com/shows/${showId}/episodes?specials=1`, {
       signal: AbortSignal.timeout(6000),
-      next: { revalidate: 86400 }
+      next: { revalidate: 86400 },
     });
     if (!res.ok) return [];
     const data = await res.json();
 
-    return (data || []).map((ep: any) => ({
+    return (Array.isArray(data) ? data : []).map((ep: any) => ({
       ...ep,
-      summary: ep.summary ? ep.summary.replace(/<[^>]*>?/gm, '') : ''
+      summary: stripHtml(ep?.summary),
     }));
-  } catch (error) {
-    console.error("TVmaze Full Episodes Error:", error);
+  } catch {
     return [];
   }
 }
 
 export async function fetchTvmazeSchedule(country: string = 'US'): Promise<any[]> {
+  const safeCountry = typeof country === 'string' && /^[A-Za-z]{2}$/.test(country.trim()) ? country.trim().toUpperCase() : 'US';
   try {
-    const res = await fetch(`https://api.tvmaze.com/schedule?country=${country}`, {
+    const res = await fetch(`https://api.tvmaze.com/schedule?country=${encodeURIComponent(safeCountry)}`, {
       signal: AbortSignal.timeout(6000),
-      next: { revalidate: 3600 }
+      next: { revalidate: 3600 },
     });
     if (!res.ok) return [];
     return await res.json();
-  } catch (error) {
-    console.error("TVmaze Schedule Error:", error);
+  } catch {
     return [];
   }
 }
 
 export async function fetchTvmazeEpisode(showName: string, season: number, episode: number) {
+  const safeSeason = Number(season);
+  const safeEpisode = Number(episode);
+  if (
+    !Number.isInteger(safeSeason) || safeSeason < 0 || safeSeason > 500 ||
+    !Number.isInteger(safeEpisode) || safeEpisode < 0 || safeEpisode > 5000
+  ) {
+    return null;
+  }
   try {
     const show = await fetchTvmazeShow(showName);
-    if (!show || !show.id) return null;
-    
-    const res = await fetch(`https://api.tvmaze.com/shows/${show.id}/episodebynumber?season=${season}&number=${episode}`, {
-      signal: AbortSignal.timeout(6000),
-      next: { revalidate: 86400 }
-    });
+    const showId = Number(show?.id);
+    if (!Number.isInteger(showId) || showId <= 0) return null;
+
+    const res = await fetch(
+      `https://api.tvmaze.com/shows/${showId}/episodebynumber?season=${safeSeason}&number=${safeEpisode}`,
+      {
+        signal: AbortSignal.timeout(6000),
+        next: { revalidate: 86400 },
+      }
+    );
     if (!res.ok) return null;
     const data = await res.json();
-    
+
     if (data && data.summary) {
-      data.summary = data.summary.replace(/<[^>]*>?/gm, ''); 
+      data.summary = stripHtml(data.summary);
     }
-    
+
     return data;
-  } catch (error) {
-    console.error("TVmaze Episode Error:", error);
+  } catch {
     return null;
   }
 }

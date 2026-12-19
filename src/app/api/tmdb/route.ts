@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const TMDB_DOMAINS = [
   'https://api.tmdb.org/3',
   'https://api.themoviedb.org/3',
 ];
 
-// Strictly allowlist public TMDB v3 read routes and disallow path traversal / account endpoints
 const ALLOWED_PATH_RE =
   /^\/(tv|movie|person|search|discover|trending|configuration|watch\/providers|genre|collection)(\/[a-zA-Z0-9_.,-]+)*$/;
 
@@ -39,9 +39,9 @@ const ALLOWED_QUERY_KEYS = new Set([
 ]);
 
 function validateAndSanitizeTmdbPath(rawPath: string): string | null {
+  if (rawPath.length > 512) return null;
   let parsed: URL;
   try {
-    // Reject protocol-relative // or backslashes
     if (!rawPath.startsWith('/') || rawPath.startsWith('//') || rawPath.includes('\\') || rawPath.includes('..')) {
       return null;
     }
@@ -56,17 +56,26 @@ function validateAndSanitizeTmdbPath(rawPath: string): string | null {
   }
 
   const sanitizedParams = new URLSearchParams();
-  parsed.searchParams.forEach((val, key) => {
-    if (ALLOWED_QUERY_KEYS.has(key)) {
-      sanitizedParams.set(key, val);
+  for (const [key, val] of parsed.searchParams.entries()) {
+    if (!ALLOWED_QUERY_KEYS.has(key)) continue;
+    if (val.length > 200) return null;
+    if (key === 'page') {
+      const p = Number(val);
+      if (!Number.isInteger(p) || p < 1 || p > 500) return null;
     }
-  });
+    sanitizedParams.set(key, val);
+  }
 
   const qs = sanitizedParams.toString();
   return qs ? `${pathname}?${qs}` : pathname;
 }
 
 export async function GET(request: NextRequest) {
+  const rl = checkRateLimit(`tmdb:${getClientIp(request.headers)}`, 180, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } });
+  }
+
   const rawPath = request.nextUrl.searchParams.get('path');
   if (!rawPath) {
     return NextResponse.json({ error: 'Missing path parameter' }, { status: 400 });
@@ -79,11 +88,10 @@ export async function GET(request: NextRequest) {
 
   const token = process.env.TMDB_API_TOKEN;
   if (!token) {
-    return NextResponse.json({ error: 'TMDB API token not configured on server' }, { status: 500 });
+    return NextResponse.json({ error: 'TMDB service unavailable' }, { status: 503 });
   }
 
   let lastStatus = 502;
-  let lastError = 'Failed to fetch from TMDB';
 
   for (const domain of TMDB_DOMAINS) {
     try {
@@ -98,9 +106,11 @@ export async function GET(request: NextRequest) {
 
       if (!res.ok) {
         lastStatus = res.status;
-        lastError = `TMDB responded with status ${res.status}`;
-        if (res.status === 404) {
-          return NextResponse.json({ error: 'Not found' }, { status: 404 });
+        if (res.status === 404 || res.status === 401 || res.status === 403 || res.status === 429) {
+          return NextResponse.json(
+            { error: res.status === 404 ? 'Not found' : res.status === 429 ? 'Rate limited' : 'Upstream error' },
+            { status: res.status, headers: { 'Cache-Control': 'no-store' } }
+          );
         }
         continue;
       }
@@ -112,10 +122,13 @@ export async function GET(request: NextRequest) {
           'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=86400',
         },
       });
-    } catch (err: any) {
-      lastError = err?.message || 'Upstream TMDB error';
+    } catch {
+      lastStatus = 502;
     }
   }
 
-  return NextResponse.json({ error: lastError }, { status: lastStatus >= 400 && lastStatus < 600 ? lastStatus : 502 });
+  return NextResponse.json(
+    { error: 'Failed to fetch from TMDB' },
+    { status: lastStatus >= 400 && lastStatus < 600 ? lastStatus : 502, headers: { 'Cache-Control': 'no-store' } }
+  );
 }

@@ -38,8 +38,26 @@ export interface ParsedImportResult {
   unresolvedTitles?: UnresolvedImportTitle[];
 }
 
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+const MAX_CSV_ROWS = 10_000;
+const MAX_MAP_KEYS = 5_000;
+
 function isPlainRecord(val: unknown): val is Record<string, any> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+function sanitizeRecord<T = any>(input: unknown, maxKeys = MAX_MAP_KEYS): Record<string, T> {
+  if (!isPlainRecord(input)) return {};
+  const out: Record<string, T> = {};
+  let count = 0;
+  for (const key of Object.keys(input)) {
+    if (FORBIDDEN_KEYS.has(key)) continue;
+    if (count >= maxKeys) break;
+    out[key] = input[key] as T;
+    count += 1;
+  }
+  return out;
 }
 
 function parseCsvRows(text: string): string[][] {
@@ -62,20 +80,23 @@ function parseCsvRows(text: string): string[][] {
     } else if (ch === '"') {
       inQuotes = true;
     } else if (ch === ',') {
-      row.push(cell.trim());
+      row.push(cell.trim().slice(0, 2000));
       cell = '';
     } else if (ch === '\n' || ch === '\r') {
       if (ch === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell.trim());
-      if (row.some((c) => c !== '')) rows.push(row);
+      row.push(cell.trim().slice(0, 2000));
+      if (row.some((c) => c !== '')) {
+        rows.push(row);
+        if (rows.length >= MAX_CSV_ROWS) return rows;
+      }
       row = [];
       cell = '';
     } else {
       cell += ch;
     }
   }
-  if (cell.length > 0 || row.length > 0) {
-    row.push(cell.trim());
+  if ((cell.length > 0 || row.length > 0) && rows.length < MAX_CSV_ROWS) {
+    row.push(cell.trim().slice(0, 2000));
     if (row.some((c) => c !== '')) rows.push(row);
   }
   return rows;
@@ -86,6 +107,9 @@ function parseCsvRows(text: string): string[][] {
  * into canonical BingePulse v2 store snapshots.
  */
 export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImportResult {
+  if (rawContent.length > MAX_IMPORT_BYTES) {
+    throw new Error('Import file is too large (max 5 MB).');
+  }
   const trimmed = rawContent.trim();
   const lowerName = fileName.toLowerCase();
 
@@ -226,11 +250,11 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
       isPlainRecord(json) &&
       (isPlainRecord(json.watchlist) || isPlainRecord(json.watchedEpisodes) || isPlainRecord(json.watchedMovies))
     ) {
-      const watchlist = isPlainRecord(json.watchlist) ? json.watchlist : {};
-      const watchedEpisodes = isPlainRecord(json.watchedEpisodes) ? json.watchedEpisodes : {};
-      const watchedMovies = isPlainRecord(json.watchedMovies) ? json.watchedMovies : {};
-      const customLists = Array.isArray(json.customLists) ? json.customLists : [];
-      const movieReviews = isPlainRecord(json.movieReviews) ? json.movieReviews : {};
+      const watchlist = sanitizeRecord<WatchlistShow>(json.watchlist);
+      const watchedEpisodes = sanitizeRecord<WatchedEpisode[]>(json.watchedEpisodes);
+      const watchedMovies = sanitizeRecord<WatchedMovieEntry>(json.watchedMovies);
+      const customLists = Array.isArray(json.customLists) ? json.customLists.slice(0, 200) : [];
+      const movieReviews = sanitizeRecord<MovieReview>(json.movieReviews);
       const showCount = Object.keys(watchlist).length;
 
       return {
@@ -241,16 +265,16 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
         watchedMovies,
         customLists,
         movieReviews,
-        showPlaylists: isPlainRecord(json.showPlaylists) ? json.showPlaylists : undefined,
-        libraryStatuses: isPlainRecord(json.libraryStatuses) ? json.libraryStatuses : undefined,
-        rewatchCounts: isPlainRecord(json.rewatchCounts) ? json.rewatchCounts : undefined,
+        showPlaylists: isPlainRecord(json.showPlaylists) ? sanitizeRecord<ShowPlaylist[]>(json.showPlaylists) : undefined,
+        libraryStatuses: isPlainRecord(json.libraryStatuses) ? sanitizeRecord<LibraryStatus>(json.libraryStatuses) : undefined,
+        rewatchCounts: isPlainRecord(json.rewatchCounts) ? sanitizeRecord<number>(json.rewatchCounts) : undefined,
         themePreference:
           json.themePreference === 'dark' || json.themePreference === 'light' || json.themePreference === 'system'
             ? json.themePreference
             : undefined,
         hideSpoilers: typeof json.hideSpoilers === 'boolean' ? json.hideSpoilers : undefined,
         myProviders: Array.isArray(json.myProviders)
-          ? json.myProviders.filter((id: unknown): id is number => typeof id === 'number' && Number.isInteger(id))
+          ? json.myProviders.filter((id: unknown): id is number => typeof id === 'number' && Number.isInteger(id)).slice(0, 100)
           : undefined,
       };
     }

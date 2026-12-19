@@ -81,6 +81,7 @@ export default function DiscoverClient({
             <button
               type="button"
               data-focusable="true"
+              aria-pressed={!isMovie}
               onClick={() => setType('tv')}
               className={`shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold liquid-spring ${
                 !isMovie
@@ -93,6 +94,7 @@ export default function DiscoverClient({
             <button
               type="button"
               data-focusable="true"
+              aria-pressed={isMovie}
               onClick={() => setType('movie')}
               className={`shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold liquid-spring ${
                 isMovie
@@ -105,7 +107,7 @@ export default function DiscoverClient({
             {genres.slice(0, 6).map((g) => (
               <Link
                 key={g.id}
-                href={`/search?type=${activeType}&genre=${g.id}`}
+                href={`/discover?type=${activeType}&genre=${g.id}`}
                 className="shrink-0 px-4 py-2 rounded-full glass-tier-1 text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] liquid-spring"
               >
                 {g.name}

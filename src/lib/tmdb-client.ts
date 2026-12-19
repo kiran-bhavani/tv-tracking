@@ -73,7 +73,7 @@ export const getShowCredits = async (id: string | number) => {
 };
 
 export const getUpcomingEpisodes = async (showIds: number[]) => {
-  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0)));
+  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0))).slice(0, 40);
   const results: Array<{
     showId: number;
     showName: string;
@@ -155,31 +155,30 @@ export async function getDiscoverByGenre(
   watchProviderId?: string,
   extra?: DiscoverExtraParams
 ) {
-  let queryParams = `page=${page}&sort_by=${sortBy}&language=en-US`;
-  if (genreId && genreId > 0) queryParams += `&with_genres=${genreId}`;
-  if (minRating && minRating > 0) queryParams += `&vote_average.gte=${minRating}`;
+  const params = new URLSearchParams({
+    page: String(Math.max(1, Math.min(500, Math.trunc(page) || 1))),
+    sort_by: sortBy,
+    language: 'en-US',
+  });
+  if (genreId && genreId > 0) params.set('with_genres', String(genreId));
+  if (minRating && minRating > 0) params.set('vote_average.gte', String(minRating));
   if (year && year > 0) {
-    if (type === 'movie') queryParams += `&primary_release_year=${year}`;
-    else queryParams += `&first_air_date_year=${year}`;
+    params.set(type === 'movie' ? 'primary_release_year' : 'first_air_date_year', String(year));
   }
-  if (region) queryParams += `&watch_region=${region}`;
-  if (watchProviderId) queryParams += `&with_watch_providers=${watchProviderId}`;
-  if (extra?.maxRuntime) queryParams += `&with_runtime.lte=${extra.maxRuntime}`;
-  if (extra?.minRuntime) queryParams += `&with_runtime.gte=${extra.minRuntime}`;
-  if (extra?.language) queryParams += `&with_original_language=${extra.language}`;
-  if (extra?.monetization) queryParams += `&with_watch_monetization_types=${extra.monetization}`;
+  if (region) params.set('watch_region', region);
+  if (watchProviderId) params.set('with_watch_providers', watchProviderId);
+  if (extra?.maxRuntime) params.set('with_runtime.lte', String(extra.maxRuntime));
+  if (extra?.minRuntime) params.set('with_runtime.gte', String(extra.minRuntime));
+  if (extra?.language) params.set('with_original_language', extra.language);
+  if (extra?.monetization) params.set('with_watch_monetization_types', extra.monetization);
   if (extra?.dateGte) {
-    queryParams += type === 'movie'
-      ? `&primary_release_date.gte=${extra.dateGte}`
-      : `&first_air_date.gte=${extra.dateGte}`;
+    params.set(type === 'movie' ? 'primary_release_date.gte' : 'first_air_date.gte', extra.dateGte);
   }
   if (extra?.dateLte) {
-    queryParams += type === 'movie'
-      ? `&primary_release_date.lte=${extra.dateLte}`
-      : `&first_air_date.lte=${extra.dateLte}`;
+    params.set(type === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte', extra.dateLte);
   }
-  
-  return fetchTMDB(`/discover/${type}?${queryParams}`);
+
+  return fetchTMDB(`/discover/${type}?${params.toString()}`);
 }
 
 
@@ -208,10 +207,10 @@ export async function getMovieReviews(id: string | number) {
 }
 
 export async function getLocalWatchProviders(type: 'tv' | 'movie', region: string) {
-  return fetchTMDB(`/watch/providers/${type}?language=en-US&watch_region=${region}`);
+  return fetchTMDB(`/watch/providers/${type}?language=en-US&watch_region=${encodeURIComponent(region)}`);
 }
 
 export async function getTrendingByRegion(type: 'tv' | 'movie', region: string) {
-  return fetchTMDB(`/discover/${type}?language=en-US&sort_by=popularity.desc&watch_region=${region}&page=1`);
+  return fetchTMDB(`/discover/${type}?language=en-US&sort_by=popularity.desc&watch_region=${encodeURIComponent(region)}&page=1`);
 }
 

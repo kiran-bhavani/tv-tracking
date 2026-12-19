@@ -346,6 +346,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       debounceTimer = setTimeout(flushDirtySync, 1000);
     });
 
+    let retryAttempts = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleRetry = () => {
+      if (retryAttempts >= 4 || retryTimer) return;
+      const delayMs = 2000 * 2 ** retryAttempts;
+      retryAttempts += 1;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        flushDirtySync();
+      }, delayMs);
+    };
+
     const flushDirtySync = () => {
       if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
       if (Object.keys(dirtyPrivate).length === 0 && Object.keys(dirtyPublic).length === 0) return;
@@ -381,12 +394,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Use mergeFields so top-level map replacements actually delete removed/unwatched keys in Firestore
       setDoc(doc(db, 'users', user.uid), privatePayload, {
         mergeFields: Object.keys(privatePayload),
-      }).catch((err) => {
-        console.error("Error syncing to Firestore:", err);
-        Object.entries(snapshotPrivate).forEach(([k, v]) => {
-          if (!(k in dirtyPrivate)) dirtyPrivate[k] = v;
+      })
+        .then(() => {
+          retryAttempts = 0;
+        })
+        .catch((err) => {
+          console.error("Error syncing to Firestore:", err);
+          Object.entries(snapshotPrivate).forEach(([k, v]) => {
+            if (!(k in dirtyPrivate)) dirtyPrivate[k] = v;
+          });
+          scheduleRetry();
         });
-      });
 
       if (publicPayload) {
         setDoc(doc(db, 'public_profiles', user.uid), publicPayload, {
@@ -395,6 +413,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           Object.entries(snapshotPublic).forEach(([k, v]) => {
             if (!(k in dirtyPublic)) dirtyPublic[k] = v;
           });
+          scheduleRetry();
         });
       }
     };
@@ -413,6 +432,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       unsubStore();
       window.removeEventListener('pagehide', handlePageHide);
       if (debounceTimer) clearTimeout(debounceTimer);
+      if (retryTimer) clearTimeout(retryTimer);
       flushDirtySync();
     };
   }, [user]);

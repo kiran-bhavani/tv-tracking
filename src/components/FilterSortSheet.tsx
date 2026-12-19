@@ -43,10 +43,7 @@ export default function FilterSortSheet({
       labelledBy="liquid-filter-sort-title"
       variant="sheet"
     >
-      <div className="glass-tier-2 rounded-t-[2rem] sm:rounded-[2rem] p-5 sm:p-6 space-y-6 overflow-y-auto border border-white/15">
-        {/* Drag Handle */}
-        <div className="mx-auto h-1 w-10 rounded-full bg-[var(--md-sys-color-on-surface-variant)]/40 sm:hidden" />
-
+      <div className="px-5 sm:px-6 pb-6 pt-3 space-y-6 overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between">
           <h2
@@ -60,7 +57,7 @@ export default function FilterSortSheet({
               <button
                 type="button"
                 onClick={onReset}
-                className="text-[14px] font-semibold text-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-primary)] liquid-spring"
+                className="text-[14px] font-semibold text-[var(--md-sys-color-primary)] hover:opacity-80 liquid-spring"
               >
                 Reset All
               </button>
@@ -69,7 +66,7 @@ export default function FilterSortSheet({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-9 h-9 rounded-full liquid-glass-pill flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-white/15 liquid-spring"
+              className="w-9 h-9 rounded-full liquid-glass-pill flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
             >
               <span className="material-symbols-rounded text-[18px]">close</span>
             </button>
@@ -89,6 +86,7 @@ export default function FilterSortSheet({
                   <button
                     key={chip.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => onStatusChange(chip.id)}
                     className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold liquid-spring ${
                       active
@@ -98,7 +96,7 @@ export default function FilterSortSheet({
                   >
                     {active && (
                       <span
-                        className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary-container)]"
+                        className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary)]"
                         style={{ fontVariationSettings: "'FILL' 1" }}
                       >
                         check_circle
@@ -124,6 +122,7 @@ export default function FilterSortSheet({
                 <button
                   key={mode.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onSortChange(mode.id)}
                   className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold liquid-spring ${
                     active
@@ -133,7 +132,7 @@ export default function FilterSortSheet({
                 >
                   {active && (
                     <span
-                      className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary-container)]"
+                      className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary)]"
                       style={{ fontVariationSettings: "'FILL' 1" }}
                     >
                       check_circle
@@ -155,6 +154,7 @@ export default function FilterSortSheet({
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
+                aria-pressed={viewMode === 'card'}
                 onClick={() => onViewModeChange('card')}
                 className={`py-2.5 px-4 rounded-full text-[13px] font-semibold flex items-center justify-center gap-2 liquid-spring ${
                   viewMode === 'card'
@@ -167,6 +167,7 @@ export default function FilterSortSheet({
               </button>
               <button
                 type="button"
+                aria-pressed={viewMode === 'grid'}
                 onClick={() => onViewModeChange('grid')}
                 className={`py-2.5 px-4 rounded-full text-[13px] font-semibold flex items-center justify-center gap-2 liquid-spring ${
                   viewMode === 'grid'
@@ -185,7 +186,7 @@ export default function FilterSortSheet({
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-3 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[14px] font-bold hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+          className="w-full py-3 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] text-[14px] font-bold hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
         >
           Apply Filters
         </button>

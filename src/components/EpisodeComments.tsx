@@ -202,12 +202,12 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
     try {
       await addDoc(collection(db, 'comments'), {
         showId,
-        showName: showTitle,
+        showName: String(showTitle || '').slice(0, 300),
         mediaType: 'tv',
         seasonNumber,
         episodeNumber,
         userId: user.uid,
-        userDisplayName: user.displayName || user.email?.split('@')[0] || 'User',
+        userDisplayName: (user.displayName || user.email?.split('@')[0] || 'User').slice(0, 120),
         text: newComment.trim().slice(0, 500),
         mediaUrl: selectedGif,
         isSpoiler: isSpoiler,

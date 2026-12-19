@@ -18,7 +18,11 @@ export default function OnboardingGuard({ children }: { children: React.ReactNod
   useEffect(() => {
     if (loading || !isMounted) return;
 
-    const isAuthRoute = pathname === '/login' || pathname === '/register' || pathname === '/forgot-password';
+    const isAuthRoute =
+      pathname === '/login' ||
+      pathname === '/login/email' ||
+      pathname === '/register' ||
+      pathname === '/forgot-password';
     const isOnboardingRoute = pathname === '/onboarding';
 
     if (!user && isOnboardingRoute) {

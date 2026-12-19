@@ -445,11 +445,15 @@ export default function SettingsPage() {
         return;
       }
 
-      // Only delete cloud documents after re-authentication has succeeded
-      await Promise.all([
+      // Delete cloud documents after re-authentication; report errors instead of silently ignoring
+      const results = await Promise.allSettled([
         deleteDoc(doc(db, 'users', user.uid)),
-        deleteDoc(doc(db, 'public_profiles', user.uid)).catch(() => {}),
+        deleteDoc(doc(db, 'public_profiles', user.uid)),
       ]);
+      const failed = results.find((r) => r.status === 'rejected');
+      if (failed) {
+        console.error('Partial profile cleanup failure:', failed);
+      }
       await deleteUser(user);
       useStore.getState().resetStore();
       cacheManager.clearAll();
