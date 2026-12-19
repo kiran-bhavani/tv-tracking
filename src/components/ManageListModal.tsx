@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Save, Trash2, Search, Loader2, Plus, AlertCircle, CheckCircle2, ArrowUp, ArrowDown } from 'lucide-react';
+import { X, Save, Trash2, Search, Loader2, Plus, ArrowUp, ArrowDown } from 'lucide-react';
 import Image from 'next/image';
 import { useStore, CustomList, CustomListItem, normalizeCustomListItems } from '@/store/useStore';
 import { getMovieDetails, getShowDetails, searchMulti } from '@/lib/tmdb-client';
@@ -17,41 +17,6 @@ interface ManageListModalProps {
   list: CustomList | null;
   onClose: () => void;
   onShare?: (list: CustomList) => void;
-}
-
-function Toast({
-  message,
-  type,
-  onDismiss,
-}: {
-  message: string;
-  type: 'success' | 'error' | 'info';
-  onDismiss: () => void;
-}) {
-  useEffect(() => {
-    const t = setTimeout(onDismiss, 4000);
-    return () => clearTimeout(t);
-  }, [onDismiss]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: -20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -20, scale: 0.95 }}
-      className={`fixed top-4 left-4 right-4 z-[110] flex items-center gap-3 p-4 rounded-2xl shadow-2xl border max-w-md mx-auto ${
-        type === 'error'
-          ? 'bg-red-950/95 border-red-500/40 text-red-300'
-          : 'bg-emerald-950/95 border-emerald-500/40 text-emerald-300'
-      }`}
-    >
-      {type === 'error' ? (
-        <AlertCircle className="w-5 h-5 flex-shrink-0" />
-      ) : (
-        <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-      )}
-      <p className="text-sm font-semibold flex-1 whitespace-pre-line">{message}</p>
-    </motion.div>
-  );
 }
 
 function ConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {

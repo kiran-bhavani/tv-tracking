@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import TopNav from '@/components/TopNav';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 function FeedItem({ comment, index }: { comment: any; index: number }) {
@@ -81,8 +82,8 @@ function FeedItem({ comment, index }: { comment: any; index: number }) {
           )}
 
           {comment.mediaUrl && (
-            <div className="mt-3 relative rounded-2xl overflow-hidden border border-white/15 inline-block max-w-[260px]">
-              <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
+            <div className="mt-3 relative rounded-2xl overflow-hidden border border-[var(--bp-divider)] inline-block max-w-[260px]">
+              <Image src={comment.mediaUrl} alt="Reaction GIF" width={260} height={180} unoptimized className="w-full h-auto object-cover" />
             </div>
           )}
         </div>

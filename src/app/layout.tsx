@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AuthProvider } from '@/contexts/AuthContext';
 import BottomNav from "@/components/BottomNav";
 import OnboardingGuard from "@/components/OnboardingGuard";
@@ -94,6 +96,8 @@ export default function RootLayout({
                 <BottomNav />
                 <ToastProvider />
                 <ServiceWorkerRegistrar />
+                <Analytics />
+                <SpeedInsights />
               </TVFocusProvider>
             </OnboardingGuard>
           </GeoProvider>

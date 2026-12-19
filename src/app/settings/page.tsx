@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStore, ThemePreference } from '@/store/useStore';
@@ -824,7 +825,16 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="text-center">
+          <div className="text-center flex flex-col items-center gap-2">
+            <div className="flex items-center gap-3 text-[12px] text-[var(--md-sys-color-on-surface-variant)]">
+              <Link href="/privacy" className="hover:text-[var(--md-sys-color-primary)] hover:underline">
+                Privacy Policy
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/terms" className="hover:text-[var(--md-sys-color-primary)] hover:underline">
+                Terms of Service
+              </Link>
+            </div>
             <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]/50 font-medium">
               BingePulse · v2.0.0
             </p>

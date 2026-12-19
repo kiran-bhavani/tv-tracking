@@ -76,6 +76,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } });
   }
 
+  const topLevelPage = request.nextUrl.searchParams.get('page');
+  if (topLevelPage !== null) {
+    const p = Number(topLevelPage);
+    if (!Number.isInteger(p) || p < 1 || p > 500) {
+      return NextResponse.json({ error: 'Invalid page parameter' }, { status: 400 });
+    }
+  }
+
   const rawPath = request.nextUrl.searchParams.get('path');
   if (!rawPath) {
     return NextResponse.json({ error: 'Missing path parameter' }, { status: 400 });

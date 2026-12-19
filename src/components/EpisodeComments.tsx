@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -28,7 +29,7 @@ function CommentItem({ comment }: { comment: any }) {
     <div className="flex gap-3 relative">
       <div className="w-8 h-8 rounded-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] flex items-center justify-center flex-shrink-0 mt-1 z-10 relative overflow-hidden">
         {comment.avatar ? (
-          <img src={comment.avatar} alt={comment.userDisplayName} className="w-full h-full object-cover" />
+          <Image src={comment.avatar} alt={comment.userDisplayName} width={32} height={32} unoptimized className="w-full h-full object-cover" />
         ) : (
           <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
         )}
@@ -56,7 +57,7 @@ function CommentItem({ comment }: { comment: any }) {
             
             {comment.mediaUrl && (
               <div className="mt-2 relative rounded-[var(--radius-lg)] overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 inline-block max-w-[200px] sm:max-w-[250px]">
-                <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
+                <Image src={comment.mediaUrl} alt="Reaction GIF" width={250} height={180} unoptimized className="w-full h-auto object-cover" />
               </div>
             )}
           </div>
@@ -238,7 +239,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
           {/* Selected GIF Preview */}
           {selectedGif && (
             <div className="relative inline-block mb-3 group">
-              <img src={selectedGif} alt="Selected GIF" className="w-32 rounded-[var(--radius-md)] border border-[var(--md-sys-color-outline-variant)]" />
+              <Image src={selectedGif} alt="Selected GIF" width={128} height={96} unoptimized className="w-32 h-auto rounded-[var(--radius-md)] border border-[var(--md-sys-color-outline-variant)]" />
               <button
                 type="button"
                 aria-label="Remove selected GIF"
@@ -316,7 +317,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
                     }}
                     className="relative aspect-video rounded-[var(--radius-md)] overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 hover:border-[var(--md-sys-color-primary)] transition-colors"
                   >
-                    <img src={gif} alt="GIF option" className="w-full h-full object-cover" loading="lazy" />
+                    <Image src={gif} alt="GIF option" width={160} height={90} unoptimized className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

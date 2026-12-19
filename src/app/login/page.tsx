@@ -256,11 +256,20 @@ export default function LoginPage() {
         )}
       </section>
 
-      <footer className="text-center">
+      <footer className="text-center flex flex-col items-center gap-2">
         <Link href="/settings" className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors">
           Import from <span className="text-[var(--md-sys-color-primary)] font-semibold">Letterboxd</span> or{' '}
           <span className="text-[var(--md-sys-color-primary)] font-semibold">Trakt</span>
         </Link>
+        <div className="flex items-center gap-3 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
+          <Link href="/privacy" className="hover:text-[var(--md-sys-color-primary)] hover:underline">
+            Privacy Policy
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/terms" className="hover:text-[var(--md-sys-color-primary)] hover:underline">
+            Terms of Service
+          </Link>
+        </div>
       </footer>
     </div>
   );

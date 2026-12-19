@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useStore } from '@/store/useStore';
 import { getLocalWatchProviders } from '@/lib/tmdb-client';
@@ -113,9 +114,12 @@ export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }
                 }`}
               >
                 {p.logo_path && (
-                  <img
+                  <Image
                     src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
                     alt=""
+                    width={20}
+                    height={20}
+                    unoptimized
                     className="w-5 h-5 rounded-full object-cover"
                   />
                 )}
@@ -137,9 +141,12 @@ export default function RegionalWatchProviders({ isMovie }: { isMovie: boolean }
               }`}
             >
               {p.logo_path && (
-                <img
+                <Image
                   src={`https://image.tmdb.org/t/p/w92${p.logo_path}`}
                   alt=""
+                  width={20}
+                  height={20}
+                  unoptimized
                   className="w-5 h-5 rounded-full object-cover"
                 />
               )}

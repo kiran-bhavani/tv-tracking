@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -29,7 +30,7 @@ function CommentCard({ comment }: { comment: any }) {
         <div className="flex items-center gap-2">
           <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs overflow-hidden ${isCritic ? 'bg-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary)]' : 'bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)]'}`}>
             {comment.avatar ? (
-              <img src={comment.avatar} alt={comment.userDisplayName} className="w-full h-full object-cover" />
+              <Image src={comment.avatar} alt={comment.userDisplayName} width={28} height={28} unoptimized className="w-full h-full object-cover" />
             ) : isCritic ? (
               <span className="material-symbols-rounded text-[14px]">workspace_premium</span>
             ) : (
@@ -57,7 +58,7 @@ function CommentCard({ comment }: { comment: any }) {
           )}
           {comment.mediaUrl && (
             <div className="mt-2 relative rounded-xl overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 inline-block max-w-[240px]">
-              <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
+              <Image src={comment.mediaUrl} alt="Reaction GIF" width={240} height={180} unoptimized className="w-full h-auto object-cover" />
             </div>
           )}
         </div>
