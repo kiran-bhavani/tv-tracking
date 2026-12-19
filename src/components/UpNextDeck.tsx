@@ -193,131 +193,66 @@ export default function UpNextDeck({
 
   return (
     <section className={embedded ? 'relative w-full h-full' : 'relative w-full max-w-7xl mx-auto px-4 pt-4'}>
-      {/* Framed Cinema Stage Hero */}
-      <div className={`relative overflow-hidden min-h-[340px] sm:min-h-[400px] flex items-end rounded-2xl bg-[#050507] border border-[var(--bp-glass-border)] shadow-xl ${embedded ? 'h-full' : ''}`}>
+      {/* Liquid Glass Up Next Hero Card */}
+      <div className={`relative overflow-hidden min-h-[340px] flex flex-col justify-between rounded-[2rem] glass-tier-1 p-5 sm:p-6 ${embedded ? 'h-full' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={`${heroItem.show.id}-${stageImage || 'none'}`}
-            initial={{ opacity: 0.35, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0.25 }}
+            initial={{ opacity: 0.25, scale: 1.03 }}
+            animate={{ opacity: 0.28, scale: 1 }}
+            exit={{ opacity: 0.15 }}
             transition={{ duration: 0.45 }}
-            className="absolute inset-0"
+            className="absolute inset-0 pointer-events-none"
           >
             <Image
               src={heroBackdrop}
               alt={heroItem.show.name}
               fill
               priority
-              sizes="(max-width: 768px) 100vw, 1400px"
+              sizes="(max-width: 768px) 100vw, 1200px"
               className={`object-cover object-[50%_25%] ${hideSpoilers && episodeMeta?.still_path ? 'blur-md scale-105' : ''}`}
             />
           </motion.div>
         </AnimatePresence>
 
-        {/* Cinematic Gradient Vignette + Subtle Film Grain */}
-        <div className="absolute inset-0 cinema-grain pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/70 to-[#050507]/35" />
-        <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#050507]/90 via-[#050507]/45 to-transparent" />
+        {/* Gradient Scrim */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/75 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)]/90 via-transparent to-transparent pointer-events-none" />
 
-        {/* Stage Content */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-5">
-          <div className="min-w-0 max-w-2xl space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-bold uppercase tracking-wider bg-black/55 backdrop-blur-md text-[var(--md-sys-color-secondary)] border border-white/15">
-                <span className="material-symbols-rounded text-[13px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  bolt
-                </span>
-                Up Next
+        {/* Top Badges & Cycler */}
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary-container)] text-[11px] font-bold uppercase tracking-wider">
+              Up Next
+            </span>
+            {heroItem.remainingEps > 0 && (
+              <span className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-secondary-container)]/20 text-[var(--md-sys-color-secondary)] text-[11px] font-semibold flex items-center gap-1.5 tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--md-sys-color-secondary)] animate-pulse" />
+                {heroItem.remainingEps} left
               </span>
-              <span className="px-2.5 py-1 rounded-full font-mono-tech text-[11px] font-bold bg-black/55 backdrop-blur-md text-white border border-white/15">
-                {epCode}
-              </span>
-              {episodeMeta?.runtime ? (
-                <span className="font-mono-tech text-[11px] font-semibold text-white/75">
-                  {episodeMeta.runtime}m
-                </span>
-              ) : null}
-              {heroItem.remainingEps > 0 && (
-                <span className="font-mono-tech text-[11px] font-semibold text-white/75">
-                  · {heroItem.remainingEps} left
-                </span>
-              )}
-            </div>
-
-            <Link href={`/show/${heroItem.show.id}`} data-focusable="true" className="block group">
-              <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.06] group-hover:text-[var(--md-sys-color-primary)] transition-colors">
-                {heroItem.show.name}
-              </h2>
-            </Link>
-
-            {episodeMeta?.name && (
-              <p className="text-sm sm:text-base font-medium text-white/85 truncate">
-                {hideSpoilers ? 'Episode title hidden by Spoiler Shield' : `“${episodeMeta.name}”`}
-              </p>
             )}
-
-            {/* Slim Progress Telemetry */}
-            <div className="pt-1 flex items-center gap-3 max-w-xs">
-              <div className="flex-1 h-1.5 rounded-full bg-white/20 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#F43F5E] via-[#FB7185] to-[#38BDF8] transition-all duration-500"
-                  style={{ width: `${heroPct}%` }}
-                />
-              </div>
-              <span className="font-mono-tech text-[11px] font-bold text-white/85">{heroPct}%</span>
-            </div>
           </div>
 
-          {/* Split Action Pill + Hero Cycler */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              data-focusable="true"
-              onClick={() => handleMarkWatched(heroItem)}
-              className="h-11 px-5 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-[#E11D48]/35 active:scale-95 transition-all"
-            >
-              <span className="material-symbols-rounded text-[18px]" aria-hidden="true">check_circle</span>
-              <span>
-                Watched S{heroItem.season}E{heroItem.episode}
-              </span>
-            </button>
-
-            {heroItem.primaryPlaylist && (
-              <button
-                type="button"
-                data-focusable="true"
-                onClick={() => setActiveCut({ showId: heroItem.show.id, playlist: heroItem.primaryPlaylist! })}
-                className="h-11 px-4 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <span className="material-symbols-rounded text-[18px]" aria-hidden="true" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  play_arrow
-                </span>
-                Playlist
-              </button>
-            )}
-
-            <Link
-              href={`/show/${heroItem.show.id}`}
-              data-focusable="true"
-              className="h-11 px-4 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <span>Details</span>
-              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">arrow_forward</span>
-            </Link>
+          <div className="flex items-center gap-2">
+            {heroItem.show.vote_average ? (
+              <div className="flex items-center gap-1 px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface)] tabular-nums">
+                <span className="text-[var(--md-sys-color-primary-container)]">★</span>
+                <span>{heroItem.show.vote_average.toFixed(1)} TMDB</span>
+              </div>
+            ) : null}
 
             {sortedUpNext.length > 1 && (
-              <div className="flex items-center gap-1 bg-black/55 backdrop-blur-md border border-white/20 rounded-full p-1 ml-auto sm:ml-0">
+              <div className="flex items-center gap-0.5 glass-tier-2 rounded-full p-0.5">
                 <button
                   type="button"
                   data-focusable="true"
                   onClick={() => setHeroIndex((prev) => (prev - 1 + sortedUpNext.length) % sortedUpNext.length)}
                   aria-label="Previous Up Next show"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white hover:bg-white/15 transition-colors"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-white/10 transition-colors"
                 >
                   <span className="material-symbols-rounded text-[18px]">chevron_left</span>
                 </button>
-                <span className="font-mono-tech text-[10px] font-bold text-white/80 px-1">
+                <span className="font-mono-tech text-[11px] font-semibold text-[var(--md-sys-color-on-surface-variant)] px-1.5">
                   {safeIndex + 1}/{sortedUpNext.length}
                 </span>
                 <button
@@ -325,12 +260,103 @@ export default function UpNextDeck({
                   data-focusable="true"
                   onClick={() => setHeroIndex((prev) => (prev + 1) % sortedUpNext.length)}
                   aria-label="Next Up Next show"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white hover:bg-white/15 transition-colors"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-white/10 transition-colors"
                 >
                   <span className="material-symbols-rounded text-[18px]">chevron_right</span>
                 </button>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Bottom Poster + Details + Progress + CTAs */}
+        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-end gap-5 mt-6">
+          {heroItem.show.poster_path && (
+            <Link
+              href={`/show/${heroItem.show.id}`}
+              className="hidden sm:block w-28 aspect-[2/3] rounded-[1rem] overflow-hidden border border-white/15 shrink-0 shadow-xl"
+            >
+              <Image
+                src={getImageUrl(heroItem.show.poster_path, 'w342')}
+                alt={heroItem.show.name}
+                width={112}
+                height={168}
+                className="w-full h-full object-cover"
+              />
+            </Link>
+          )}
+
+          <div className="flex-1 flex flex-col gap-3 w-full min-w-0">
+            <div>
+              <Link href={`/show/${heroItem.show.id}`} data-focusable="true" className="block group">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[var(--md-sys-color-on-surface)] tracking-tight leading-tight group-hover:text-[var(--md-sys-color-primary)] transition-colors truncate">
+                  {heroItem.show.name}
+                </h2>
+              </Link>
+              <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1 truncate">
+                <span className="text-[var(--md-sys-color-primary)] font-semibold tabular-nums">{epCode}</span>
+                {episodeMeta?.name && (
+                  <>
+                    {' · '}
+                    <span>{hideSpoilers ? 'Spoiler Shield Active' : `“${episodeMeta.name}”`}</span>
+                  </>
+                )}
+                {episodeMeta?.runtime ? ` · ${episodeMeta.runtime}m` : ''}
+              </p>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
+                <span>Series Progress</span>
+                <span className="text-[var(--md-sys-color-on-surface)]">
+                  {heroItem.watchedCount}/{heroItem.totalEps || '?'} ({heroPct}%)
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[var(--md-sys-color-primary-container)] transition-all duration-500"
+                  style={{ width: `${heroPct}%` }}
+                />
+              </div>
+            </div>
+
+            {/* CTAs */}
+            <div className="pt-1 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                data-focusable="true"
+                onClick={() => handleMarkWatched(heroItem)}
+                className="px-5 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[14px] font-semibold flex items-center gap-2 hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35)]"
+              >
+                <span className="material-symbols-rounded text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">
+                  check_circle
+                </span>
+                <span>Watched S{heroItem.season}E{heroItem.episode}</span>
+              </button>
+
+              {heroItem.primaryPlaylist && (
+                <button
+                  type="button"
+                  data-focusable="true"
+                  onClick={() => setActiveCut({ showId: heroItem.show.id, playlist: heroItem.primaryPlaylist! })}
+                  className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold flex items-center gap-1.5 hover:bg-white/15 liquid-spring"
+                >
+                  <span className="material-symbols-rounded text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">
+                    play_arrow
+                  </span>
+                  <span>Playlist</span>
+                </button>
+              )}
+
+              <Link
+                href={`/show/${heroItem.show.id}`}
+                data-focusable="true"
+                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold hover:bg-white/15 liquid-spring"
+              >
+                Details
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -248,9 +248,9 @@ export default function OnboardingPage() {
 
         <div className="flex gap-1.5 mt-4">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="flex-1 h-1 rounded-full overflow-hidden bg-[var(--md-sys-color-surface-container-highest)]">
+            <div key={n} className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/10">
               <motion.div
-                className="h-full bg-[var(--md-sys-color-primary)] rounded-full"
+                className="h-full bg-[var(--md-sys-color-primary-container)] rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: step >= n ? '100%' : '0%' }}
                 transition={{ duration: 0.4, ease: 'easeOut' }}
@@ -541,7 +541,7 @@ export default function OnboardingPage() {
               whileTap={{ scale: 0.97 }}
               onClick={() => goTo(step + 1)}
               disabled={step === 1 ? !canProceedStep1 : !canProceedStep2}
-              className="w-full py-4 rounded-2xl font-black text-base bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+              className="w-full py-4 rounded-full font-bold text-base bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] shadow-2xl shadow-[var(--md-sys-color-primary-container)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110"
             >
               Continue
               <ArrowRight className="w-5 h-5" />
@@ -558,7 +558,7 @@ export default function OnboardingPage() {
                 whileTap={{ scale: 0.97 }}
                 disabled={!canFinish || saving}
                 onClick={handleFinish}
-                className="w-full py-4 rounded-2xl font-black text-base shadow-2xl shadow-[var(--md-sys-color-primary)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] hover:opacity-90"
+                className="w-full py-4 rounded-full font-bold text-base shadow-2xl shadow-[var(--md-sys-color-primary-container)]/30 flex justify-center items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] hover:brightness-110"
               >
                 {saving ? (
                   <>

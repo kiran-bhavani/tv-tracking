@@ -35,30 +35,34 @@ export default function ShowCard({ show, rank, className = '' }: ShowCardProps) 
     <Link
       href={linkPath}
       data-focusable="true"
-      className={`group flex flex-col flex-shrink-0 snap-start active:scale-[0.98] transition-transform ${
-        className || 'w-[144px] sm:w-[164px]'
+      className={`group glass-tier-1 rounded-[1.5rem] p-2.5 flex flex-col gap-2.5 flex-shrink-0 snap-start hover:-translate-y-1 hover:bg-white/10 liquid-spring ${
+        className || 'w-[154px] sm:w-[176px]'
       }`}
     >
-      {/* Pure-Art 2:3 Poster Frame */}
-      <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] specular-card shadow-md group-hover:shadow-xl transition-all">
+      {/* Concentric 2:3 Poster Frame */}
+      <div className="relative w-full aspect-[2/3] rounded-[1rem] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)]">
         <Image
           src={imageUrl}
           alt={displayName}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 640px) 150px, 180px"
+          sizes="(max-width: 640px) 160px, 200px"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity" />
 
         {typeof rank === 'number' && (
-          <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 font-display font-extrabold text-xs text-white shadow">
-            #{rank}
+          <div
+            className={`absolute top-2 left-2 w-8 h-8 rounded-full glass-tier-2 flex items-center justify-center text-[13px] font-bold tabular-nums ${
+              rank === 1 ? 'text-[var(--md-sys-color-primary)]' : 'text-[var(--md-sys-color-on-surface)]'
+            }`}
+          >
+            {rank}
           </div>
         )}
 
         {rating && (
-          <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 font-mono-tech text-[10px] font-bold text-amber-300 flex items-center gap-0.5">
-            <span className="material-symbols-rounded text-[11px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full glass-tier-2 text-[11px] font-semibold text-[var(--md-sys-color-primary)] tabular-nums flex items-center gap-0.5">
+            <span className="material-symbols-rounded text-[12px]" style={{ fontVariationSettings: "'FILL' 1" }}>
               star
             </span>
             {rating}
@@ -67,14 +71,14 @@ export default function ShowCard({ show, rank, className = '' }: ShowCardProps) 
       </div>
 
       {/* Clean Metadata Below Artwork */}
-      <div className="pt-2 px-0.5 min-w-0">
-        <h3 className="font-semibold text-[13px] leading-snug text-[var(--md-sys-color-on-surface)] line-clamp-1 group-hover:text-[var(--md-sys-color-primary)] transition-colors">
+      <div className="px-1 pb-0.5 min-w-0">
+        <h3 className="font-semibold text-[14px] leading-snug text-[var(--md-sys-color-on-surface)] line-clamp-1 group-hover:text-[var(--md-sys-color-primary)] transition-colors">
           {displayName}
         </h3>
-        <p className="font-mono-tech text-[11px] text-[var(--md-sys-color-on-surface-variant)] mt-0.5 truncate">
-          {year ? `${year} · ` : ''}
-          {isMovie ? 'Movie' : 'Series'}
-        </p>
+        <div className="flex items-center justify-between mt-0.5 text-[12px] text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
+          <span className="truncate">{year ? `${year}` : isMovie ? 'Movie' : 'Series'}</span>
+          <span className="text-[11px] font-medium opacity-80">{isMovie ? 'Movie' : 'TV'}</span>
+        </div>
       </div>
     </Link>
   );

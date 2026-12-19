@@ -71,9 +71,16 @@ export default function ProfilePage() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen">
         <TopNav title="Profile" />
-        <div className="flex justify-center mt-20 text-[var(--md-sys-color-on-surface-variant)]">Loading...</div>
+        <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 space-y-6">
+          <div className="h-44 rounded-[2rem] bg-white/5 animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-36 rounded-[2rem] bg-white/5 animate-pulse" />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -153,10 +160,12 @@ export default function ProfilePage() {
 
   const topGenres = Object.entries(genreCounts)
     .toSorted((a, b) => b[1] - a[1])
-    .slice(0, 3);
+    .slice(0, 4);
+
+  const handleLabel = user?.email ? `@${user.email.split('@')[0]}` : '@viewer';
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-screen pb-32 md:pb-12">
       <AnimatePresence>
         {toast && (
           <Toast key="toast" message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />
@@ -165,156 +174,188 @@ export default function ProfilePage() {
 
       <TopNav title="Profile" />
 
-      <div className="max-w-5xl mx-auto">
-        <div className="flex flex-col items-center pt-8 pb-6 border-b border-[var(--md-sys-color-outline-variant)]/50">
-          <div className="w-24 h-24 rounded-[var(--radius-full)] bg-[var(--md-sys-color-surface-container-high)] flex items-center justify-center mb-4 relative overflow-hidden border-2 border-[var(--md-sys-color-primary)]">
-            {user?.photoURL ? (
-              <Image
-                src={user.photoURL}
-                alt={user.displayName || "Profile avatar"}
-                fill
-                sizes="96px"
-                className="object-cover"
-              />
-            ) : (
-              <span className="material-symbols-rounded text-[48px] text-[var(--md-sys-color-on-surface-variant)]">
-                person
-              </span>
-            )}
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[var(--md-sys-color-on-surface)]">
-            {user?.displayName || 'BingePulse Viewer'}
-          </h2>
-          <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1 flex items-center gap-2">
-            {user?.email}
-          </p>
+      <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-6 flex flex-col gap-6">
+        {/* Profile Header Glass Card */}
+        <section className="glass-tier-1 rounded-[2rem] p-6 sm:p-8 relative overflow-hidden">
+          <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[var(--md-sys-color-primary-container)]/15 blur-3xl pointer-events-none" />
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="relative shrink-0 w-24 h-24">
+                <div className="w-24 h-24 rounded-full bg-[var(--md-sys-color-surface-container-high)] flex items-center justify-center relative overflow-hidden border-2 border-[var(--md-sys-color-primary-container)]/60 shadow-xl">
+                  {user?.photoURL ? (
+                    <Image
+                      src={user.photoURL}
+                      alt={user.displayName || "Profile avatar"}
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="material-symbols-rounded text-[48px] text-[var(--md-sys-color-on-surface-variant)]">
+                      person
+                    </span>
+                  )}
+                </div>
+                {user && (
+                  <span className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[var(--md-sys-color-primary-container)] border-2 border-[var(--md-sys-color-surface)] flex items-center justify-center">
+                    <span
+                      className="material-symbols-rounded text-[13px] text-[var(--md-sys-color-on-primary-fixed)]"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      verified
+                    </span>
+                  </span>
+                )}
+              </div>
 
-          <div className="flex flex-wrap justify-center gap-2 mt-3 px-4">
-            <button
-              type="button"
-              onClick={() => setShowWrappedModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white rounded-full text-[12px] font-bold transition-all shadow-lg shadow-[#F43F5E]/25 hover:brightness-110"
-            >
-              <span className="material-symbols-rounded text-[16px]">auto_awesome</span>
-              <span>View My Wrapped</span>
-            </button>
-            {user && (
-              <Link
-                href={`/user/${user.uid}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] hover:opacity-90 rounded-full text-[12px] font-semibold transition-colors"
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-[var(--md-sys-color-on-surface)] tracking-tight">
+                    {user?.displayName || 'BingePulse Viewer'}
+                  </h1>
+                  <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/30 text-[12px] font-semibold text-[var(--md-sys-color-primary-container)]">
+                    {handleLabel}
+                  </span>
+                </div>
+                {user?.email && (
+                  <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)]">
+                    {user.email}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowWrappedModal(true)}
+                className="px-5 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[13px] font-semibold flex items-center gap-2 hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
               >
-                <span className="material-symbols-rounded text-[16px]">share</span>
-                <span>Public Profile</span>
+                <span className="material-symbols-rounded text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  auto_awesome
+                </span>
+                <span>View My Wrapped</span>
+              </button>
+              <Link
+                href="/diary"
+                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-white/15 liquid-spring"
+              >
+                <span className="material-symbols-rounded text-[18px]" aria-hidden="true">book</span>
+                <span>Watch Diary</span>
               </Link>
-            )}
-            <Link
-              href="/diary"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-semibold transition-colors"
-            >
-              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">history_edu</span>
-              <span>Watch Diary</span>
-            </Link>
-            <Link
-              href="/settings"
-              className="md:hidden inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-[12px] font-medium transition-colors"
-            >
-              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">settings</span>
-              <span>Settings</span>
-            </Link>
+              {user && (
+                <Link
+                  href={`/user/${user.uid}`}
+                  className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-white/15 liquid-spring"
+                >
+                  <span className="material-symbols-rounded text-[18px]">public</span>
+                  <span>Public Profile</span>
+                </Link>
+              )}
+              <Link
+                href="/settings"
+                className="md:hidden px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-white/15 liquid-spring"
+              >
+                <span className="material-symbols-rounded text-[18px]" aria-hidden="true">settings</span>
+                <span>Settings</span>
+              </Link>
+            </div>
           </div>
-        </div>
+        </section>
 
-        {/* Asymmetrical Bento Telemetry Grid */}
-        <div className="px-4 py-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+        {/* Stats Row (3-Column Bento) */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            className="md:col-span-7 glass-panel specular-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-white/10 liquid-spring"
           >
-            <h3 className="font-display text-base font-bold text-[var(--md-sys-color-on-surface)] flex items-center gap-2">
-              <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)]">
-                schedule
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                Time Spent Watching
               </span>
-              Time Spent Watching
-            </h3>
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
-                <span className="font-sans text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{months}</span>
-                <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
-                  Months
-                </span>
+              <span className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary-container)] flex items-center justify-center">
+                <span className="material-symbols-rounded text-[20px]">schedule</span>
+              </span>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-bold text-[var(--md-sys-color-on-surface)] tabular-nums">
+                {months}m · {days}d · {hours}h
               </div>
-              <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
-                <span className="font-sans text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{days}</span>
-                <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
-                  Days
-                </span>
-              </div>
-              <div className="bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-2xl py-4 flex flex-col justify-center items-center">
-                <span className="font-sans text-3xl sm:text-4xl font-extrabold text-[var(--md-sys-color-primary)] tabular-nums">{hours}</span>
-                <span className="font-mono-tech text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-bold uppercase mt-1 tracking-wider">
-                  Hours
-                </span>
+              <div className="text-[12px] text-[var(--md-sys-color-primary-container)] mt-1 flex items-center gap-1.5 tabular-nums">
+                <span className="material-symbols-rounded text-[16px]">trending_up</span>
+                <span>{Math.round(totalMinutes / 60)} total hours</span>
               </div>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="md:col-span-5 grid grid-cols-2 md:grid-cols-1 gap-4"
+            transition={{ delay: 0.08 }}
+            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-white/10 liquid-spring"
           >
-            <div className="glass-panel specular-card rounded-xl p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/25 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-primary)]">
-                  tv
-                </span>
-              </div>
-              <div>
-                <div className="font-sans text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalEpisodes}</div>
-                <div className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
-                  Episodes Watched
-                </div>
-              </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                Episodes Watched
+              </span>
+              <span className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary-container)] flex items-center justify-center">
+                <span className="material-symbols-rounded text-[20px]">tv</span>
+              </span>
             </div>
-
-            <div className="glass-panel specular-card rounded-xl p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-secondary)]/15 border border-[var(--md-sys-color-secondary)]/25 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-secondary)]">
-                  movie
-                </span>
+            <div>
+              <div className="text-3xl font-bold text-[var(--md-sys-color-on-surface)] tabular-nums">
+                {totalEpisodes.toLocaleString()}
               </div>
-              <div>
-                <div className="font-sans text-2xl font-extrabold text-[var(--md-sys-color-on-surface)] tabular-nums">{totalMovies}</div>
-                <div className="font-mono-tech text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider">
-                  Movies Watched
-                </div>
+              <div className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1">
+                Across tracked series
               </div>
             </div>
           </motion.div>
-        </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.16 }}
+            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-white/10 liquid-spring"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                Movies Watched
+              </span>
+              <span className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary-container)] flex items-center justify-center">
+                <span className="material-symbols-rounded text-[20px]">movie</span>
+              </span>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-[var(--md-sys-color-on-surface)] tabular-nums">
+                {totalMovies.toLocaleString()}
+              </div>
+              <div className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] mt-1">
+                Feature films logged
+              </div>
+            </div>
+          </motion.div>
+        </section>
 
         <WatchDiaryAndHeatmap />
-
-        <div className="px-4 py-6">
-          <AchievementBadges />
-        </div>
+        <AchievementBadges />
 
         {topGenres.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+          <motion.section
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="px-4 py-6"
+            transition={{ delay: 0.25 }}
+            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col gap-4"
           >
-            <h3 className="text-lg font-medium text-[var(--md-sys-color-on-surface)] mb-4 flex items-center gap-2">
-              <span className="material-symbols-rounded text-[24px] text-[var(--md-sys-color-primary)]">
+            <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-2">
+              <span className="material-symbols-rounded text-[22px] text-[var(--md-sys-color-primary-container)]">
                 trending_up
               </span>
               Top Genres
-            </h3>
-            <div className="space-y-4 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-5 shadow-sm">
+            </h2>
+            <div className="space-y-4">
               {topGenres.map(([genre, count], index) => {
                 const maxCount = topGenres[0][1];
                 const percentage = Math.max(5, Math.round((count / maxCount) * 100));
@@ -322,45 +363,46 @@ export default function ProfilePage() {
                   <div key={genre} className="flex flex-col gap-2">
                     <div className="flex justify-between text-[14px] font-medium">
                       <span className="text-[var(--md-sys-color-on-surface)]">{genre}</span>
-                      <span className="text-[var(--md-sys-color-on-surface-variant)] text-[12px]">
+                      <span className="text-[var(--md-sys-color-on-surface-variant)] text-[12px] tabular-nums">
                         {count} watched
                       </span>
                     </div>
-                    <div className="h-2 w-full bg-[var(--md-sys-color-surface-container-highest)] rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${percentage}%` }}
-                        transition={{ duration: 1, delay: 0.5 + index * 0.2, ease: "easeOut" }}
-                        className="h-full bg-[var(--md-sys-color-primary)] rounded-full"
+                        transition={{ duration: 0.8, delay: 0.2 + index * 0.1, ease: "easeOut" }}
+                        className="h-full bg-[var(--md-sys-color-primary-container)] rounded-full"
                       />
                     </div>
                   </div>
                 );
               })}
             </div>
-          </motion.div>
+          </motion.section>
         )}
 
-        <div className="px-4 py-6 border-t border-[var(--md-sys-color-outline-variant)]/50 mt-4">
-          <div className="mb-6 flex justify-between items-end">
+        {/* Custom Lists */}
+        <section className="flex flex-col gap-5 pt-2">
+          <div className="flex justify-between items-end gap-4">
             <div>
-              <h3 className="text-xl font-medium text-[var(--md-sys-color-on-surface)]">My Lists</h3>
-              <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1">
+              <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">My Lists</h2>
+              <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-0.5">
                 Curate and share your favorite shows &amp; movies
               </p>
             </div>
             <button
               type="button"
               onClick={() => setManagingList('NEW')}
-              className="flex items-center gap-1 text-[12px] font-medium bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] px-4 py-2.5 rounded-full shadow-sm hover:opacity-90 transition-colors"
+              className="flex items-center gap-1.5 text-[13px] font-semibold bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] px-4 py-2.5 rounded-full hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
             >
-              <span className="material-symbols-rounded text-[16px]">add</span>
+              <span className="material-symbols-rounded text-[17px]">add</span>
               New List
             </button>
           </div>
 
           {customLists.length === 0 ? (
-            <div className="text-center py-10 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-lg)] border border-dashed border-[var(--md-sys-color-outline)]">
+            <div className="glass-tier-1 rounded-[2rem] p-10 text-center border border-dashed border-white/20">
               <span className="material-symbols-rounded text-[40px] text-[var(--md-sys-color-on-surface-variant)] opacity-50 mb-3 block">
                 movie
               </span>
@@ -379,20 +421,20 @@ export default function ProfilePage() {
                   <motion.div
                     key={list.id}
                     whileHover={{ scale: 1.01 }}
-                    className="group bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] p-5 shadow-sm hover:bg-[var(--md-sys-color-surface-container-high)] transition-all relative overflow-hidden"
+                    className="glass-tier-1 rounded-[2rem] p-5 hover:bg-white/10 transition-all relative overflow-hidden"
                   >
                     <div className="relative z-10 flex flex-col h-full">
-                      <div className="flex-1 mb-6">
-                        <h4 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg mb-1">
+                      <div className="flex-1 mb-5">
+                        <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg mb-1">
                           {list.name}
-                        </h4>
+                        </h3>
                         <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] line-clamp-2">
                           {list.description}
                         </p>
                       </div>
 
                       <div className="flex items-center justify-between mt-auto">
-                        <span className="text-xs font-bold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/10 px-3 py-1 rounded-full">
+                        <span className="text-xs font-semibold text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)]/15 px-3 py-1 rounded-full tabular-nums">
                           {count} {count === 1 ? 'item' : 'items'}
                         </span>
 
@@ -401,7 +443,7 @@ export default function ProfilePage() {
                             type="button"
                             onClick={() => setManagingList(list)}
                             aria-label={`Edit ${list.name}`}
-                            className="p-2.5 bg-[var(--md-sys-color-surface-container-highest)] hover:opacity-80 text-[var(--md-sys-color-on-surface)] rounded-full transition-colors flex items-center justify-center"
+                            className="p-2.5 glass-tier-2 hover:bg-white/15 text-[var(--md-sys-color-on-surface)] rounded-full transition-colors flex items-center justify-center"
                             title="Manage List"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -411,7 +453,7 @@ export default function ProfilePage() {
                             type="button"
                             onClick={() => handleShareList(list)}
                             disabled={sharingId === list.id}
-                            className="px-4 py-2 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold rounded-full transition-all flex items-center gap-2 hover:opacity-90 disabled:opacity-70"
+                            className="px-4 py-2 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-xs font-bold rounded-full transition-all flex items-center gap-2 hover:brightness-110 disabled:opacity-70"
                           >
                             {sharingId === list.id ? (
                               <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
@@ -428,23 +470,21 @@ export default function ProfilePage() {
               })}
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="px-4 py-8 flex flex-col items-center">
-          {!user && (
-            <>
-              <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mb-4 text-center">
-                Sign in to save your stats to the cloud and never lose your watchlist.
-              </p>
-              <Link
-                href="/login"
-                className="px-8 py-3 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full font-bold shadow-lg block text-center"
-              >
-                Sign In
-              </Link>
-            </>
-          )}
-        </div>
+        {!user && (
+          <div className="py-6 flex flex-col items-center">
+            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mb-4 text-center">
+              Sign in to save your stats to the cloud and never lose your watchlist.
+            </p>
+            <Link
+              href="/login"
+              className="px-8 py-3 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] rounded-full font-bold shadow-lg"
+            >
+              Sign In
+            </Link>
+          </div>
+        )}
       </div>
 
       {managingList && (

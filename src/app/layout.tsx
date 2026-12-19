@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Syne, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from '@/contexts/AuthContext';
 import BottomNav from "@/components/BottomNav";
 import OnboardingGuard from "@/components/OnboardingGuard";
@@ -10,13 +10,12 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import TVFocusProvider from "@/components/TVFocusProvider";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: '--font-jakarta' });
-const syne = Syne({ subsets: ["latin"], weight: ["600", "700", "800"], variable: '--font-syne' });
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: '--font-inter' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "600", "700"], variable: '--font-jetbrains' });
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#050507" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0E13" },
     { media: "(prefers-color-scheme: light)", color: "#F6F7FA" },
   ],
   width: "device-width",
@@ -81,13 +80,15 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${plusJakarta.variable} ${syne.variable} ${jetbrainsMono.variable} font-sans min-h-full flex flex-col bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-surface)]`}>
+      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans min-h-screen flex flex-col bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-surface)] selection:bg-[var(--md-sys-color-primary-container)] selection:text-[var(--md-sys-color-on-primary-fixed)]`}>
+        {/* Ambient Cinema Room Warm Amber Glow */}
+        <div aria-hidden="true" className="fixed inset-0 pointer-events-none ambient-bloom-amber z-0" />
         <AuthProvider>
           <GeoProvider>
             <OfflineBanner />
             <OnboardingGuard>
               <TVFocusProvider>
-                <main className="flex-1 min-w-0">
+                <main className="relative z-10 flex-1 min-w-0">
                   {children}
                 </main>
                 <BottomNav />

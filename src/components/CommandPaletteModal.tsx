@@ -42,6 +42,7 @@ export default function CommandPaletteModal({
   const [results, setResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState<'all' | 'movie' | 'tv' | 'person'>('all');
   const debouncedQuery = useDebounce(query, 250);
 
   const watchlist = useStore((s) => s.watchlist);
@@ -88,7 +89,10 @@ export default function CommandPaletteModal({
     };
   }, [debouncedQuery]);
 
-  if (!open) return null;
+  const filteredResults = results.filter((item) => {
+    if (activeTab === 'all') return true;
+    return item.media_type === activeTab;
+  });
 
   const upNextQuick = Object.values(watchlist || {})
     .filter((show) => {
@@ -216,13 +220,13 @@ export default function CommandPaletteModal({
   };
 
   return (
-    <AccessibleModal open={open} onClose={onClose} labelledBy="cmd-palette-label" className="w-[min(94vw,36rem)] mt-12 sm:mt-20">
-      <div className="w-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden flex flex-col max-h-[80dvh]">
-        <div className="p-3 border-b border-[var(--md-sys-color-outline-variant)]/40 flex items-center gap-2">
+    <AccessibleModal open={open} onClose={onClose} labelledBy="cmd-palette-label" className="w-[min(94vw,44rem)] mt-12 sm:mt-16">
+      <div className="w-full glass-tier-2 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[82dvh] border border-white/15">
+        <div className="px-5 py-4 border-b border-white/10 flex items-center gap-3">
           <label id="cmd-palette-label" htmlFor="cmd-palette-input" className="sr-only">
             Quick Search
           </label>
-          <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-primary)] pl-1">search</span>
+          <span className="material-symbols-rounded text-[22px] text-[var(--md-sys-color-primary-container)]">search</span>
           <input
             id="cmd-palette-input"
             ref={inputRef}
@@ -235,15 +239,15 @@ export default function CommandPaletteModal({
                 filteredCommands[0].run();
                 return;
               }
-              if (results.length === 0) return;
+              if (filteredResults.length === 0) return;
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                setSelectedIndex((prev) => (prev + 1) % results.length);
+                setSelectedIndex((prev) => (prev + 1) % filteredResults.length);
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setSelectedIndex((prev) => (prev - 1 + results.length) % results.length);
+                setSelectedIndex((prev) => (prev - 1 + filteredResults.length) % filteredResults.length);
               } else if (e.key === 'Enter') {
-                const chosen = results[selectedIndex];
+                const chosen = filteredResults[selectedIndex];
                 if (chosen) {
                   e.preventDefault();
                   const isPerson = chosen.media_type === 'person';
@@ -252,15 +256,43 @@ export default function CommandPaletteModal({
                 }
               }
             }}
-            placeholder="Search shows, movies, or type > for commands..."
-            className="flex-1 bg-transparent py-2 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)] outline-none"
+            placeholder="Search movies, TV shows, people, or > commands..."
+            className="flex-1 bg-transparent py-1 text-[16px] font-medium text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
           />
-          <kbd className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]">
+          <kbd className="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 border border-white/10 text-[var(--md-sys-color-on-surface-variant)]">
             ESC
           </kbd>
         </div>
 
-        <div className="overflow-y-auto p-3 space-y-4 hide-scrollbar">
+        {/* Quick Filter Tabs */}
+        <div className="flex items-center gap-2 px-5 py-2.5 border-b border-white/10 bg-white/[0.03] overflow-x-auto no-scrollbar">
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'movie', label: 'Movies' },
+              { id: 'tv', label: 'TV Shows' },
+              { id: 'person', label: 'People' },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(t.id);
+                setSelectedIndex(0);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap liquid-spring ${
+                activeTab === t.id
+                  ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
+                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-white/10 hover:text-[var(--md-sys-color-on-surface)]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="overflow-y-auto p-4 sm:p-5 space-y-5 hide-scrollbar">
           {isCommandMode && (
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] px-2 mb-1.5">
@@ -292,13 +324,13 @@ export default function CommandPaletteModal({
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] px-2 animate-pulse">Searching...</p>
           )}
 
-          {results.length > 0 && (
+          {filteredResults.length > 0 && (
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] px-2 mb-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] px-1 mb-2">
                 Search Results
               </p>
-              <div className="space-y-1">
-                {results.map((item, idx) => {
+              <div className="space-y-1.5">
+                {filteredResults.map((item, idx) => {
                   const isPerson = item.media_type === 'person';
                   const isMovie = item.media_type === 'movie';
                   const title = item.title || item.name;

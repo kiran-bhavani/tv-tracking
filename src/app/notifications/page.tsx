@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useStore, AppNotification } from '@/store/useStore';
 import { formatDistanceToNow } from 'date-fns';
+import TopNav from '@/components/TopNav';
 
 const getIconForType = (type: string) => {
   switch (type) {
@@ -36,25 +37,33 @@ export default function NotificationsPage() {
   const hasUnread = notifications.some((n) => !n.read);
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-28 md:pb-12">
-      <header className="sticky top-0 z-40 glass-panel border-x-0 border-t-0 pt-[env(safe-area-inset-top)] px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
-            aria-label="Go back"
-            className="w-10 h-10 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] rounded-full flex items-center justify-center transition-colors"
-          >
-            <span className="material-symbols-rounded text-[20px]">arrow_back</span>
-          </button>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight flex-1 text-[var(--md-sys-color-on-surface)]">
-            Notifications
-          </h1>
+    <div className="min-h-screen pb-32 md:pb-12">
+      <TopNav
+        title="Notifications"
+        badge={hasUnread ? `${notifications.filter((n) => !n.read).length} Unread` : undefined}
+      />
+
+      <div className="max-w-4xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
+              aria-label="Go back"
+              className="w-10 h-10 glass-tier-1 hover:bg-white/15 rounded-full flex items-center justify-center liquid-spring"
+            >
+              <span className="material-symbols-rounded text-[20px]">arrow_back</span>
+            </button>
+            <h1 className="hidden md:block text-[32px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+              Notifications
+            </h1>
+          </div>
+
           {hasUnread ? (
             <button
               type="button"
               onClick={markAllNotificationsRead}
-              className="px-3.5 py-2 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-primary)] text-xs font-bold hover:opacity-90 flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[13px] font-semibold hover:brightness-110 flex items-center gap-1.5 liquid-spring"
             >
               <span className="material-symbols-rounded text-[16px]">done_all</span>
               Mark all read
@@ -63,18 +72,16 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={clearNotifications}
-              className="px-3.5 py-2 rounded-full bg-[var(--bp-glass-pill)] hover:bg-rose-500/20 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-600 dark:hover:text-rose-300 transition-colors"
+              className="px-4 py-2 rounded-full glass-tier-1 hover:bg-rose-500/20 text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-400 transition-colors liquid-spring"
             >
               Clear all
             </button>
           ) : null}
         </div>
-      </header>
 
-      <div className="max-w-4xl mx-auto p-4">
         {notifications.length === 0 ? (
-          <div className="glass-panel specular-card rounded-[28px] p-8 my-6 text-center flex flex-col items-center gap-3">
-            <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center text-[var(--md-sys-color-primary)] mb-1">
+          <div className="glass-tier-1 rounded-[2rem] p-10 text-center flex flex-col items-center gap-3">
+            <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 flex items-center justify-center text-[var(--md-sys-color-primary-container)] mb-1">
               <span className="material-symbols-rounded text-[32px]">notifications</span>
             </div>
             <h2 className="text-xl font-bold text-[var(--md-sys-color-on-surface)]">No Notifications Yet</h2>
@@ -83,7 +90,7 @@ export default function NotificationsPage() {
             </p>
             <Link
               href="/discover"
-              className="mt-2 px-6 py-2.5 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white rounded-full font-bold text-sm shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 active:scale-95 transition-all"
+              className="mt-2 px-6 py-2.5 bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] rounded-full font-bold text-sm hover:brightness-110 liquid-spring"
             >
               + Discover Shows
             </Link>
@@ -106,34 +113,34 @@ export default function NotificationsPage() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: Math.min(idx * 0.05, 0.3) }}
+                    transition={{ delay: Math.min(idx * 0.04, 0.25) }}
                     onClick={() => handleNotificationClick(notif)}
-                    className={`w-full text-left flex gap-4 p-4 rounded-[22px] glass-panel specular-card ${
-                      !notif.read ? 'border-[var(--md-sys-color-primary)]/40' : ''
-                    } transition-all ${notif.targetUrl ? 'cursor-pointer hover:brightness-110' : ''}`}
+                    className={`w-full text-left flex gap-4 p-4 rounded-[1.5rem] glass-tier-1 ${
+                      !notif.read ? 'border-[var(--md-sys-color-primary-container)]/50' : ''
+                    } transition-all ${notif.targetUrl ? 'cursor-pointer hover:bg-white/10' : ''}`}
                   >
                     <div
                       className={`mt-0.5 flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                        notif.iconBg || 'bg-[var(--md-sys-color-primary)]/15'
-                      } ${notif.iconColor || 'text-[var(--md-sys-color-primary)]'}`}
+                        notif.iconBg || 'bg-[var(--md-sys-color-primary-container)]/15'
+                      } ${notif.iconColor || 'text-[var(--md-sys-color-primary-container)]'}`}
                     >
                       <span className="material-symbols-rounded text-[20px]">{iconName}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start gap-2">
-                        <h4 className="font-bold text-sm truncate text-[var(--md-sys-color-on-surface)]">
+                        <h3 className="font-semibold text-[15px] truncate text-[var(--md-sys-color-on-surface)]">
                           {notif.title}
-                        </h4>
-                        <span className="text-[10px] font-bold text-[var(--md-sys-color-on-surface-variant)] uppercase tracking-wider whitespace-nowrap">
+                        </h3>
+                        <span className="text-[11px] font-semibold text-[var(--md-sys-color-on-surface-variant)] whitespace-nowrap">
                           {timeAgo}
                         </span>
                       </div>
-                      <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mt-1 leading-snug line-clamp-2">
+                      <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-1 leading-snug line-clamp-2">
                         {notif.message}
                       </p>
                     </div>
                     {!notif.read && (
-                      <div className="w-2 h-2 rounded-full bg-[var(--md-sys-color-primary)] mt-2 flex-shrink-0" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] mt-2 flex-shrink-0 shadow-[0_0_8px_#FF9F0A]" />
                     )}
                   </motion.button>
                 );

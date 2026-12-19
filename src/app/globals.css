@@ -12,7 +12,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
-   DESIGN SYSTEM — BingePulse 2027 Liquid Obsidian & Specular Glass
+   DESIGN SYSTEM — BingePulse Liquid Glass (#FF9F0A System Amber + #121318)
    ══════════════════════════════════════════════════════════════════════════════ */
 
 @theme inline {
@@ -20,6 +20,10 @@
   --color-on-primary:         var(--md-sys-color-on-primary);
   --color-primary-container:  var(--md-sys-color-primary-container);
   --color-on-primary-container: var(--md-sys-color-on-primary-container);
+  --color-primary-fixed:      var(--md-sys-color-primary-fixed);
+  --color-primary-fixed-dim:  var(--md-sys-color-primary-fixed-dim);
+  --color-on-primary-fixed:   var(--md-sys-color-on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--md-sys-color-on-primary-fixed-variant);
 
   --color-secondary:          var(--md-sys-color-secondary);
   --color-on-secondary:       var(--md-sys-color-on-secondary);
@@ -40,6 +44,8 @@
   --color-on-background:      var(--md-sys-color-on-background);
   --color-surface:            var(--md-sys-color-surface);
   --color-on-surface:         var(--md-sys-color-on-surface);
+  --color-surface-dim:        var(--md-sys-color-surface-dim);
+  --color-surface-bright:     var(--md-sys-color-surface-bright);
 
   --color-surface-variant:    var(--md-sys-color-surface-variant);
   --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
@@ -54,14 +60,14 @@
 
   --color-border: var(--md-sys-color-outline-variant);
   --color-input: var(--md-sys-color-outline-variant);
-  --color-ring: var(--md-sys-color-primary);
+  --color-ring: var(--md-sys-color-primary-container);
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-2xl: 2.5rem;
   --radius-full: 9999px;
 
   --motion-duration-short1: 50ms;
@@ -75,49 +81,60 @@
   --motion-duration-long1: 450ms;
   --motion-duration-long2: 500ms;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: var(--font-syne), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
   color-scheme: light dark;
-  --bp-glass-pill: light-dark(rgb(15 17 23 / 0.06), rgb(255 255 255 / 0.07));
-  --bp-glass-pill-hover: light-dark(rgb(15 17 23 / 0.11), rgb(255 255 255 / 0.13));
-  --bp-glass-border: light-dark(rgb(15 17 23 / 0.15), rgb(255 255 255 / 0.11));
-  --bp-track-bg: light-dark(rgb(15 17 23 / 0.10), rgb(255 255 255 / 0.12));
-  --bp-header-scrim: light-dark(rgb(246 247 250 / 0.90), rgb(5 5 7 / 0.86));
-  --md-sys-color-primary: light-dark(#E11D48, #E11D48);
-  --md-sys-color-on-primary: light-dark(#FFFFFF, #FFFFFF);
-  --md-sys-color-primary-container: light-dark(#FFE4E8, #3D101B);
-  --md-sys-color-on-primary-container: light-dark(#881337, #FDA4AF);
-  --md-sys-color-secondary: light-dark(#0369A1, #38BDF8);
-  --md-sys-color-on-secondary: light-dark(#FFFFFF, #062133);
-  --md-sys-color-secondary-container: light-dark(#E0F2FE, #0D273B);
-  --md-sys-color-on-secondary-container: light-dark(#0C4A6E, #BAE6FD);
-  --md-sys-color-tertiary: light-dark(#7C3AED, #A78BFA);
-  --md-sys-color-on-tertiary: light-dark(#FFFFFF, #1E1038);
-  --md-sys-color-tertiary-container: light-dark(#EDE9FE, #2A1E47);
-  --md-sys-color-on-tertiary-container: light-dark(#4C1D95, #DDD6FE);
-  --md-sys-color-error: light-dark(#DC2626, #F87171);
-  --md-sys-color-on-error: light-dark(#FFFFFF, #450A0A);
-  --md-sys-color-error-container: light-dark(#FEE2E2, #451215);
-  --md-sys-color-on-error-container: light-dark(#7F1D1D, #FECACA);
+  --bp-glass-pill: light-dark(rgb(18 19 24 / 0.06), rgb(255 255 255 / 0.07));
+  --bp-glass-pill-hover: light-dark(rgb(18 19 24 / 0.11), rgb(255 255 255 / 0.13));
+  --bp-glass-border: light-dark(rgb(18 19 24 / 0.12), rgb(255 255 255 / 0.12));
+  --bp-track-bg: light-dark(rgb(18 19 24 / 0.10), rgb(255 255 255 / 0.12));
+  --bp-header-scrim: light-dark(rgb(246 247 250 / 0.88), rgb(18 19 24 / 0.72));
 
-  --md-sys-color-background: light-dark(#F6F7FA, #050507);
-  --md-sys-color-on-background: light-dark(#0F1117, #F5F6FA);
-  --md-sys-color-surface: light-dark(#FFFFFF, #0D0E13);
-  --md-sys-color-on-surface: light-dark(#0F1117, #F5F6FA);
-  --md-sys-color-surface-variant: light-dark(#E5E8F0, #1F2430);
-  --md-sys-color-on-surface-variant: light-dark(#525866, #9CA3B4);
-  --md-sys-color-outline: light-dark(#64748B, #5A6275);
-  --md-sys-color-outline-variant: light-dark(#D3D8E3, #232836);
+  --md-sys-color-primary: light-dark(#C27200, #FFC688);
+  --md-sys-color-on-primary: light-dark(#FFFFFF, #482900);
+  --md-sys-color-primary-container: light-dark(#FF9F0A, #FF9F0A);
+  --md-sys-color-on-primary-container: light-dark(#2B1700, #673D00);
+  --md-sys-color-primary-fixed: light-dark(#FFDDBB, #FFDDBB);
+  --md-sys-color-primary-fixed-dim: light-dark(#FFB868, #FFB868);
+  --md-sys-color-on-primary-fixed: light-dark(#2B1700, #2B1700);
+  --md-sys-color-on-primary-fixed-variant: light-dark(#673D00, #673D00);
 
-  --md-sys-color-surface-container-lowest: light-dark(#FFFFFF, #08090D);
-  --md-sys-color-surface-container-low: light-dark(#F8F9FC, #101219);
-  --md-sys-color-surface-container: light-dark(#F1F3F8, #141720);
-  --md-sys-color-surface-container-high: light-dark(#E8EBF2, #1B1F2B);
-  --md-sys-color-surface-container-highest: light-dark(#DFE3EC, #242938);
+  --md-sys-color-secondary: light-dark(#BE123C, #FFB2B7);
+  --md-sys-color-on-secondary: light-dark(#FFFFFF, #67001C);
+  --md-sys-color-secondary-container: light-dark(#FFE4E6, #D00242);
+  --md-sys-color-on-secondary-container: light-dark(#881337, #FFE1E2);
+
+  --md-sys-color-tertiary: light-dark(#B45309, #F5CD00);
+  --md-sys-color-on-tertiary: light-dark(#FFFFFF, #3B2F00);
+  --md-sys-color-tertiary-container: light-dark(#FEF3C7, #D5B200);
+  --md-sys-color-on-tertiary-container: light-dark(#78350F, #544500);
+
+  --md-sys-color-error: light-dark(#DC2626, #FFB4AB);
+  --md-sys-color-on-error: light-dark(#FFFFFF, #690005);
+  --md-sys-color-error-container: light-dark(#FEE2E2, #93000A);
+  --md-sys-color-on-error-container: light-dark(#7F1D1D, #FFDAD6);
+
+  --md-sys-color-background: light-dark(#F6F7FA, #0D0E13);
+  --md-sys-color-on-background: light-dark(#121318, #E3E1E9);
+  --md-sys-color-surface: light-dark(#FFFFFF, #121318);
+  --md-sys-color-on-surface: light-dark(#121318, #E3E1E9);
+  --md-sys-color-surface-dim: light-dark(#ECEEF4, #121318);
+  --md-sys-color-surface-bright: light-dark(#FFFFFF, #38393F);
+
+  --md-sys-color-surface-variant: light-dark(#E5E8F0, #34343A);
+  --md-sys-color-on-surface-variant: light-dark(#525866, #DAC3AD);
+  --md-sys-color-outline: light-dark(#7C6E60, #A28D79);
+  --md-sys-color-outline-variant: light-dark(#D3D8E3, #544433);
+
+  --md-sys-color-surface-container-lowest: light-dark(#FFFFFF, #0D0E13);
+  --md-sys-color-surface-container-low: light-dark(#F8F9FC, #1A1B21);
+  --md-sys-color-surface-container: light-dark(#F1F3F8, #1E1F25);
+  --md-sys-color-surface-container-high: light-dark(#E8EBF2, #292A2F);
+  --md-sys-color-surface-container-highest: light-dark(#DFE3EC, #34343A);
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
@@ -163,7 +180,7 @@ body {
 
 @media (min-width: 1280px) {
   body:has(nav[aria-label="Primary"]) {
-    padding-left: 13.75rem;
+    padding-left: 16rem;
   }
 }
 
@@ -177,41 +194,70 @@ body {
 }
 
 [data-focusable="true"]:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
+  outline: 3px solid var(--md-sys-color-primary-container);
   outline-offset: 3px;
   transform: scale(1.03);
   transition: transform 150ms ease, outline-color 150ms ease;
   z-index: 20;
 }
 
-/* ── 2027 Liquid Glass & Specular Surfaces ───────────────────────────────────── */
+/* ── Apple Liquid Glass Surfaces & Specular Edge Lighting ────────────────────── */
+.glass-tier-1,
+.liquid-glass-card,
 .glass-panel {
-  background: light-dark(rgb(255 255 255 / 0.84), rgb(18 20 28 / 0.72));
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid var(--bp-glass-border);
+  background: light-dark(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.06));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid light-dark(rgb(18 19 24 / 0.12), rgb(255 255 255 / 0.10));
+  border-top: 1px solid light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.22));
   box-shadow:
-    0 16px 36px -14px light-dark(rgb(15 17 23 / 0.12), rgb(0 0 0 / 0.48)),
-    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.08));
+    0 16px 36px -14px light-dark(rgb(18 19 24 / 0.12), rgb(0 0 0 / 0.55));
 }
 
+.glass-tier-2,
 .glass-dock {
-  background: light-dark(rgb(255 255 255 / 0.90), rgb(14 16 23 / 0.84));
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid var(--bp-glass-border);
+  background: light-dark(rgb(255 255 255 / 0.90), rgb(255 255 255 / 0.10));
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid light-dark(rgb(18 19 24 / 0.14), rgb(255 255 255 / 0.12));
+  border-top: 1px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.24));
   box-shadow:
-    0 20px 44px -12px light-dark(rgb(15 17 23 / 0.16), rgb(0 0 0 / 0.6)),
-    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.12));
+    0 20px 44px -12px light-dark(rgb(18 19 24 / 0.16), rgb(0 0 0 / 0.65));
+}
+
+.liquid-glass-pill {
+  background: light-dark(rgb(18 19 24 / 0.06), rgb(255 255 255 / 0.08));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.2)),
+    inset 0 0 0 1px light-dark(rgb(18 19 24 / 0.1), rgb(255 255 255 / 0.08));
 }
 
 .specular-card {
   border: 1px solid var(--bp-glass-border);
-  box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.06));
+  box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.14));
+}
+
+.liquid-spring {
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.liquid-spring:active {
+  transform: scale(0.97);
+}
+
+.ambient-bloom-amber {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(255, 159, 10, 0.13), transparent 52%),
+    radial-gradient(circle at 82% 10%, rgba(245, 205, 0, 0.07), transparent 44%);
 }
 
 .font-mono-tech {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
@@ -268,14 +314,15 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgb(4 5 9 / 0.75);
-  backdrop-filter: blur(10px);
+  background: rgb(4 5 9 / 0.78);
+  backdrop-filter: blur(12px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Material Symbols Rounded Base Styles */
-.material-symbols-rounded {
+/* Material Symbols Rounded & Outlined Base Styles */
+.material-symbols-rounded,
+.material-symbols-outlined {
   font-family: 'Material Symbols Rounded';
   font-weight: normal;
   font-style: normal;
@@ -298,7 +345,9 @@ dialog::backdrop {
 }
 
 .material-symbols-rounded.filled,
-.material-symbols-rounded.icon-filled {
+.material-symbols-rounded.icon-filled,
+.material-symbols-outlined.filled,
+.material-symbols-outlined.icon-filled {
   font-variation-settings:
     'FILL' 1,
     'wght' 400,

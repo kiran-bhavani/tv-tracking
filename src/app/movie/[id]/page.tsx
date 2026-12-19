@@ -71,125 +71,134 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
 
   return (
     <DynamicThemeProvider imageUrl={posterUrl}>
-      <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32">
-        <div className="relative h-72 sm:h-80 w-full">
-          <Image
-            src={backdropUrl}
-            alt={movie.title}
-            fill
-            sizes="100vw"
-            className="object-cover object-[50%_20%]"
-            priority
-          />
-          <div className="cinema-grain" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/45 to-black/30" />
-          <BackButton />
-        </div>
-
-        <div className="max-w-7xl mx-auto">
-          <div className="px-4 -mt-20 relative z-10 flex gap-4">
-            <div className="w-28 h-40 sm:w-36 sm:h-52 flex-shrink-0 rounded-xl overflow-hidden border border-border shadow-2xl relative bg-[var(--md-sys-color-surface-container)]">
+      <div className="min-h-screen pb-32 md:pb-12">
+        <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
+          {/* Liquid Glass Backdrop Hero */}
+          <section className="relative rounded-[2rem] overflow-hidden glass-tier-1">
+            <div className="absolute inset-0">
               <Image
-                src={posterUrl}
+                src={backdropUrl}
                 alt={movie.title}
                 fill
-                sizes="(max-width: 640px) 112px, 144px"
-                className="object-cover"
+                sizes="100vw"
+                className="object-cover object-[50%_20%]"
                 priority
               />
+              <div className="cinema-grain" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)] via-[var(--md-sys-color-surface-container-lowest)]/80 to-[var(--md-sys-color-surface-container-lowest)]/30" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/55 to-transparent" />
             </div>
 
-            <div className="pt-8 flex flex-col justify-end pb-2 min-w-0">
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] leading-tight">
-                {movie.title}
-              </h1>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs font-bold text-[var(--md-sys-color-on-surface-variant)]">
-                <span className="flex items-center gap-1 text-[var(--md-sys-color-primary)]">
-                  <span className="material-symbols-rounded text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                  {typeof movie.vote_average === 'number' ? movie.vote_average.toFixed(1) : 'N/A'}
-                  {imdbRating && ` • IMDb ${imdbRating}`}
-                  {traktRating && ` • Trakt ${traktRating}`}
-                </span>
-                {movieRating && (
-                  <>
-                    <span>•</span>
-                    <span className="text-[10px] font-black border border-border px-1.5 py-0.5 rounded text-[var(--md-sys-color-on-surface)]">
+            <BackButton />
+
+            <div className="relative z-10 p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col lg:flex-row gap-6 lg:gap-8 items-start lg:items-end">
+              {/* Movie Poster */}
+              <div className="w-32 sm:w-44 lg:w-52 shrink-0 rounded-[1rem] overflow-hidden glass-tier-2 shadow-2xl relative aspect-[2/3]">
+                <Image
+                  src={posterUrl}
+                  alt={movie.title}
+                  fill
+                  sizes="(max-width: 640px) 128px, 208px"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+
+              {/* Title, Metadata Pills & Action Row */}
+              <div className="flex flex-col gap-3.5 flex-1 min-w-0 w-full">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface)] tabular-nums">
+                    {movie.release_date?.split('-')[0] || 'TBA'}
+                  </span>
+                  {movieRating && (
+                    <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface)]">
                       {movieRating}
                     </span>
-                  </>
+                  )}
+                  <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/20 text-[var(--md-sys-color-primary-container)] text-[12px] font-semibold flex items-center gap-1 ring-1 ring-[var(--md-sys-color-primary-container)]/35 tabular-nums">
+                    <span className="material-symbols-rounded text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                    <span>
+                      {typeof movie.vote_average === 'number' ? movie.vote_average.toFixed(1) : 'N/A'} TMDB
+                      {imdbRating && ` · IMDb ${imdbRating}`}
+                      {traktRating && ` · Trakt ${traktRating}`}
+                    </span>
+                  </span>
+                </div>
+
+                <div>
+                  <h1 className="text-3xl sm:text-5xl font-extrabold text-[var(--md-sys-color-on-surface)] tracking-tight leading-tight">
+                    {movie.title}
+                  </h1>
+                  <p className="mt-2 text-[14px] sm:text-[15px] text-[var(--md-sys-color-on-surface-variant)]">
+                    {movie.genres?.length > 0 && `${movie.genres.slice(0, 3).map((g: any) => g.name).join(' · ')}`}
+                    {movie.runtime > 0 && ` · ${formatRuntime(movie.runtime)}`}
+                  </p>
+                </div>
+
+                {movie.genres && movie.genres.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {movie.genres.map((genre: any) => (
+                      <Link
+                        key={genre.id}
+                        href={`/discover?type=movie&genre=${genre.id}`}
+                        className="text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)] glass-tier-2 hover:bg-[var(--md-sys-color-primary-container)]/20 hover:text-[var(--md-sys-color-primary)] px-3 py-1 rounded-full transition-colors"
+                      >
+                        {genre.name}
+                      </Link>
+                    ))}
+                  </div>
                 )}
-                <span>•</span>
-                <span>{movie.release_date?.split('-')[0] || 'TBA'}</span>
-                {movie.runtime > 0 && (
-                  <>
-                    <span>•</span>
-                    <span>{formatRuntime(movie.runtime)}</span>
-                  </>
-                )}
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <MarkMovieWatchedButton
+                    movieId={movie.id}
+                    movieTitle={movie.title}
+                    movieData={{
+                      id: movie.id,
+                      name: movie.title,
+                      poster_path: movie.poster_path,
+                      backdrop_path: movie.backdrop_path,
+                      number_of_seasons: 0,
+                      number_of_episodes: 1,
+                      type: 'movie',
+                      runtime: movie.runtime || 120,
+                      genres: movie.genres || [],
+                    }}
+                  />
+                  <WatchlistButton
+                    show={{
+                      id: movie.id,
+                      name: movie.title,
+                      poster_path: movie.poster_path,
+                      backdrop_path: movie.backdrop_path,
+                      number_of_seasons: 0,
+                      number_of_episodes: 1,
+                      type: 'movie',
+                      runtime: movie.runtime || 120,
+                      genres: movie.genres || [],
+                    }}
+                  />
+                  <SaveToListButton showId={movie.id} mediaType="movie" />
+                  <ShareStoryButton
+                    title={movie.title}
+                    posterPath={movie.poster_path}
+                    backdropPath={movie.backdrop_path}
+                    type="movie"
+                    rating={movie.vote_average}
+                    year={movie.release_date?.split('-')[0]}
+                    tagline={movie.tagline}
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start mt-4">
-            <div className="lg:col-span-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto hide-scrollbar">
-              {movie.genres && movie.genres.length > 0 && (
-                <div className="px-4 flex flex-wrap gap-2">
-                  {movie.genres.map((genre: any) => (
-                    <Link
-                      key={genre.id}
-                      href={`/discover?type=movie&genre=${genre.id}`}
-                      className="text-[11px] font-bold text-[var(--md-sys-color-on-surface-variant)] bg-[var(--md-sys-color-surface-container-highest)]/60 hover:bg-[var(--md-sys-color-primary)]/20 hover:text-[var(--md-sys-color-primary)] border border-border/50 px-3 py-1.5 rounded-full transition-colors"
-                    >
-                      {genre.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              <div className="px-4 mt-5 flex flex-wrap gap-3">
-                <WatchlistButton
-                  show={{
-                    id: movie.id,
-                    name: movie.title,
-                    poster_path: movie.poster_path,
-                    backdrop_path: movie.backdrop_path,
-                    number_of_seasons: 0,
-                    number_of_episodes: 1,
-                    type: 'movie',
-                    runtime: movie.runtime || 120,
-                    genres: movie.genres || [],
-                  }}
-                />
-                <MarkMovieWatchedButton
-                  movieId={movie.id}
-                  movieTitle={movie.title}
-                  movieData={{
-                    id: movie.id,
-                    name: movie.title,
-                    poster_path: movie.poster_path,
-                    backdrop_path: movie.backdrop_path,
-                    number_of_seasons: 0,
-                    number_of_episodes: 1,
-                    type: 'movie',
-                    runtime: movie.runtime || 120,
-                    genres: movie.genres || [],
-                  }}
-                />
-                <SaveToListButton showId={movie.id} mediaType="movie" />
-                <ShareStoryButton
-                  title={movie.title}
-                  posterPath={movie.poster_path}
-                  backdropPath={movie.backdrop_path}
-                  type="movie"
-                  rating={movie.vote_average}
-                  year={movie.release_date?.split('-')[0]}
-                  tagline={movie.tagline}
-                />
-              </div>
-
+          {/* 2-Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Sidebar (4 columns) */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-5">
               <ShowProgress showId={movie.id} totalEpisodes={1} mediaType="movie" />
-
-              <div className="px-4">
+              <div className="glass-tier-1 rounded-[2rem] p-5">
                 <MdlBadges
                   title={movie.title}
                   originalName={movie.original_title}
@@ -199,15 +208,12 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                   keywords={movie.keywords?.keywords || []}
                 />
               </div>
-
-              <div className="px-4">
-                <WatchProviders providersData={movie["watch/providers"]} />
-              </div>
-
+              <WatchProviders providersData={movie["watch/providers"]} />
               <MovieSpecsCard movie={movie} />
-            </div>
+            </aside>
 
-            <div className="lg:col-span-7">
+            {/* Right Main Column (8 columns) */}
+            <div className="lg:col-span-8 flex flex-col gap-7 min-w-0">
               <MovieReviewSection
                 movieId={movie.id}
                 movieTitle={movie.title}
@@ -223,7 +229,11 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                   genres: movie.genres || [],
                 }}
               />
-              <OverviewText initialText={finalOverview} language={movie.original_language} type="movie" title={movie.title} />
+
+              <div className="glass-tier-1 rounded-[2rem] p-5 sm:p-6">
+                <OverviewText initialText={finalOverview} language={movie.original_language} type="movie" title={movie.title} />
+              </div>
+
               <TriviaQuotesCard title={movie.title} type="movie" tagline={movie.tagline} />
 
               {movie.belongs_to_collection && (
@@ -233,19 +243,23 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
               <MediaGallery videos={movie.videos?.results} images={movie.images?.backdrops?.slice(0, 8)} />
 
               {movie.credits?.cast?.length > 0 && (
-                <div className="mt-8">
-                  <h3 className="text-[18px] font-medium text-[var(--md-sys-color-on-surface)] px-4 mb-4">Cast</h3>
-                  <div className="flex overflow-x-auto gap-3 px-4 snap-x snap-mandatory hide-scrollbar">
+                <section className="flex flex-col gap-4">
+                  <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Top Cast</h2>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                     {movie.credits.cast.slice(0, 10).map((actor: any) => (
-                      <Link href={`/person/${actor.id}`} key={actor.id} className="flex-shrink-0 w-28 snap-start group">
-                        <div className="w-full aspect-[2/3] rounded-[var(--radius-xl)] overflow-hidden relative mb-2 bg-[var(--md-sys-color-surface-container-high)] shadow-sm">
+                      <Link
+                        href={`/person/${actor.id}`}
+                        key={actor.id}
+                        className="glass-tier-1 rounded-[1.25rem] p-2.5 flex flex-col gap-2 hover:bg-white/10 liquid-spring group"
+                      >
+                        <div className="w-full aspect-[3/4] rounded-[0.875rem] overflow-hidden relative bg-[var(--md-sys-color-surface-container-high)]">
                           {actor.profile_path ? (
                             <Image
                               src={getImageUrl(actor.profile_path, 'w500')}
                               alt={actor.name}
                               fill
-                              sizes="112px"
-                              className="object-cover transition-transform duration-[var(--motion-duration-long2)] group-hover:scale-105"
+                              sizes="140px"
+                              className="object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
@@ -253,16 +267,18 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                             </div>
                           )}
                         </div>
-                        <p className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)] truncate leading-tight transition-colors">
-                          {actor.name}
-                        </p>
-                        <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] truncate leading-tight mt-0.5">
-                          {actor.character}
-                        </p>
+                        <div className="px-0.5 min-w-0">
+                          <p className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] truncate leading-tight">
+                            {actor.name}
+                          </p>
+                          <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] truncate leading-tight mt-0.5">
+                            {actor.character}
+                          </p>
+                        </div>
                       </Link>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
               <ShowComments
@@ -273,16 +289,16 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
               />
 
               {similarMovies.length > 0 && (
-                <div className="mt-8">
-                  <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] px-4 mb-3">
+                <section className="flex flex-col gap-4">
+                  <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">
                     Similar Movies
-                  </h3>
-                  <div className="flex overflow-x-auto gap-4 px-4 pb-4 snap-x snap-mandatory hide-scrollbar">
+                  </h2>
+                  <div className="flex overflow-x-auto gap-4 pb-2 snap-x snap-mandatory hide-scrollbar">
                     {similarMovies.slice(0, 10).map((similarMovie: any) => (
                       <ShowCard key={similarMovie.id} show={{ ...similarMovie, media_type: 'movie' }} />
                     ))}
                   </div>
-                </div>
+                </section>
               )}
             </div>
           </div>

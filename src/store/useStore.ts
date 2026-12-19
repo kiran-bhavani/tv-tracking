@@ -37,6 +37,7 @@ export interface WatchlistShow {
   original_language?: string;
   genres?: { id: number; name: string }[];
   seasons?: { season_number: number; episode_count: number }[];
+  vote_average?: number;
   updatedAt?: number;
 }
 

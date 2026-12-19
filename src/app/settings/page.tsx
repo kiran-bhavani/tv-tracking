@@ -109,7 +109,7 @@ function SettingRow({
 // ── Card Container ─────────────────────────────────────────────────────────────
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-lg)] overflow-hidden divide-y divide-[var(--md-sys-color-outline-variant)]/30 shadow-sm">
+    <div className="glass-tier-1 rounded-[2rem] overflow-hidden divide-y divide-white/10">
       {children}
     </div>
   );
@@ -138,7 +138,7 @@ function Toggle({
       onClick={onToggle}
       disabled={disabled || loading}
       className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors flex-shrink-0
-        ${enabled ? 'bg-[var(--md-sys-color-primary)]' : 'bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline)]'}
+        ${enabled ? 'bg-[var(--md-sys-color-primary-container)]' : 'bg-white/15 border border-white/15'}
         ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
     >
       {loading ? (
@@ -146,7 +146,7 @@ function Toggle({
       ) : (
         <span
           className={`inline-block h-5 w-5 transform rounded-full shadow transition-transform
-            ${enabled ? 'translate-x-6 bg-white' : 'translate-x-1 bg-[var(--md-sys-color-on-surface-variant)]'}`}
+            ${enabled ? 'translate-x-6 bg-[var(--md-sys-color-on-primary-fixed)]' : 'translate-x-1 bg-[var(--md-sys-color-on-surface-variant)]'}`}
         />
       )}
     </button>
@@ -474,35 +474,34 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-16">
-      {/* Ambient glow */}
-      <div className="pointer-events-none fixed top-0 right-0 w-64 h-64 rounded-full bg-[var(--md-sys-color-primary)]/5 blur-[80px] -mr-20 -mt-20" />
-
+    <div className="min-h-screen pb-32 md:pb-16">
       {/* Toast */}
       <AnimatePresence>
         {toast && <Toast key="t" message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
       </AnimatePresence>
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
-          className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-glass-pill-hover)] transition-all active:scale-95"
-          aria-label="Go back"
-          title="Go back"
-        >
-          <span className="material-symbols-rounded text-[24px]">arrow_back</span>
-        </button>
-        <h1 className="font-display text-[22px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">Settings</h1>
+      {/* Floating Glass Header */}
+      <header className="sticky top-0 z-40 pt-[max(0.5rem,env(safe-area-inset-top))] px-4 md:px-8">
+        <div className="max-w-4xl mx-auto glass-tier-2 rounded-full px-4 py-2.5 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-white/10 liquid-spring"
+            aria-label="Go back"
+            title="Go back"
+          >
+            <span className="material-symbols-rounded text-[22px]">arrow_back</span>
+          </button>
+          <h1 className="text-[20px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">Settings</h1>
+        </div>
       </header>
 
-      <div className="px-4 pt-4 pb-36 md:pb-12 max-w-2xl mx-auto space-y-6">
+      <div className="px-4 md:px-8 pt-6 pb-36 md:pb-12 max-w-4xl mx-auto space-y-6">
 
         {/* ── Profile / Sync Card ────────────────────────────── */}
         {user ? (
           <>
-            <div className="bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]/50 rounded-[var(--radius-2xl)] p-5 flex items-center gap-4 shadow-sm">
+            <div className="glass-tier-1 rounded-[2rem] p-5 sm:p-6 flex items-center gap-4">
               <div className="relative w-16 h-16 rounded-full overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 flex items-center justify-center border border-[var(--md-sys-color-outline-variant)]">
                 {user.photoURL ? (
                   <Image src={user.photoURL} alt="Profile avatar" fill sizes="64px" className="object-cover" />

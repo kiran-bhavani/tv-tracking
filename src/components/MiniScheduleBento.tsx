@@ -74,30 +74,25 @@ export default function MiniScheduleBento() {
   }, [idsKey, activeShowIds]);
 
   return (
-    <div className="hidden xl:flex flex-col justify-between h-full min-h-[340px] sm:min-h-[400px] rounded-2xl bg-[var(--md-sys-color-surface)] border border-[var(--bp-glass-border)] p-5 shadow-lg">
+    <div className="hidden xl:flex flex-col justify-between h-full min-h-[340px] rounded-[2rem] glass-tier-1 p-6">
       <div>
         <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-rounded text-[18px] text-[var(--md-sys-color-primary)]" aria-hidden="true">
-              calendar_month
-            </span>
-            <h2 className="font-display text-base font-bold text-[var(--md-sys-color-on-surface)] tracking-tight">
-              Airing Soon
-            </h2>
-          </div>
+          <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)] tracking-tight">
+            Airing This Week
+          </h2>
           <Link
             href="/calendar"
-            className="text-xs font-bold text-[var(--md-sys-color-primary)] hover:underline flex items-center gap-0.5"
+            className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-secondary-container)]/20 text-[var(--md-sys-color-secondary)] text-[11px] font-semibold flex items-center gap-1.5 hover:brightness-110 transition-all"
           >
-            Schedule
-            <span className="material-symbols-rounded text-[14px]" aria-hidden="true">arrow_forward</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--md-sys-color-secondary)] animate-pulse" />
+            Live Schedule
           </Link>
         </div>
 
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-14 rounded-xl bg-[var(--bp-track-bg)] animate-pulse" />
+              <div key={i} className="h-14 rounded-2xl bg-white/5 animate-pulse" />
             ))}
           </div>
         ) : items.length === 0 ? (
@@ -110,7 +105,7 @@ export default function MiniScheduleBento() {
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[var(--bp-glass-border)]">
+          <div className="divide-y divide-white/10">
             {items.map((ep) => (
               <Link
                 key={`${ep.showId}_S${ep.season}E${ep.episode}`}

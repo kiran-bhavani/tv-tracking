@@ -16,80 +16,87 @@ function FeedItem({ comment, index }: { comment: any; index: number }) {
     comment.mediaType === 'movie' ? `/movie/${comment.showId}` : `/show/${comment.showId}`;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
+    <motion.article
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.03, 0.3) }}
-      className="flex gap-3 p-4 border-b border-[var(--md-sys-color-outline-variant)]/40 bg-[var(--md-sys-color-background)] hover:bg-[var(--md-sys-color-surface-container)] transition-colors"
+      transition={{ delay: Math.min(index * 0.03, 0.25) }}
+      className="glass-tier-1 rounded-[2rem] p-5 hover:bg-white/10 liquid-spring"
     >
-      <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-surface-container-high)] border border-[var(--md-sys-color-outline-variant)] flex items-center justify-center flex-shrink-0 mt-1">
-        <span className="material-symbols-rounded text-[20px] text-[var(--md-sys-color-on-surface-variant)]">person</span>
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 flex items-center justify-center flex-shrink-0 text-[var(--md-sys-color-primary-container)]">
+            <span className="material-symbols-rounded text-[20px]">person</span>
+          </div>
+          <div className="min-w-0">
+            <div className="text-[14px] text-[var(--md-sys-color-on-surface)] flex flex-wrap items-center gap-1.5">
+              <Link
+                href={comment.userId ? `/user/${comment.userId}` : '#'}
+                className="font-semibold hover:text-[var(--md-sys-color-primary)] transition-colors"
+              >
+                {comment.userDisplayName || 'Anonymous'}
+              </Link>
+              <span className="text-[var(--md-sys-color-on-surface-variant)]">on</span>
+              <Link href={targetHref} className="font-semibold text-[var(--md-sys-color-primary)] hover:underline truncate">
+                {comment.showName || `Title #${comment.showId}`}
+                {hasEpisode ? ` · S${comment.seasonNumber}E${comment.episodeNumber}` : ''}
+              </Link>
+            </div>
+            <div className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)] mt-0.5">
+              {typeof comment.timestamp?.toDate === 'function'
+                ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true })
+                : 'recently'}
+            </div>
+          </div>
+        </div>
+
+        {comment.isSpoiler && (
+          <span className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-error-container)]/60 text-[var(--md-sys-color-error)] text-[10px] font-bold uppercase tracking-wider shrink-0">
+            Spoiler
+          </span>
+        )}
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between mb-0.5">
-          <div className="flex items-center gap-2">
-            <Link
-              href={comment.userId ? `/user/${comment.userId}` : '#'}
-              className="font-medium text-[var(--md-sys-color-on-surface)] text-[14px] hover:text-[var(--md-sys-color-primary)] transition-colors"
-            >
-              {comment.userDisplayName || 'Anonymous'}
-            </Link>
-            <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {typeof comment.timestamp?.toDate === 'function' ? formatDistanceToNow(comment.timestamp.toDate(), { addSuffix: true }) : 'recently'}
-            </span>
-          </div>
-          {comment.isSpoiler && (
-            <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--md-sys-color-error)] bg-[var(--md-sys-color-error-container)] px-1.5 py-0.5 rounded-[4px]">
-              Spoiler
-            </span>
+
+      <div
+        role={!revealed ? 'button' : undefined}
+        tabIndex={!revealed ? 0 : undefined}
+        aria-label={!revealed ? 'Reveal spoiler comment' : undefined}
+        className={`relative transition-all ${
+          !revealed
+            ? 'cursor-pointer group mt-1 focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary-container)] rounded-xl'
+            : 'mt-1'
+        }`}
+        onClick={() => !revealed && setRevealed(true)}
+        onKeyDown={(e) => {
+          if (!revealed && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            setRevealed(true);
+          }
+        }}
+      >
+        <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
+          {comment.text && (
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface)]/90 leading-relaxed break-words">
+              {comment.text}
+            </p>
           )}
-        </div>
 
-        <div className="mb-2">
-          <Link href={targetHref} className="text-[12px] font-medium text-[var(--md-sys-color-primary)] hover:underline">
-            {comment.showName || `Title #${comment.showId}`}
-            {hasEpisode ? ` • S${comment.seasonNumber}E${comment.episodeNumber}` : ''}
-          </Link>
-        </div>
-
-        <div
-          role={!revealed ? 'button' : undefined}
-          tabIndex={!revealed ? 0 : undefined}
-          aria-label={!revealed ? 'Reveal spoiler comment' : undefined}
-          className={`relative transition-all ${!revealed ? 'cursor-pointer group mt-1 focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)] rounded-lg' : 'mt-1'}`}
-          onClick={() => !revealed && setRevealed(true)}
-          onKeyDown={(e) => {
-            if (!revealed && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault();
-              setRevealed(true);
-            }
-          }}
-        >
-          <div className={!revealed ? 'blur-md opacity-50 pointer-events-none select-none' : ''}>
-            {comment.text && (
-              <p className="text-[14px] text-[var(--md-sys-color-on-surface)] leading-relaxed break-words">
-                {comment.text}
-              </p>
-            )}
-
-            {comment.mediaUrl && (
-              <div className="mt-3 relative rounded-2xl overflow-hidden border border-[var(--md-sys-color-outline-variant)]/50 inline-block max-w-[250px]">
-                <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
-              </div>
-            )}
-          </div>
-
-          {!revealed && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="bg-[var(--md-sys-color-surface-container-high)]/90 backdrop-blur-sm border border-[var(--md-sys-color-outline-variant)] px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm group-hover:scale-105 transition-transform">
-                <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-on-surface)]">visibility</span>
-                <span className="text-[12px] font-medium text-[var(--md-sys-color-on-surface)]">Reveal Spoiler</span>
-              </div>
+          {comment.mediaUrl && (
+            <div className="mt-3 relative rounded-2xl overflow-hidden border border-white/15 inline-block max-w-[260px]">
+              <img src={comment.mediaUrl} alt="Reaction GIF" className="w-full h-auto object-cover" loading="lazy" />
             </div>
           )}
         </div>
+
+        {!revealed && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="glass-tier-2 px-4 py-2 rounded-full flex items-center gap-2 shadow-lg group-hover:scale-105 transition-transform">
+              <span className="material-symbols-rounded text-[16px] text-[var(--md-sys-color-primary-container)]">visibility</span>
+              <span className="text-[12px] font-semibold text-[var(--md-sys-color-on-surface)]">Reveal Spoiler</span>
+            </div>
+          </div>
+        )}
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
 
@@ -158,109 +165,131 @@ export default function CommunityPage() {
   }, [user]);
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
-      <div className="sticky top-0 z-40">
-        <TopNav title="Community" />
-        <div className="px-4 py-2.5 border-b border-[var(--bp-glass-border)] bg-[var(--bp-header-scrim)] backdrop-blur-2xl flex items-center justify-between gap-3">
-          <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-3">
-            <div className="inline-flex bg-[var(--bp-track-bg)] p-1 rounded-full border border-[var(--bp-glass-border)]" role="tablist" aria-label="Community feed sections">
-          <button
-            type="button"
-            onClick={() => handleTabChange('reviews')}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-              tab === 'reviews'
-                ? 'bg-[var(--md-sys-color-primary)] text-white'
-                : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-            }`}
-          >
-            Reviews &amp; Comments
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTabChange('activity')}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-              tab === 'activity'
-                ? 'bg-[var(--md-sys-color-primary)] text-white'
-                : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-            }`}
-          >
-            Watch Activity
-          </button>
-          </div>
-          <span className="hidden sm:inline text-xs text-[var(--md-sys-color-on-surface-variant)]">
-            What everyone is watching
-          </span>
-        </div>
-        </div>
-      </div>
+    <div className="min-h-screen pb-32 md:pb-12">
+      <TopNav title="Community" />
 
-      <div className="max-w-4xl mx-auto flex flex-col">
-        {tab === 'reviews' ? (
-          loading ? (
-            <div className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
-              Loading community reviews...
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
+        {/* Page Header + Filter Pills */}
+        <section className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="hidden md:block text-[32px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+              Community
+            </h1>
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] mt-1">
+              Activity from viewers, episode reactions, and trending critiques
+            </p>
+          </div>
+
+          <div
+            className="flex items-center gap-1.5 p-1 rounded-full glass-tier-1"
+            role="tablist"
+            aria-label="Community feed sections"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'reviews'}
+              onClick={() => handleTabChange('reviews')}
+              className={`px-4 py-1.5 rounded-full text-[13px] font-semibold liquid-spring ${
+                tab === 'reviews'
+                  ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
+                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+              }`}
+            >
+              Reviews &amp; Comments
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'activity'}
+              onClick={() => handleTabChange('activity')}
+              className={`px-4 py-1.5 rounded-full text-[13px] font-semibold liquid-spring ${
+                tab === 'activity'
+                  ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
+                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+              }`}
+            >
+              Watch Activity
+            </button>
+          </div>
+        </section>
+
+        {/* Feed Container */}
+        <div className="max-w-4xl w-full flex flex-col gap-4">
+          {tab === 'reviews' ? (
+            loading ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-32 rounded-[2rem] bg-white/5 animate-pulse" />
+                ))}
+              </div>
+            ) : comments.length === 0 ? (
+              <div className="glass-tier-1 rounded-[2rem] p-12 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
+                No community reviews yet. Share your thoughts on any show or movie!
+              </div>
+            ) : (
+              comments.map((comment, idx) => <FeedItem key={comment.id} comment={comment} index={idx} />)
+            )
+          ) : !user ? (
+            <div className="glass-tier-1 rounded-[2rem] p-10 text-center flex flex-col items-center gap-3">
+              <h2 className="text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Sign in for Watch Activity</h2>
+              <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] max-w-sm">
+                Sign in to see recent episode check-ins from the community.
+              </p>
+              <Link
+                href="/login"
+                className="mt-2 inline-flex px-6 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-xs font-bold hover:brightness-110"
+              >
+                Sign In
+              </Link>
             </div>
-          ) : comments.length === 0 ? (
-            <div className="p-12 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
-              No community reviews yet. Share your thoughts on any show or movie!
+          ) : activitiesLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-16 rounded-[1.5rem] bg-white/5 animate-pulse" />
+              ))}
+            </div>
+          ) : activitiesError ? (
+            <div className="glass-tier-1 rounded-[2rem] p-10 text-center text-[var(--md-sys-color-error)] text-sm">
+              Could not load watch activity. Please try again later.
+            </div>
+          ) : activities.length === 0 ? (
+            <div className="glass-tier-1 rounded-[2rem] p-10 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
+              No recent watch activity yet.
             </div>
           ) : (
-            comments.map((comment, idx) => <FeedItem key={comment.id} comment={comment} index={idx} />)
-          )
-        ) : !user ? (
-          <div className="px-4 py-12 text-center">
-            <h2 className="text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Sign in for Watch Activity</h2>
-            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mt-1 mb-4">
-              Sign in to see recent episode check-ins from the community.
-            </p>
-            <Link
-              href="/login"
-              className="inline-flex px-5 py-2.5 rounded-full bg-[var(--md-sys-color-primary)] text-white text-xs font-bold"
-            >
-              Sign In
-            </Link>
-          </div>
-        ) : activitiesLoading ? (
-          <div className="p-8 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
-            Loading watch activity...
-          </div>
-        ) : activitiesError ? (
-          <div className="p-12 text-center text-[var(--md-sys-color-error)] text-sm">
-            Could not load watch activity. Please try again later.
-          </div>
-        ) : activities.length === 0 ? (
-          <div className="p-12 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
-            No recent watch activity yet.
-          </div>
-        ) : (
-          activities.map((act) => (
-            <div
-              key={act.id}
-              className="flex items-center justify-between gap-3 p-4 border-b border-[var(--md-sys-color-outline-variant)]/40"
-            >
-              <div className="min-w-0">
-                <p className="text-sm text-[var(--md-sys-color-on-surface)]">
-                  <Link
-                    href={act.userId ? `/user/${act.userId}` : '#'}
-                    className="font-semibold hover:text-[var(--md-sys-color-primary)]"
-                  >
-                    {act.userDisplayName || 'User'}
-                  </Link>{' '}
-                  watched{' '}
-                  <Link href={`/show/${act.showId}`} className="font-semibold text-[var(--md-sys-color-primary)] hover:underline">
-                    {act.showName || `Show #${act.showId}`}
-                  </Link>{' '}
-                  <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                    S{act.seasonNumber}E{act.episodeNumber}
-                  </span>
-                </p>
+            activities.map((act) => (
+              <div
+                key={act.id}
+                className="glass-tier-1 rounded-[1.5rem] flex items-center justify-between gap-4 p-4 hover:bg-white/10 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary-container)] flex items-center justify-center shrink-0">
+                    <span className="material-symbols-rounded text-[18px]">tv</span>
+                  </div>
+                  <p className="text-[14px] text-[var(--md-sys-color-on-surface)] truncate">
+                    <Link
+                      href={act.userId ? `/user/${act.userId}` : '#'}
+                      className="font-semibold hover:text-[var(--md-sys-color-primary)]"
+                    >
+                      {act.userDisplayName || 'User'}
+                    </Link>{' '}
+                    <span className="text-[var(--md-sys-color-on-surface-variant)]">watched</span>{' '}
+                    <Link href={`/show/${act.showId}`} className="font-semibold text-[var(--md-sys-color-primary)] hover:underline">
+                      {act.showName || `Show #${act.showId}`}
+                    </Link>{' '}
+                    <span className="font-mono-tech text-xs text-[var(--md-sys-color-on-surface-variant)]">
+                      S{act.seasonNumber}E{act.episodeNumber}
+                    </span>
+                  </p>
+                </div>
+                <span className="text-xs text-[var(--md-sys-color-on-surface-variant)] shrink-0">
+                  {typeof act.timestamp?.toDate === 'function' ? formatDistanceToNow(act.timestamp.toDate(), { addSuffix: true }) : 'recently'}
+                </span>
               </div>
-              <span className="text-xs text-[var(--md-sys-color-on-surface-variant)] shrink-0">
-                {typeof act.timestamp?.toDate === 'function' ? formatDistanceToNow(act.timestamp.toDate(), { addSuffix: true }) : 'recently'}
-              </span>
-            </div>
-          ))
-        )}
+            ))
+          )}
+        </div>
       </div>
     </div>
   );
