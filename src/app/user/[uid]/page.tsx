@@ -80,7 +80,7 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[var(--md-sys-color-primary)]" />
       </div>
     );
@@ -88,10 +88,19 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
 
   if (error || !userData) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen pb-28 md:pb-12">
         <TopNav title="User Not Found" />
-        <div className="flex flex-col items-center justify-center mt-32 px-6 text-center">
-          <p className="text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
+        <div className="max-w-md mx-auto mt-24 px-4">
+          <div className="glass-tier-2 rounded-[2rem] p-8 text-center flex flex-col items-center gap-3">
+            <span className="material-symbols-rounded text-[36px] text-[var(--md-sys-color-primary)]">person_off</span>
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
+            <Link
+              href="/community"
+              className="mt-2 px-5 py-2 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] text-[13px] font-bold hover:brightness-110 liquid-spring"
+            >
+              Back to Community
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -101,12 +110,12 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
   const movieReviews = Object.entries(userData.movieReviews || {}) as [string, any][];
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-12">
+    <div className="min-h-screen pb-32 md:pb-12">
       <TopNav title="User Profile" />
 
-      <div className="max-w-5xl mx-auto">
-        <div className="px-6 pt-8 pb-6 border-b border-border bg-[var(--md-sys-color-surface-container)]/30 flex flex-col items-center text-center relative">
-          <div className="w-24 h-24 rounded-full bg-[var(--md-sys-color-primary)]/20 border-2 border-[var(--md-sys-color-primary)] flex items-center justify-center mb-4 shadow-xl overflow-hidden relative">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
+        <section className="glass-tier-1 rounded-[2rem] p-6 sm:p-8 flex flex-col items-center text-center">
+          <div className="w-24 h-24 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border-2 border-[var(--md-sys-color-primary-container)]/60 flex items-center justify-center mb-4 shadow-xl overflow-hidden relative">
             {userData.photoURL ? (
               <Image
                 src={userData.photoURL}
@@ -120,17 +129,17 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
             )}
           </div>
 
-          <h1 className="text-2xl font-black text-[var(--md-sys-color-on-surface)]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">
             {userData.displayName || 'BingePulse Viewer'}
           </h1>
-          <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mt-1">TV &amp; Movie Enthusiast</p>
+          <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-1">TV &amp; Movie Enthusiast</p>
 
-          <div className="flex gap-2 mt-4">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
             {!isOwnProfile && (
               <button
                 type="button"
                 onClick={() => setShowWatchTogether(true)}
-                className="flex items-center gap-1.5 px-4 py-2.5 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] rounded-full text-xs font-bold shadow-lg hover:opacity-90 transition-colors"
+                className="flex items-center gap-1.5 px-5 py-2.5 bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] rounded-full text-[13px] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110 liquid-spring"
               >
                 <Users className="w-4 h-4" />
                 <span>Watch Together</span>
@@ -139,65 +148,65 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
             <button
               type="button"
               onClick={handleShare}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-xs font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
+              className="flex items-center gap-1.5 px-5 py-2.5 liquid-glass-pill text-[var(--md-sys-color-on-surface)] rounded-full text-[13px] font-semibold hover:bg-[var(--bp-surface-hover)] liquid-spring"
             >
               <Share2 className="w-4 h-4" />
               {copied ? 'Copied!' : 'Share Profile'}
             </button>
           </div>
-        </div>
+        </section>
 
-        <div className="p-6">
-          <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg mb-4 flex items-center gap-2">
+        <section className="flex flex-col gap-4">
+          <h2 className="font-bold text-[var(--md-sys-color-on-surface)] text-[20px] flex items-center gap-2">
             <Tv className="w-5 h-5 text-[var(--md-sys-color-primary)]" /> Public Watchlist ({watchlist.length})
-          </h3>
+          </h2>
 
           {watchlist.length === 0 ? (
-            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] italic">
+            <div className="glass-tier-1 rounded-[2rem] p-8 text-center text-[14px] text-[var(--md-sys-color-on-surface-variant)]">
               No shows or movies on watchlist yet.
-            </p>
+            </div>
           ) : (
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {watchlist.map((show: any) => (
                 <ShowCard key={`${show.type || 'tv'}_${show.id}`} show={show} className="w-full" />
               ))}
             </div>
           )}
-        </div>
+        </section>
 
         {movieReviews.length > 0 && (
-          <div className="p-6 border-t border-border">
-            <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg mb-4 flex items-center gap-2">
+          <section className="flex flex-col gap-4">
+            <h2 className="font-bold text-[var(--md-sys-color-on-surface)] text-[20px] flex items-center gap-2">
               <Film className="w-5 h-5 text-[var(--md-sys-color-primary)]" /> Movie Reviews ({movieReviews.length})
-            </h3>
+            </h2>
 
-            <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {movieReviews.map(([movieId, rev]) => {
                 const movieMeta =
                   userData.watchlist?.[`movie:${movieId}`] || userData.watchlist?.[movieId];
                 return (
                   <div
                     key={movieId}
-                    className="bg-[var(--md-sys-color-surface-container)] border border-border/80 rounded-2xl p-4 shadow-sm flex flex-col gap-2"
+                    className="glass-tier-1 rounded-[1.5rem] p-5 flex flex-col gap-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <Link
                           href={`/movie/${movieId}`}
-                          className="font-bold text-sm text-[var(--md-sys-color-on-surface)] hover:text-[var(--md-sys-color-primary)] truncate"
+                          className="font-semibold text-[15px] text-[var(--md-sys-color-on-surface)] hover:text-[var(--md-sys-color-primary)] truncate"
                         >
                           {movieMeta?.name || `Movie #${movieId}`}
                         </Link>
-                        <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 font-bold text-xs shrink-0">
+                        <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary)] font-semibold text-[12px] shrink-0 tabular-nums">
                           <Star className="w-3.5 h-3.5 fill-current" /> {rev.rating} / 5
                         </div>
                       </div>
-                      <span className="text-[10px] text-[var(--md-sys-color-on-surface-variant)] shrink-0">
+                      <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] shrink-0 tabular-nums">
                         {rev.watchedDate ? new Date(rev.watchedDate).toLocaleDateString() : ''}
                       </span>
                     </div>
                     {rev.review && (
-                      <p className="text-sm text-[var(--md-sys-color-on-surface)] leading-relaxed italic">
+                      <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed italic">
                         &ldquo;{rev.review}&rdquo;
                       </p>
                     )}
@@ -205,7 +214,7 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
                 );
               })}
             </div>
-          </div>
+          </section>
         )}
       </div>
 

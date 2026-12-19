@@ -131,15 +131,15 @@ function SearchContent() {
     : results;
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] pb-32 md:pb-12">
-      <div className="sticky top-0 z-40 bg-[var(--bp-header-scrim)] backdrop-blur-2xl border-b border-[var(--bp-glass-border)] pt-[env(safe-area-inset-top)] px-4 py-3.5">
+    <div className="min-h-screen pb-32 md:pb-12">
+      <div className="sticky top-0 z-40 glass-tier-2 border-b border-[var(--bp-divider)] pt-[env(safe-area-inset-top)] px-4 md:px-8 py-3.5">
         <div className="max-w-7xl mx-auto flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.push('/discover'))}
               aria-label="Go back"
-              className="w-10 h-10 rounded-full bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] flex items-center justify-center text-[var(--md-sys-color-on-surface)] shrink-0"
+              className="w-10 h-10 rounded-full liquid-glass-pill hover:bg-[var(--bp-surface-hover)] flex items-center justify-center text-[var(--md-sys-color-on-surface)] shrink-0 liquid-spring"
             >
               <span className="material-symbols-rounded text-[20px]">arrow_back</span>
             </button>
@@ -156,7 +156,7 @@ function SearchContent() {
                 placeholder="Search shows, movies, actors..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] rounded-full py-2.5 pl-11 pr-10 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] transition [&::-webkit-search-cancel-button]:hidden"
+                className="w-full bg-[var(--bp-input-bg)] border border-[var(--bp-divider)] rounded-full py-2.5 pl-11 pr-10 text-sm text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary-container)] transition [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
@@ -181,11 +181,12 @@ function SearchContent() {
                 <button
                   key={t}
                   type="button"
+                  aria-pressed={mediaFilter === t}
                   onClick={() => setMediaFilter(t)}
-                  className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                     mediaFilter === t
-                      ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] border-[var(--md-sys-color-primary)]'
-                      : 'bg-[var(--bp-glass-pill)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
+                      ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                      : 'liquid-glass-pill text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                   }`}
                 >
                   {t === 'all' ? 'All' : t === 'tv' ? 'TV Shows' : 'Movies'}
@@ -195,11 +196,12 @@ function SearchContent() {
 
             <button
               type="button"
+              aria-pressed={hideInLibrary}
               onClick={() => setHideInLibrary((prev) => !prev)}
-              className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 hideInLibrary
-                  ? 'bg-[var(--md-sys-color-secondary)]/15 text-[var(--md-sys-color-secondary)] border-[var(--md-sys-color-secondary)]/40'
-                  : 'bg-[var(--bp-glass-pill)] border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]'
+                  ? 'bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary)] border border-[var(--md-sys-color-primary-container)]/40'
+                  : 'liquid-glass-pill text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
               }`}
             >
               {hideInLibrary ? '✓ Hiding Watchlist' : 'Hide Watchlist'}
@@ -241,9 +243,9 @@ function SearchContent() {
                     <Link
                       key={`person_${item.id}`}
                       href={`/person/${item.id}`}
-                      className="flex flex-col items-center group w-full"
+                      className="glass-tier-1 rounded-[1.5rem] p-2.5 flex flex-col items-center gap-2 group w-full hover:bg-[var(--bp-surface-hover)] liquid-spring"
                     >
-                      <div className="w-28 h-40 rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] border border-border group-hover:border-[var(--md-sys-color-primary)] transition-colors relative mb-2 shadow-md">
+                      <div className="w-full aspect-[2/3] rounded-[1rem] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] relative">
                         {item.profile_path ? (
                           <Image
                             src={getImageUrl(item.profile_path, 'w500')}

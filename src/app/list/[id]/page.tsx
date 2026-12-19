@@ -99,7 +99,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Spinner className="w-8 h-8" />
       </div>
     );
@@ -107,29 +107,40 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
 
   if (error || !listData) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen pb-28 md:pb-12">
         <TopNav title="List Not Found" />
-        <div className="flex flex-col items-center justify-center mt-32 px-6 text-center">
-          <p className="text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
+        <div className="max-w-md mx-auto mt-24 px-4">
+          <div className="glass-tier-2 rounded-[2rem] p-8 text-center flex flex-col items-center gap-3">
+            <span className="material-symbols-rounded text-[36px] text-[var(--md-sys-color-primary)]">playlist_remove</span>
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)]">{error}</p>
+            <Link
+              href="/community"
+              className="mt-2 px-5 py-2 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] text-[13px] font-bold hover:brightness-110 liquid-spring"
+            >
+              Back to Community
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-12">
+    <div className="min-h-screen pb-32 md:pb-12">
       <TopNav title="Shared List" />
 
-      <div className="max-w-7xl mx-auto">
-        <div className="px-6 pt-8 pb-6 border-b border-border bg-[var(--md-sys-color-surface-container)]/30">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
+        <section className="glass-tier-1 rounded-[2rem] p-6 sm:p-8 flex flex-col gap-4">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-2.5"
           >
-            <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)]">{listData.name}</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">
+              {listData.name}
+            </h1>
             {listData.isRanked && (
-              <span className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
+              <span className="bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary)] border border-[var(--md-sys-color-primary-container)]/35 px-3 py-1 rounded-full text-[12px] font-semibold flex items-center gap-1">
                 <span className="material-symbols-rounded text-[15px]" aria-hidden="true">emoji_events</span> Ranked
               </span>
             )}
@@ -139,8 +150,8 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-[var(--md-sys-color-on-surface-variant)] mt-2"
+              transition={{ delay: 0.08 }}
+              className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed max-w-2xl"
             >
               {listData.description}
             </motion.p>
@@ -149,17 +160,17 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="flex flex-wrap items-center justify-between gap-3 mt-6"
+            transition={{ delay: 0.14 }}
+            className="flex flex-wrap items-center justify-between gap-3 pt-2"
           >
-            <div className="text-sm font-bold text-[var(--md-sys-color-primary)]">
+            <div className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
               Curated by{' '}
               {listData.authorId ? (
-                <Link href={`/user/${listData.authorId}`} className="underline-offset-2 hover:underline">
+                <Link href={`/user/${listData.authorId}`} className="text-[var(--md-sys-color-primary)] hover:underline">
                   {listData.authorName || 'a BingePulse Viewer'}
                 </Link>
               ) : (
-                listData.authorName || 'a BingePulse Viewer'
+                <span className="text-[var(--md-sys-color-primary)]">{listData.authorName || 'a BingePulse Viewer'}</span>
               )}
             </div>
 
@@ -168,7 +179,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
                 type="button"
                 onClick={handleClone}
                 disabled={cloned}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[var(--bp-glass-pill)] hover:bg-[var(--bp-glass-pill-hover)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface)] rounded-full text-sm font-bold transition-colors disabled:opacity-60"
+                className="flex items-center gap-1.5 px-4 py-2 liquid-glass-pill hover:bg-[var(--bp-surface-hover)] text-[var(--md-sys-color-on-surface)] rounded-full text-[13px] font-semibold liquid-spring disabled:opacity-60"
               >
                 <span className="material-symbols-rounded text-[16px]">{cloned ? 'check' : 'content_copy'}</span>
                 {cloned ? 'Cloned' : 'Clone List'}
@@ -176,41 +187,37 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex items-center gap-2 px-4 py-2 bg-[var(--md-sys-color-primary)]/20 text-[var(--md-sys-color-primary)] rounded-full text-sm font-bold hover:bg-[var(--md-sys-color-primary)]/30 transition-colors"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] rounded-full text-[13px] font-bold hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
               >
                 <span className="material-symbols-rounded text-[16px]" aria-hidden="true">share</span>
                 {copied ? 'Copied!' : 'Share'}
               </button>
             </div>
           </motion.div>
-        </div>
+        </section>
 
-        <div className="p-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 mt-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {shows.length === 0 ? (
-            <div className="col-span-full text-center text-[var(--md-sys-color-on-surface-variant)] py-10">
+            <div className="col-span-full glass-tier-1 rounded-[2rem] text-center text-[var(--md-sys-color-on-surface-variant)] py-12">
               This list is empty.
             </div>
           ) : (
             shows.map((show, idx) => (
               <motion.div
                 key={`${show.media_type}_${show.id}`}
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: idx * 0.04 }}
+                transition={{ delay: idx * 0.03 }}
                 className="relative"
               >
                 <ShowCard show={{ ...show, media_type: show.media_type || (show.title ? 'movie' : 'tv') }} className="w-full" />
 
                 {listData.isRanked && (
                   <div
-                    className={`absolute top-2 left-2 z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shadow-xl border ${
+                    className={`absolute top-4 left-4 z-10 w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shadow-xl border ${
                       idx === 0
-                        ? 'bg-amber-400 text-black border-amber-200'
-                        : idx === 1
-                        ? 'bg-slate-300 text-black border-white'
-                        : idx === 2
-                        ? 'bg-amber-700 text-white border-amber-500'
-                        : 'bg-black/80 text-white border-white/20'
+                        ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] border-white/40'
+                        : 'bg-black/75 backdrop-blur-md text-white border-white/20'
                     }`}
                   >
                     #{idx + 1}

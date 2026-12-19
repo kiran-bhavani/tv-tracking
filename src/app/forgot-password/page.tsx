@@ -40,16 +40,21 @@ export default function ForgotPasswordPage() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6">
-        <div className="w-full max-w-sm mx-auto flex flex-col items-center text-center">
-          <div className="mb-6 shadow-lg shadow-[#F43F5E]/20 rounded-2xl overflow-hidden">
-            <BrandMark size={64} />
+      <div className="min-h-screen flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
+        <div className="w-full glass-tier-2 rounded-[2rem] p-8 flex flex-col items-center text-center shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl glass-tier-1 flex items-center justify-center mb-5">
+            <BrandMark size={44} />
           </div>
-          <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-4">Check Your Email</h1>
-          <p className="text-[var(--md-sys-color-on-surface-variant)] mb-8">
-            If an account exists for <span className="font-bold text-[var(--md-sys-color-on-surface)]">{email}</span>, we&apos;ve sent a password reset link.
+          <h1 className="text-[28px] font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] mb-3">
+            Check Your Email
+          </h1>
+          <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed mb-7">
+            If an account exists for <span className="font-semibold text-[var(--md-sys-color-on-surface)]">{email}</span>, we&apos;ve sent a password reset link.
           </p>
-          <Link href="/login" className="w-full min-h-12 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold rounded-xl py-3 flex items-center justify-center hover:opacity-90 transition-colors">
+          <Link
+            href="/login"
+            className="w-full min-h-12 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold text-[14px] py-3 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(255,159,10,0.35)] hover:brightness-110 liquid-spring"
+          >
             Return to Login
           </Link>
         </div>
@@ -58,35 +63,38 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--md-sys-color-background)] flex flex-col justify-center px-6 py-12">
-      <div className="w-full max-w-sm mx-auto flex flex-col items-center">
-        <div className="w-full flex justify-start mb-4">
-          <button
-            type="button"
-            onClick={() => (window.history.length > 1 ? router.back() : router.push('/login'))}
-            className="min-h-11 px-2 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-colors flex items-center gap-2 font-medium"
-          >
-            <span className="material-symbols-rounded text-[18px]" aria-hidden="true">arrow_back</span> Back
-          </button>
-        </div>
+    <div className="min-h-screen flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
+      <div className="w-full mb-5 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => (window.history.length > 1 ? router.back() : router.push('/login'))}
+          className="px-3.5 py-2 rounded-full liquid-glass-pill text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring flex items-center gap-1.5 text-[13px] font-semibold"
+        >
+          <span className="material-symbols-rounded text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Back</span>
+        </button>
+      </div>
 
-        <div className="mb-6 shadow-lg shadow-[#F43F5E]/20 rounded-2xl overflow-hidden">
-          <BrandMark size={64} />
+      <section className="w-full glass-tier-2 rounded-[2rem] p-6 sm:p-8 flex flex-col items-center shadow-2xl">
+        <div className="w-16 h-16 rounded-2xl glass-tier-1 flex items-center justify-center mb-5">
+          <BrandMark size={44} />
         </div>
-        <h1 className="text-3xl font-black text-[var(--md-sys-color-on-surface)] mb-2">Reset Password</h1>
-        <p className="text-[var(--md-sys-color-on-surface-variant)] text-center mb-8">
+        <h1 className="text-[28px] font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] mb-2">
+          Reset Password
+        </h1>
+        <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] text-center mb-7">
           Enter your email address and we&apos;ll send you a link to reset your password.
         </p>
 
         {error && (
-          <div role="alert" className="w-full bg-[var(--md-sys-color-error-container)] border border-[var(--md-sys-color-error)]/40 text-[var(--md-sys-color-on-error-container)] p-3 rounded-xl text-sm mb-6 font-medium">
+          <div role="alert" className="w-full bg-[var(--md-sys-color-error-container)]/80 border border-[var(--md-sys-color-error)]/40 text-[var(--md-sys-color-on-error-container)] p-3.5 rounded-2xl text-[13px] mb-5 font-medium">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleReset} className="w-full space-y-4">
-          <div>
-            <label htmlFor="reset-email" className="block text-xs font-bold text-[var(--md-sys-color-on-surface-variant)] mb-1.5">
+        <form onSubmit={handleReset} className="w-full flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="reset-email" className="text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)] px-1">
               Email address
             </label>
             <input
@@ -98,7 +106,7 @@ export default function ForgotPasswordPage() {
               autoCapitalize="none"
               enterKeyHint="send"
               placeholder="you@example.com"
-              className="w-full min-h-12 bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline-variant)] rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--md-sys-color-primary)] transition-all"
+              className="w-full min-h-12 rounded-full bg-[var(--bp-input-bg)] border border-[var(--bp-divider)] px-4 py-3 text-[14px] text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/50 focus:outline-none focus:border-[var(--md-sys-color-primary-container)] focus:ring-1 focus:ring-[var(--md-sys-color-primary-container)] transition-all"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -107,12 +115,12 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading || !email}
-            className="w-full min-h-12 bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold rounded-xl py-3 mt-4 flex items-center justify-center disabled:opacity-50 hover:opacity-90 transition-colors shadow-lg shadow-[var(--md-sys-color-primary)]/20"
+            className="w-full min-h-12 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-semibold text-[14px] py-3.5 mt-1 flex items-center justify-center disabled:opacity-50 hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(255,159,10,0.35)]"
           >
             {loading ? <Spinner className="w-5 h-5" /> : 'Send Reset Link'}
           </button>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

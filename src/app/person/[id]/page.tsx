@@ -39,85 +39,82 @@ export default async function PersonDetailsPage({ params }: { params: Promise<{ 
   });
 
   return (
-    <div className="min-h-screen bg-background pb-28 md:pb-12">
-      <div className="sticky top-0 z-40 bg-background/90 backdrop-blur-md pt-safe px-4 py-3 flex items-center border-b border-border">
-        <div className="max-w-7xl mx-auto w-full flex items-center gap-3">
-          <BackButton className="p-2 rounded-full hover:bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] transition-colors" />
-          <h1 className="text-lg font-bold truncate">{person.name}</h1>
-        </div>
-      </div>
+    <div className="min-h-screen pb-32 md:pb-12">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-7">
+        {/* Liquid Glass Profile Hero */}
+        <section className="relative glass-tier-1 rounded-[2rem] p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col sm:flex-row gap-6 items-center sm:items-end">
+          <BackButton />
 
-      <div className="max-w-7xl mx-auto">
-        <div className="px-6 py-6 flex flex-col sm:flex-row gap-6 items-center sm:items-start border-b border-border">
-          <div className="w-32 h-48 flex-shrink-0 rounded-xl overflow-hidden shadow-2xl relative bg-[var(--md-sys-color-surface-container-highest)] border border-border">
+          <div className="w-32 h-48 sm:w-40 sm:h-60 flex-shrink-0 rounded-[1rem] overflow-hidden shadow-2xl relative glass-tier-2">
             {person.profile_path ? (
               <Image
                 src={profileUrl}
                 alt={person.name}
                 fill
-                sizes="128px"
+                sizes="(max-width: 640px) 128px, 160px"
                 className="object-cover"
                 priority
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
-                No Photo
+                <span className="material-symbols-rounded text-[40px]">person</span>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col flex-1 text-center sm:text-left">
-            <h2 className="text-2xl font-black text-[var(--md-sys-color-on-surface)] leading-tight mb-1">
+          <div className="flex flex-col flex-1 text-center sm:text-left min-w-0 gap-2">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] leading-tight">
               {person.name}
-            </h2>
-            <p className="text-sm font-bold text-[var(--md-sys-color-primary)] mb-3">
-              {person.known_for_department}
-            </p>
-
-            {person.birthday && (
-              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] mb-1">
-                <span className="font-bold text-[var(--md-sys-color-on-surface)]/70">Born:</span>{' '}
-                {person.birthday}
+            </h1>
+            {person.known_for_department && (
+              <p className="text-[13px] font-semibold text-[var(--md-sys-color-primary)]">
+                {person.known_for_department}
               </p>
             )}
-            {person.place_of_birth && (
-              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-                <span className="font-bold text-[var(--md-sys-color-on-surface)]/70">Place:</span>{' '}
-                {person.place_of_birth}
-              </p>
-            )}
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+              {person.birthday && (
+                <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
+                  Born {person.birthday}
+                </span>
+              )}
+              {person.place_of_birth && (
+                <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  {person.place_of_birth}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
+        </section>
 
         {person.biography && (
-          <div className="px-6 py-6 border-b border-border">
-            <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] mb-3">Biography</h3>
-            <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] leading-relaxed line-clamp-6">
+          <section className="glass-tier-1 rounded-[2rem] p-6">
+            <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)] mb-3">Biography</h2>
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed line-clamp-6">
               {person.biography}
             </p>
-          </div>
+          </section>
         )}
 
         {knownFor.length > 0 && (
-          <div className="py-6 border-b border-border">
-            <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] px-6 mb-4">Known For</h3>
-            <div className="flex overflow-x-auto gap-4 px-6 snap-x snap-mandatory hide-scrollbar">
+          <section className="flex flex-col gap-4">
+            <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Known For</h2>
+            <div className="flex overflow-x-auto gap-4 pb-2 snap-x snap-mandatory hide-scrollbar">
               {knownFor.map((credit: any) => (
                 <ShowCard key={`${credit.id}-${credit.credit_id}`} show={credit} />
               ))}
             </div>
-          </div>
+          </section>
         )}
 
         {filmography.length > 0 && (
-          <div className="py-6 px-6">
-            <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)] mb-4">Filmography</h3>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4 justify-items-center">
+          <section className="flex flex-col gap-4">
+            <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Filmography</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {filmography.map((credit: any) => (
-                <ShowCard key={`${credit.id}-${credit.credit_id}`} show={credit} />
+                <ShowCard key={`${credit.id}-${credit.credit_id}`} show={credit} className="w-full" />
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
     </div>
