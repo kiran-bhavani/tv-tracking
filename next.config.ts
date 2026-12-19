@@ -13,7 +13,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: {},
-  serverExternalPackages: ['ytpl'],
   async headers() {
     return [
       {

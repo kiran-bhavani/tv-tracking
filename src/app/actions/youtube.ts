@@ -1,16 +1,9 @@
 "use server";
 
 import { unstable_cache } from 'next/cache';
-
-function formatIsoDuration(iso: string): string {
-  const match = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-  if (!match) return '';
-  const h = Number(match[1] || 0);
-  const m = Number(match[2] || 0);
-  const s = Number(match[3] || 0);
-  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
+import { headers } from 'next/headers';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { VIDEO_ID_RE, fetchVideoDurations, safeYouTubeHttpsUrl } from '@/lib/youtube';
 
 const cachedSearch = unstable_cache(
   async (safeQuery: string) => {
@@ -27,64 +20,55 @@ const cachedSearch = unstable_cache(
 
     const res = await fetch(searchUrl.toString(), {
       signal: AbortSignal.timeout(6000),
-      next: { revalidate: 3600 },
+      next: { revalidate: 86400 },
     });
     if (!res.ok) return [];
 
     const data = await res.json();
     const items: any[] = Array.isArray(data?.items) ? data.items : [];
-    const videoIds = items
+    const validIds = items
       .map((item) => String(item?.id?.videoId || ''))
-      .filter((id) => /^[a-zA-Z0-9_-]{6,20}$/.test(id));
+      .filter((id) => VIDEO_ID_RE.test(id));
 
-    const durationMap = new Map<string, string>();
-    if (videoIds.length > 0) {
-      try {
-        const detailsUrl = new URL('https://www.googleapis.com/youtube/v3/videos');
-        detailsUrl.searchParams.set('part', 'contentDetails');
-        detailsUrl.searchParams.set('id', videoIds.join(','));
-        detailsUrl.searchParams.set('key', apiKey);
-        const detRes = await fetch(detailsUrl.toString(), {
-          signal: AbortSignal.timeout(4000),
-          next: { revalidate: 3600 },
-        });
-        if (detRes.ok) {
-          const detData = await detRes.json();
-          for (const d of Array.isArray(detData?.items) ? detData.items : []) {
-            if (d?.id && typeof d?.contentDetails?.duration === 'string') {
-              durationMap.set(String(d.id), formatIsoDuration(d.contentDetails.duration));
-            }
-          }
-        }
-      } catch {
-        // Duration lookup is optional
-      }
-    }
+    const durationMap = await fetchVideoDurations(validIds, apiKey);
 
-    return items.slice(0, 10).map((item) => {
-      const videoId = String(item?.id?.videoId || '').slice(0, 32);
-      const snippet = item?.snippet || {};
-      const thumb =
-        snippet?.thumbnails?.medium?.url ||
-        snippet?.thumbnails?.high?.url ||
-        snippet?.thumbnails?.default?.url ||
-        '';
-      return {
-        id: videoId,
-        title: String(snippet?.title || '').slice(0, 200),
-        thumbnail: typeof thumb === 'string' && thumb.startsWith('https://') ? thumb.slice(0, 1000) : '',
-        timestamp: (durationMap.get(videoId) || '').slice(0, 24),
-        author: String(snippet?.channelTitle || 'YouTube').slice(0, 120),
-      };
-    });
+    return items
+      .map((item) => {
+        const videoId = String(item?.id?.videoId || '');
+        if (!VIDEO_ID_RE.test(videoId)) return null;
+        const snippet = item?.snippet || {};
+        const thumb =
+          snippet?.thumbnails?.medium?.url ||
+          snippet?.thumbnails?.high?.url ||
+          snippet?.thumbnails?.default?.url ||
+          '';
+        return {
+          id: videoId,
+          title: String(snippet?.title || '').slice(0, 200),
+          thumbnail: safeYouTubeHttpsUrl(thumb),
+          timestamp: (durationMap.get(videoId) || '').slice(0, 24),
+          author: String(snippet?.channelTitle || 'YouTube').slice(0, 120),
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+      .slice(0, 10);
   },
-  ['yt-data-api-v3-search-v1'],
-  { revalidate: 3600 }
+  ['yt-data-api-v3-search-v2'],
+  { revalidate: 86400 }
 );
 
 export async function searchYouTubeVideos(query: string) {
   const safeQuery = typeof query === 'string' ? query.trim().slice(0, 140) : '';
   if (!safeQuery) return [];
+
+  try {
+    const hdrs = await headers();
+    const rl = checkRateLimit(`ytsearch:${getClientIp(hdrs)}`, 15, 60_000);
+    if (!rl.allowed) return [];
+  } catch {
+    // Allow fallback when called outside request context
+  }
+
   try {
     return await cachedSearch(safeQuery);
   } catch {
