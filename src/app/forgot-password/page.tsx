@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
           </p>
           <Link
             href="/login"
-            className="w-full min-h-12 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold text-[14px] py-3 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(255,159,10,0.35)] hover:brightness-110 liquid-spring"
+            className="w-full min-h-12 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold text-[14px] py-3 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(56,189,248,0.35)] hover:brightness-110 liquid-spring"
           >
             Return to Login
           </Link>
@@ -115,7 +115,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading || !email}
-            className="w-full min-h-12 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-semibold text-[14px] py-3.5 mt-1 flex items-center justify-center disabled:opacity-50 hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(255,159,10,0.35)]"
+            className="w-full min-h-12 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-semibold text-[14px] py-3.5 mt-1 flex items-center justify-center disabled:opacity-50 hover:brightness-110 liquid-spring shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(56,189,248,0.35)]"
           >
             {loading ? <Spinner className="w-5 h-5" /> : 'Send Reset Link'}
           </button>

@@ -19,8 +19,8 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "600"
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0D0E13" },
-    { media: "(prefers-color-scheme: light)", color: "#F6F7FA" },
+    { media: "(prefers-color-scheme: dark)", color: "#08111F" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F7FB" },
   ],
   width: "device-width",
   initialScale: 1,

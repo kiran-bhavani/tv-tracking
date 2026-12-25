@@ -193,7 +193,7 @@ export default function EmailSignInPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 w-full rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] font-semibold text-[14px] py-3.5 px-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(255,159,10,0.38)] hover:brightness-110 liquid-spring flex items-center justify-center"
+              className="mt-1 w-full rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] font-semibold text-[14px] py-3.5 px-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(56,189,248,0.38)] hover:brightness-110 liquid-spring flex items-center justify-center"
             >
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : mode === 'signin' ? 'Sign In' : 'Create Account'}
             </button>

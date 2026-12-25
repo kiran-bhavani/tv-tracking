@@ -12,7 +12,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
-   DESIGN SYSTEM — BingePulse Liquid Glass (#FF9F0A System Amber + #121318)
+   DESIGN SYSTEM — BingePulse Night Ink (#38BDF8 ice blue + #08111F navy)
    ══════════════════════════════════════════════════════════════════════════════ */
 
 @theme inline {
@@ -96,56 +96,56 @@
   --bp-surface-hover: light-dark(rgb(18 19 24 / 0.08), rgb(255 255 255 / 0.10));
   --bp-input-bg: light-dark(rgb(18 19 24 / 0.05), rgb(0 0 0 / 0.30));
   --bp-divider: light-dark(rgb(18 19 24 / 0.10), rgb(255 255 255 / 0.10));
-  --bp-on-amber: #2B1700;
-  --bp-accent-fg: light-dark(#8A4B00, #FFC688);
-  --bp-header-scrim: light-dark(rgb(246 247 250 / 0.88), rgb(18 19 24 / 0.72));
-  --bp-hero-scrim: light-dark(rgb(12 13 18 / 0.78), rgb(13 14 19 / 0.92));
-  --bp-hero-scrim-mid: light-dark(rgb(12 13 18 / 0.42), rgb(13 14 19 / 0.72));
-  --bp-hero-scrim-soft: light-dark(rgb(12 13 18 / 0.16), rgb(13 14 19 / 0.28));
+  --bp-on-amber: light-dark(#FFFFFF, #082F49);
+  --bp-accent-fg: light-dark(#0369A1, #7DD3FC);
+  --bp-header-scrim: light-dark(rgb(243 247 251 / 0.88), rgb(8 17 31 / 0.72));
+  --bp-hero-scrim: light-dark(rgb(8 17 31 / 0.78), rgb(8 17 31 / 0.92));
+  --bp-hero-scrim-mid: light-dark(rgb(8 17 31 / 0.42), rgb(8 17 31 / 0.72));
+  --bp-hero-scrim-soft: light-dark(rgb(8 17 31 / 0.16), rgb(8 17 31 / 0.28));
   --bp-hero-fg: light-dark(#F7F8FB, var(--md-sys-color-on-surface));
   --bp-hero-muted: light-dark(rgb(247 248 251 / 0.82), var(--md-sys-color-on-surface-variant));
 
-  --md-sys-color-primary: light-dark(#C27200, #FFC688);
-  --md-sys-color-on-primary: light-dark(#FFFFFF, #482900);
-  --md-sys-color-primary-container: light-dark(#FF9F0A, #FF9F0A);
-  --md-sys-color-on-primary-container: light-dark(#2B1700, #2B1700);
-  --md-sys-color-primary-fixed: light-dark(#FFDDBB, #FFDDBB);
-  --md-sys-color-primary-fixed-dim: light-dark(#FFB868, #FFB868);
-  --md-sys-color-on-primary-fixed: light-dark(#2B1700, #2B1700);
-  --md-sys-color-on-primary-fixed-variant: light-dark(#673D00, #673D00);
+  --md-sys-color-primary: light-dark(#0369A1, #7DD3FC);
+  --md-sys-color-on-primary: light-dark(#FFFFFF, #082F49);
+  --md-sys-color-primary-container: light-dark(#0284C7, #38BDF8);
+  --md-sys-color-on-primary-container: light-dark(#FFFFFF, #082F49);
+  --md-sys-color-primary-fixed: light-dark(#E0F2FE, #E0F2FE);
+  --md-sys-color-primary-fixed-dim: light-dark(#7DD3FC, #7DD3FC);
+  --md-sys-color-on-primary-fixed: light-dark(#082F49, #082F49);
+  --md-sys-color-on-primary-fixed-variant: light-dark(#075985, #075985);
 
-  --md-sys-color-secondary: light-dark(#BE123C, #FFB2B7);
-  --md-sys-color-on-secondary: light-dark(#FFFFFF, #67001C);
-  --md-sys-color-secondary-container: light-dark(#FFE4E6, #D00242);
-  --md-sys-color-on-secondary-container: light-dark(#881337, #FFE1E2);
+  --md-sys-color-secondary: light-dark(#BE123C, #FDA4AF);
+  --md-sys-color-on-secondary: light-dark(#FFFFFF, #4C0519);
+  --md-sys-color-secondary-container: light-dark(#FFE4E6, #9F1239);
+  --md-sys-color-on-secondary-container: light-dark(#881337, #FFE4E6);
 
-  --md-sys-color-tertiary: light-dark(#B45309, #F5CD00);
-  --md-sys-color-on-tertiary: light-dark(#FFFFFF, #3B2F00);
-  --md-sys-color-tertiary-container: light-dark(#FEF3C7, #D5B200);
-  --md-sys-color-on-tertiary-container: light-dark(#78350F, #544500);
+  --md-sys-color-tertiary: light-dark(#0F766E, #5EEAD4);
+  --md-sys-color-on-tertiary: light-dark(#FFFFFF, #042F2E);
+  --md-sys-color-tertiary-container: light-dark(#CCFBF1, #0F766E);
+  --md-sys-color-on-tertiary-container: light-dark(#115E59, #CCFBF1);
 
   --md-sys-color-error: light-dark(#DC2626, #FFB4AB);
   --md-sys-color-on-error: light-dark(#FFFFFF, #690005);
   --md-sys-color-error-container: light-dark(#FEE2E2, #93000A);
   --md-sys-color-on-error-container: light-dark(#7F1D1D, #FFDAD6);
 
-  --md-sys-color-background: light-dark(#F6F7FA, #0D0E13);
-  --md-sys-color-on-background: light-dark(#121318, #E3E1E9);
-  --md-sys-color-surface: light-dark(#FFFFFF, #121318);
-  --md-sys-color-on-surface: light-dark(#121318, #E3E1E9);
-  --md-sys-color-surface-dim: light-dark(#ECEEF4, #121318);
-  --md-sys-color-surface-bright: light-dark(#FFFFFF, #38393F);
+  --md-sys-color-background: light-dark(#F3F7FB, #08111F);
+  --md-sys-color-on-background: light-dark(#0F172A, #E2E8F0);
+  --md-sys-color-surface: light-dark(#FFFFFF, #0E1A2B);
+  --md-sys-color-on-surface: light-dark(#0F172A, #E2E8F0);
+  --md-sys-color-surface-dim: light-dark(#E8EEF5, #0E1A2B);
+  --md-sys-color-surface-bright: light-dark(#FFFFFF, #243850);
 
-  --md-sys-color-surface-variant: light-dark(#E5E8F0, #34343A);
-  --md-sys-color-on-surface-variant: light-dark(#525866, #DAC3AD);
-  --md-sys-color-outline: light-dark(#7C6E60, #A28D79);
-  --md-sys-color-outline-variant: light-dark(#D3D8E3, #544433);
+  --md-sys-color-surface-variant: light-dark(#E2EAF3, #243850);
+  --md-sys-color-on-surface-variant: light-dark(#475569, #94A3B8);
+  --md-sys-color-outline: light-dark(#64748B, #7C8BA1);
+  --md-sys-color-outline-variant: light-dark(#D6E0EB, #334155);
 
-  --md-sys-color-surface-container-lowest: light-dark(#FFFFFF, #0D0E13);
-  --md-sys-color-surface-container-low: light-dark(#F8F9FC, #1A1B21);
-  --md-sys-color-surface-container: light-dark(#F1F3F8, #1E1F25);
-  --md-sys-color-surface-container-high: light-dark(#E8EBF2, #292A2F);
-  --md-sys-color-surface-container-highest: light-dark(#DFE3EC, #34343A);
+  --md-sys-color-surface-container-lowest: light-dark(#FFFFFF, #08111F);
+  --md-sys-color-surface-container-low: light-dark(#F7FAFC, #102033);
+  --md-sys-color-surface-container: light-dark(#EEF3F8, #132338);
+  --md-sys-color-surface-container-high: light-dark(#E6EEF6, #1A2D45);
+  --md-sys-color-surface-container-highest: light-dark(#DCE6F0, #243850);
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
@@ -241,7 +241,7 @@ select {
 }
 .bp-hero-copy .text-\[var\(--md-sys-color-primary-container\)\],
 .bp-hero-copy .text-\[var\(--md-sys-color-primary\)\] {
-  color: #FFC688;
+  color: #7DD3FC;
 }
 /* Glass chips keep a light fill in light mode, so hero remaps must not wash out their labels. */
 .bp-hero-copy .glass-tier-2 {
@@ -379,8 +379,8 @@ select {
 
 .ambient-bloom-amber {
   background:
-    radial-gradient(circle at 20% 18%, rgba(255, 159, 10, 0.13), transparent 52%),
-    radial-gradient(circle at 82% 10%, rgba(245, 205, 0, 0.07), transparent 44%);
+    radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.14), transparent 52%),
+    radial-gradient(circle at 82% 10%, rgba(45, 212, 191, 0.08), transparent 44%);
 }
 
 .font-mono-tech {

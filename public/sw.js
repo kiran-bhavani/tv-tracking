@@ -1,7 +1,7 @@
-const SHELL_CACHE = 'bingepulse-shell-v3';
-const STATIC_CACHE = 'bingepulse-static-v3';
-const API_CACHE = 'bingepulse-api-v3';
-const IMAGE_CACHE = 'bingepulse-images-v3';
+const SHELL_CACHE = 'bingepulse-shell-v4';
+const STATIC_CACHE = 'bingepulse-static-v4';
+const API_CACHE = 'bingepulse-api-v4';
+const IMAGE_CACHE = 'bingepulse-images-v4';
 const CURRENT_CACHES = new Set([SHELL_CACHE, STATIC_CACHE, API_CACHE, IMAGE_CACHE]);
 
 self.addEventListener('install', (event) => {
