@@ -292,9 +292,13 @@ export default function CommunityPage() {
             )
           ) : !user ? (
             <div className="glass-tier-1 rounded-[2rem] p-10 text-center flex flex-col items-center gap-3">
-              <h2 className="text-lg font-semibold text-[var(--md-sys-color-on-surface)]">Sign in for Watch Activity</h2>
+              <h2 className="text-lg font-semibold text-[var(--md-sys-color-on-surface)]">
+                {tab === 'friends' ? 'Sign in for Friends' : 'Sign in for Watch Activity'}
+              </h2>
               <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] max-w-sm">
-                Sign in to see recent episode check-ins from the community.
+                {tab === 'friends'
+                  ? 'Sign in to follow people and see their watch activity here.'
+                  : 'Sign in to see recent episode check-ins from the community.'}
               </p>
               <Link
                 href="/login"
