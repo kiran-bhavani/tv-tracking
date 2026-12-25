@@ -222,7 +222,7 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
               >
                 {totalEmotionVotes > 0 && (
                   <div
-                    className={`absolute bottom-0 left-0 right-0 transition-all duration-500 ${isSelected ? 'bg-[var(--md-sys-color-primary)]/20' : 'bg-white/5'}`}
+                    className={`absolute bottom-0 left-0 right-0 transition-all duration-500 ${isSelected ? 'bg-[var(--md-sys-color-primary)]/20' : 'bg-[var(--bp-surface-subtle)]'}`}
                     style={{ height: `${percent}%` }}
                   />
                 )}

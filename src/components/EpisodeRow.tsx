@@ -208,10 +208,11 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
       <AccessibleModal
         open={showPrompt}
         onClose={() => setShowPrompt(false)}
+        unstyled
         labelledBy={`catchup-title-${showId}-${seasonNumber}-${episodeNumber}`}
         variant="dialog"
       >
-        <div className="glass-panel rounded-2xl p-6 max-w-sm w-full border border-[var(--bp-glass-border)] shadow-2xl">
+        <div className="glass-tier-2 rounded-[2rem] p-6 max-w-sm w-full border border-[var(--bp-divider)] shadow-2xl">
           <h3
             id={`catchup-title-${showId}-${seasonNumber}-${episodeNumber}`}
             className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] mb-2"
@@ -225,7 +226,7 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
             <button
               type="button"
               onClick={handleCatchUp}
-              className="w-full py-3 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold rounded-full text-sm shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 transition-all"
+              className="w-full py-3 bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold rounded-full text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110 transition-all"
             >
               Yes, mark all previous
             </button>

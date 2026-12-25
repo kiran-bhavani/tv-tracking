@@ -12,7 +12,7 @@ rules_version = '2';
 // Fields:
 //   - uid: string (optional, immutable once set, must equal userId)
 //   - displayName: string (optional, max 120 chars)
-//   - photoURL: string | null (optional, empty or http(s) URL, max 2000 chars)
+//   - photoURL: string | null (optional, empty or https:// URL, max 2000 chars)
 //   - email: string (optional, valid email or empty, max 320 chars)
 //   - dob: string (optional, max 32 chars) - PII, never exposed publicly
 //   - pushToken: string (optional, max 500 chars) - sensitive token, never exposed publicly
@@ -43,7 +43,7 @@ rules_version = '2';
 // Fields:
 //   - uid: string (optional, immutable once set, must equal userId)
 //   - displayName: string (optional, max 120 chars)
-//   - photoURL: string | null (optional, empty or http(s) URL, max 2000 chars)
+//   - photoURL: string | null (optional, empty or https:// URL, max 2000 chars)
 //   - watchlist: map (optional, max 5000 entries)
 //   - movieReviews: map (optional, max 5000 entries)
 //   - watchedMovies: map (optional, max 5000 entries)
@@ -70,16 +70,17 @@ rules_version = '2';
 // Access: Publicly readable for /list/[id] share links; verified author-only create, update, delete.
 // Fields:
 //   - id: string (optional, 1..128 chars, must equal listId when present)
+//   - listId: string (optional, 1..128 chars, must equal listId when present)
 //   - name: string (required, 1..120 chars)
 //   - description: string | null (optional, max 1000 chars)
-//   - shows: list<int> (optional, max 500 items; index 0 checked as int)
-//   - items: list<{id: int, mediaType: 'tv'|'movie'}> (optional, max 500 items; index 0 checked)
+//   - shows: list<int> (optional, max 500 items; first & last checked as positive TMDB int <= 999999999999)
+//   - items: list<{id: int, mediaType: 'tv'|'movie'}> (optional, max 500 items; first & last checked)
 //   - isRanked: bool (optional)
 //   - isPublic: bool (optional, must be true when present)
 //   - authorId: string (required, immutable, must equal request.auth.uid)
 //   - authorName: string (optional, max 120 chars)
-//   - createdAt: timestamp | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
-//   - updatedAt: timestamp (recent) | ISO 8601 string (optional)
+//   - createdAt: timestamp | ISO 8601 string (optional, immutable once set; recent if timestamp/ISO on create)
+//   - updatedAt: timestamp (recent) | recent ISO 8601 string (optional)
 //
 // Collection: comments
 // Document ID: auto-generated {commentId}
@@ -210,14 +211,6 @@ service cloud.firestore {
         val.size() <= maxLen;
     }
 
-    // Validate URL format (http:// or https://, non-empty host, no whitespace)
-    function isValidUrl(url) {
-      return url is string &&
-        url.size() >= 8 &&
-        url.size() <= 2000 &&
-        url.matches('^https?://[^\\s/?#]+([/?#][^\\s]*)?$');
-    }
-
     // Validate strict HTTPS URL format (non-empty host, no whitespace)
     function isValidHttpsUrl(url) {
       return url is string &&
@@ -245,12 +238,22 @@ service cloud.firestore {
     }
 
     // Validate strict ISO 8601 date-time string (e.g., Date.prototype.toISOString()).
-    // Note: validates format and numeric bounds only, not calendar-specific day limits (e.g., Feb 30).
+    // Enforces realistic year bounds (1970..2099), month-specific day bounds (max 29 for Feb,
+    // 30 for Apr/Jun/Sep/Nov, 31 otherwise), valid time, and valid UTC offset (-14:59..+14:59 or Z).
+    // Note: does not enforce leap-year checks for Feb 29.
     function isValidIsoTimestamp(val) {
       return val is string &&
         val.size() >= 20 &&
         val.size() <= 35 &&
-        val.matches('^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$');
+        val.matches('^(19[7-9]\\d|20\\d{2})-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|02-(0[1-9]|1\\d|2\\d))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?(Z|[+-](0\\d|1[0-4]):[0-5]\\d)$');
+    }
+
+    // Validate strict ISO 8601 date-time string whose year is within 1 year of request.time
+    // (compatible with client new Date().toISOString() including across New Year's Eve clock skew).
+    function isValidRecentIsoTimestamp(val) {
+      return isValidIsoTimestamp(val) &&
+        int(val[0:4]) >= request.time.year() - 1 &&
+        int(val[0:4]) <= request.time.year() + 1;
     }
 
     // Validate optional stored timestamp or strict ISO 8601 date-time string
@@ -260,11 +263,11 @@ service cloud.firestore {
         isValidIsoTimestamp(data[field]);
     }
 
-    // Validate optional freshly written timestamp (must be recent) or strict ISO 8601 date-time string
+    // Validate optional freshly written timestamp (must be recent) or recent strict ISO 8601 date-time string
     function isValidOptionalRecentTimestampOrIso(data, field) {
       return !(field in data) ||
         isRecent(data[field]) ||
-        isValidIsoTimestamp(data[field]);
+        isValidRecentIsoTimestamp(data[field]);
     }
 
     // Validate optional timestamp, bounded epoch-ms int (1970..2100), or strict ISO 8601 string
@@ -323,7 +326,7 @@ service cloud.firestore {
       return hasOnlyAllowedFields(allowedFields) &&
         (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
         (!('displayName' in data) || isValidString(data.displayName, 0, 120)) &&
-        (!('photoURL' in data) || data.photoURL == null || data.photoURL == '' || isValidUrl(data.photoURL)) &&
+        (!('photoURL' in data) || data.photoURL == null || data.photoURL == '' || isValidHttpsUrl(data.photoURL)) &&
         (!('email' in data) || (isValidString(data.email, 0, 320) && (data.email == '' || isValidEmail(data.email)))) &&
         (!('dob' in data) || isValidString(data.dob, 0, 32)) &&
         (!('languages' in data) || isValidList(data.languages, 50)) &&
@@ -359,7 +362,7 @@ service cloud.firestore {
         hasOnlyAllowedFields(allowedFields) &&
         (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
         (!('displayName' in data) || isValidString(data.displayName, 0, 120)) &&
-        (!('photoURL' in data) || data.photoURL == null || data.photoURL == '' || isValidUrl(data.photoURL)) &&
+        (!('photoURL' in data) || data.photoURL == null || data.photoURL == '' || isValidHttpsUrl(data.photoURL)) &&
         (!('watchlist' in data) || (data.watchlist is map && data.watchlist.size() <= 5000)) &&
         (!('movieReviews' in data) || (data.movieReviews is map && data.movieReviews.size() <= 5000)) &&
         (!('watchedMovies' in data) || (data.watchedMovies is map && data.watchedMovies.size() <= 5000)) &&
@@ -394,29 +397,33 @@ service cloud.firestore {
     }
 
     // Public List Validator
+    function isValidTmdbId(val) {
+      return val is int && val > 0 && val <= 999999999999;
+    }
+
     function isValidPublicListItem(item) {
       return item is map &&
         item.keys().hasOnly(['id', 'mediaType']) &&
         item.keys().hasAll(['id', 'mediaType']) &&
-        item.id is int &&
-        item.id > 0 &&
+        isValidTmdbId(item.id) &&
         item.mediaType is string &&
         item.mediaType in ['tv', 'movie'];
     }
 
     function isValidPublicList(data, listId) {
       let allowedFields = [
-        'id', 'name', 'description', 'shows', 'items',
+        'id', 'listId', 'name', 'description', 'shows', 'items',
         'isRanked', 'isPublic', 'authorId', 'authorName', 'createdAt', 'updatedAt'
       ];
       return isValidString(listId, 1, 128) &&
         hasOnlyAllowedFields(allowedFields) &&
         hasRequiredFields(['name', 'authorId']) &&
         (!('id' in data) || (isValidString(data.id, 1, 128) && data.id == listId)) &&
+        (!('listId' in data) || (isValidString(data.listId, 1, 128) && data.listId == listId)) &&
         isValidString(data.name, 1, 120) &&
         (!('description' in data) || data.description == null || isValidString(data.description, 0, 1000)) &&
-        (!('shows' in data) || (isValidList(data.shows, 500) && (data.shows.size() == 0 || (data.shows[0] is int && data.shows[0] > 0)))) &&
-        (!('items' in data) || (isValidList(data.items, 500) && (data.items.size() == 0 || isValidPublicListItem(data.items[0])))) &&
+        (!('shows' in data) || (isValidList(data.shows, 500) && (data.shows.size() == 0 || (isValidTmdbId(data.shows[0]) && isValidTmdbId(data.shows[data.shows.size() - 1]))))) &&
+        (!('items' in data) || (isValidList(data.items, 500) && (data.items.size() == 0 || (isValidPublicListItem(data.items[0]) && isValidPublicListItem(data.items[data.items.size() - 1]))))) &&
         (!('isRanked' in data) || data.isRanked is bool) &&
         (!('isPublic' in data) || (data.isPublic is bool && data.isPublic == true)) &&
         data.authorId is string &&

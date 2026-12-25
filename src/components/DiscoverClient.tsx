@@ -70,7 +70,7 @@ export default function DiscoverClient({
             <Link
               href="/search"
               data-focusable="true"
-              className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-white/12 liquid-spring"
+              className="px-4 py-2 rounded-full glass-tier-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
             >
               <span className="material-symbols-rounded text-[18px]">search</span>
               <span>Full Search</span>
@@ -203,7 +203,7 @@ export default function DiscoverClient({
               type="button"
               aria-label="Scroll trending left"
               onClick={() => document.getElementById('discover-top10-track')?.scrollBy({ left: -360, behavior: 'smooth' })}
-              className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] items-center justify-center shadow-lg z-10 hover:bg-white/20"
+              className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] items-center justify-center shadow-lg z-10 hover:bg-[var(--bp-surface-hover)]"
             >
               <span className="material-symbols-rounded text-[20px]" aria-hidden="true">chevron_left</span>
             </button>
@@ -211,7 +211,7 @@ export default function DiscoverClient({
               type="button"
               aria-label="Scroll trending right"
               onClick={() => document.getElementById('discover-top10-track')?.scrollBy({ left: 360, behavior: 'smooth' })}
-              className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] items-center justify-center shadow-lg z-10 hover:bg-white/20"
+              className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] items-center justify-center shadow-lg z-10 hover:bg-[var(--bp-surface-hover)]"
             >
               <span className="material-symbols-rounded text-[20px]" aria-hidden="true">chevron_right</span>
             </button>

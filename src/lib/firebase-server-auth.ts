@@ -71,7 +71,12 @@ export async function verifyFirebaseIdToken(idToken?: string | null): Promise<st
     const user = data.users?.[0];
     if (!user?.localId || user.disabled) return null;
 
-    const usesPassword = Boolean(user.providerUserInfo?.some((p) => p.providerId === 'password'));
+    // Reject anonymous accounts (no linked auth provider) to match firestore.rules
+    if (!Array.isArray(user.providerUserInfo) || user.providerUserInfo.length === 0) {
+      return null;
+    }
+
+    const usesPassword = user.providerUserInfo.some((p) => p.providerId === 'password');
     if (usesPassword && !user.emailVerified) {
       return null;
     }

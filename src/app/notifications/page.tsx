@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
@@ -20,10 +21,16 @@ const getIconForType = (type: string) => {
 
 export default function NotificationsPage() {
   const router = useRouter();
-  const notifications = useStore((state) => state.notifications);
+  const [mounted, setMounted] = useState(false);
+  const storeNotifications = useStore((state) => state.notifications);
+  const notifications = mounted ? storeNotifications : [];
   const markAllNotificationsRead = useStore((state) => state.markAllNotificationsRead);
   const markNotificationRead = useStore((state) => state.markNotificationRead);
   const clearNotifications = useStore((state) => state.clearNotifications);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleNotificationClick = (notif: AppNotification) => {
     if (!notif.read) {
@@ -50,7 +57,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
               aria-label="Go back"
-              className="w-10 h-10 glass-tier-1 hover:bg-white/15 rounded-full flex items-center justify-center liquid-spring"
+              className="w-10 h-10 glass-tier-1 hover:bg-[var(--bp-surface-hover)] rounded-full flex items-center justify-center liquid-spring"
             >
               <span className="material-symbols-rounded text-[20px]">arrow_back</span>
             </button>
@@ -72,14 +79,20 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={clearNotifications}
-              className="px-4 py-2 rounded-full glass-tier-1 hover:bg-rose-500/20 text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-rose-400 transition-colors liquid-spring"
+              className="px-4 py-2 rounded-full glass-tier-1 hover:bg-[var(--md-sys-color-error-container)]/60 text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-error)] transition-colors liquid-spring"
             >
               Clear all
             </button>
           ) : null}
         </div>
 
-        {notifications.length === 0 ? (
+        {!mounted ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-20 rounded-[1.5rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
+            ))}
+          </div>
+        ) : notifications.length === 0 ? (
           <div className="glass-tier-1 rounded-[2rem] p-10 text-center flex flex-col items-center gap-3">
             <div className="w-16 h-16 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/35 flex items-center justify-center text-[var(--md-sys-color-primary-container)] mb-1">
               <span className="material-symbols-rounded text-[32px]">notifications</span>
@@ -117,7 +130,7 @@ export default function NotificationsPage() {
                     onClick={() => handleNotificationClick(notif)}
                     className={`w-full text-left flex gap-4 p-4 rounded-[1.5rem] glass-tier-1 ${
                       !notif.read ? 'border-[var(--md-sys-color-primary-container)]/50' : ''
-                    } transition-all ${notif.targetUrl ? 'cursor-pointer hover:bg-white/10' : ''}`}
+                    } transition-all ${notif.targetUrl ? 'cursor-pointer hover:bg-[var(--bp-surface-hover)]' : ''}`}
                   >
                     <div
                       className={`mt-0.5 flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${

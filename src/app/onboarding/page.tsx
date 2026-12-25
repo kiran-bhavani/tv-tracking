@@ -195,13 +195,13 @@ export default function OnboardingPage() {
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[var(--md-sys-color-primary)]/20 blur-[120px]" />
         <div className="absolute top-1/2 -right-40 w-80 h-80 rounded-full bg-[var(--md-sys-color-secondary)]/12 blur-[100px]" />
-        <div className="absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-[#FB7185]/10 blur-[100px]" />
+        <div className="absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-[var(--md-sys-color-primary-container)]/10 blur-[100px]" />
       </div>
 
       <div className="relative z-10 max-w-2xl mx-auto w-full px-6 pt-safe pb-4">
         <div className="flex items-center justify-between gap-2.5 mb-8">
           <div className="flex items-center gap-2.5">
-            <BrandMark size={32} className="shadow-lg shadow-[#F43F5E]/20" />
+            <BrandMark size={32} className="shadow-lg shadow-[var(--md-sys-color-primary-container)]/20" />
             <span className="text-sm font-black text-[var(--md-sys-color-on-surface)] tracking-tight">BingePulse</span>
           </div>
           <button
@@ -248,7 +248,7 @@ export default function OnboardingPage() {
 
         <div className="flex gap-1.5 mt-4">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/10">
+            <div key={n} className="flex-1 h-1.5 rounded-full overflow-hidden bg-[var(--bp-divider)]">
               <motion.div
                 className="h-full bg-[var(--md-sys-color-primary-container)] rounded-full"
                 initial={{ width: 0 }}

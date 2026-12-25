@@ -139,7 +139,7 @@ function Toggle({
       onClick={onToggle}
       disabled={disabled || loading}
       className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors flex-shrink-0
-        ${enabled ? 'bg-[var(--md-sys-color-primary-container)]' : 'bg-white/15 border border-white/15'}
+        ${enabled ? 'bg-[var(--md-sys-color-primary-container)]' : 'bg-[var(--bp-surface-subtle)] border border-[var(--bp-divider)]'}
         ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
     >
       {loading ? (
@@ -202,6 +202,7 @@ function PasswordModal({ error, deleting, onConfirm, onCancel }: {
     <AccessibleModal
       open={true}
       onClose={deleting ? () => {} : onCancel}
+      locked={deleting}
       labelledBy="verify-identity-title"
       variant="dialog"
       className="!max-w-sm"
@@ -491,7 +492,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-white/10 liquid-spring"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
             aria-label="Go back"
             title="Go back"
           >
@@ -551,7 +552,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => router.push('/login')}
-              className="shrink-0 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold text-xs shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 transition-all"
+              className="shrink-0 px-5 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110 transition-all"
             >
               Sign In
             </button>

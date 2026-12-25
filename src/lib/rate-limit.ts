@@ -46,7 +46,9 @@ export function checkRateLimit(
 }
 
 export function getClientIp(headers: Headers): string {
+  const realIp = headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp.slice(0, 64);
   const fwd = headers.get('x-forwarded-for');
   if (fwd) return fwd.split(',')[0].trim().slice(0, 64) || 'unknown';
-  return (headers.get('x-real-ip') || 'unknown').slice(0, 64);
+  return 'unknown';
 }

@@ -204,7 +204,7 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
           <button
             type="button"
             onClick={handleShare}
-            className="bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold text-xs sm:text-sm py-3 rounded-full shadow-xl hover:brightness-110 transition-all flex items-center justify-center gap-1.5"
+            className="bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold text-xs sm:text-sm py-3 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110 transition-all flex items-center justify-center gap-1.5"
           >
             <Share2 className="w-4 h-4" />
             {copied ? 'Copied!' : 'Share'}

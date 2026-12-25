@@ -74,10 +74,10 @@ export default function ProfilePage() {
       <div className="min-h-screen">
         <TopNav title="Profile" />
         <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 space-y-6">
-          <div className="h-44 rounded-[2rem] bg-white/5 animate-pulse" />
+          <div className="h-44 rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-36 rounded-[2rem] bg-white/5 animate-pulse" />
+              <div key={i} className="h-36 rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
             ))}
           </div>
         </div>
@@ -247,7 +247,7 @@ export default function ProfilePage() {
               </button>
               <Link
                 href="/diary"
-                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-white/15 liquid-spring"
+                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring"
               >
                 <span className="material-symbols-rounded text-[18px]" aria-hidden="true">book</span>
                 <span>Watch Diary</span>
@@ -255,7 +255,7 @@ export default function ProfilePage() {
               {user && (
                 <Link
                   href={`/user/${user.uid}`}
-                  className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-white/15 liquid-spring"
+                  className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring"
                 >
                   <span className="material-symbols-rounded text-[18px]">public</span>
                   <span>Public Profile</span>
@@ -263,7 +263,7 @@ export default function ProfilePage() {
               )}
               <Link
                 href="/settings"
-                className="md:hidden px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-white/15 liquid-spring"
+                className="md:hidden px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring"
               >
                 <span className="material-symbols-rounded text-[18px]" aria-hidden="true">settings</span>
                 <span>Settings</span>
@@ -277,7 +277,7 @@ export default function ProfilePage() {
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-white/10 liquid-spring"
+            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-[var(--bp-surface-hover)] liquid-spring"
           >
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
@@ -302,7 +302,7 @@ export default function ProfilePage() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08 }}
-            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-white/10 liquid-spring"
+            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-[var(--bp-surface-hover)] liquid-spring"
           >
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
@@ -326,7 +326,7 @@ export default function ProfilePage() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.16 }}
-            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-white/10 liquid-spring"
+            className="glass-tier-1 rounded-[2rem] p-6 flex flex-col justify-between gap-4 hover:bg-[var(--bp-surface-hover)] liquid-spring"
           >
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
@@ -375,7 +375,7 @@ export default function ProfilePage() {
                         {count} watched
                       </span>
                     </div>
-                    <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-[var(--bp-divider)] rounded-full overflow-hidden">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${percentage}%` }}
@@ -410,7 +410,7 @@ export default function ProfilePage() {
           </div>
 
           {customLists.length === 0 ? (
-            <div className="glass-tier-1 rounded-[2rem] p-10 text-center border border-dashed border-white/20">
+            <div className="glass-tier-1 rounded-[2rem] p-10 text-center border border-dashed border-[var(--bp-divider)]">
               <span className="material-symbols-rounded text-[40px] text-[var(--md-sys-color-on-surface-variant)] opacity-50 mb-3 block">
                 movie
               </span>
@@ -429,7 +429,7 @@ export default function ProfilePage() {
                   <motion.div
                     key={list.id}
                     whileHover={{ scale: 1.01 }}
-                    className="glass-tier-1 rounded-[2rem] p-5 hover:bg-white/10 transition-all relative overflow-hidden"
+                    className="glass-tier-1 rounded-[2rem] p-5 hover:bg-[var(--bp-surface-hover)] transition-all relative overflow-hidden"
                   >
                     <div className="relative z-10 flex flex-col h-full">
                       <div className="flex-1 mb-5">
@@ -451,7 +451,7 @@ export default function ProfilePage() {
                             type="button"
                             onClick={() => setManagingList(list)}
                             aria-label={`Edit ${list.name}`}
-                            className="p-2.5 glass-tier-2 hover:bg-white/15 text-[var(--md-sys-color-on-surface)] rounded-full transition-colors flex items-center justify-center"
+                            className="p-2.5 glass-tier-2 hover:bg-[var(--bp-surface-hover)] text-[var(--md-sys-color-on-surface)] rounded-full transition-colors flex items-center justify-center"
                             title="Manage List"
                           >
                             <Edit3 className="w-4 h-4" />

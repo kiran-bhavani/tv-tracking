@@ -21,7 +21,7 @@ function FeedItem({ comment, index }: { comment: any; index: number }) {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * 0.03, 0.25) }}
-      className="glass-tier-1 rounded-[2rem] p-5 hover:bg-white/10 liquid-spring"
+      className="glass-tier-1 rounded-[2rem] p-5 hover:bg-[var(--bp-surface-hover)] liquid-spring"
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -221,7 +221,7 @@ export default function CommunityPage() {
             loading ? (
               <div className="space-y-4">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-32 rounded-[2rem] bg-white/5 animate-pulse" />
+                  <div key={i} className="h-32 rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
                 ))}
               </div>
             ) : comments.length === 0 ? (
@@ -247,7 +247,7 @@ export default function CommunityPage() {
           ) : activitiesLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-16 rounded-[1.5rem] bg-white/5 animate-pulse" />
+                <div key={i} className="h-16 rounded-[1.5rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
               ))}
             </div>
           ) : activitiesError ? (
@@ -262,7 +262,7 @@ export default function CommunityPage() {
             activities.map((act) => (
               <div
                 key={act.id}
-                className="glass-tier-1 rounded-[1.5rem] flex items-center justify-between gap-4 p-4 hover:bg-white/10 transition-colors"
+                className="glass-tier-1 rounded-[1.5rem] flex items-center justify-between gap-4 p-4 hover:bg-[var(--bp-surface-hover)] transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 text-[var(--md-sys-color-primary-container)] flex items-center justify-center shrink-0">

@@ -182,7 +182,7 @@ export default function ReleaseCalendarPage() {
             return (
               <div
                 key={`${item.showId}_S${item.season}E${item.episode}`}
-                className={`glass-tier-1 rounded-[1.5rem] p-4 flex items-center justify-between gap-4 group hover:bg-white/10 liquid-spring ${
+                className={`glass-tier-1 rounded-[1.5rem] p-4 flex items-center justify-between gap-4 group hover:bg-[var(--bp-surface-hover)] liquid-spring ${
                   isToday ? 'border border-[var(--md-sys-color-primary-container)]/60 ring-1 ring-[var(--md-sys-color-primary-container)]/25' : ''
                 }`}
               >
@@ -190,7 +190,7 @@ export default function ReleaseCalendarPage() {
                   <Link
                     href={`/show/${item.showId}`}
                     data-focusable="true"
-                    className="w-24 sm:w-28 aspect-video relative rounded-[0.875rem] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-white/10"
+                    className="w-24 sm:w-28 aspect-video relative rounded-[0.875rem] overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--bp-divider)]"
                   >
                     <Image
                       src={thumb}
@@ -363,7 +363,7 @@ export default function ReleaseCalendarPage() {
               <button
                 type="button"
                 onClick={() => setMonthCursor((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
-                className="w-10 h-10 rounded-full glass-tier-2 hover:bg-white/15 flex items-center justify-center liquid-spring"
+                className="w-10 h-10 rounded-full glass-tier-2 hover:bg-[var(--bp-surface-hover)] flex items-center justify-center liquid-spring"
                 aria-label="Previous month"
               >
                 <span className="material-symbols-rounded text-[20px]">chevron_left</span>
@@ -374,7 +374,7 @@ export default function ReleaseCalendarPage() {
               <button
                 type="button"
                 onClick={() => setMonthCursor((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
-                className="w-10 h-10 rounded-full glass-tier-2 hover:bg-white/15 flex items-center justify-center liquid-spring"
+                className="w-10 h-10 rounded-full glass-tier-2 hover:bg-[var(--bp-surface-hover)] flex items-center justify-center liquid-spring"
                 aria-label="Next month"
               >
                 <span className="material-symbols-rounded text-[20px]">chevron_right</span>
@@ -414,7 +414,7 @@ export default function ReleaseCalendarPage() {
                           ? 'border-[var(--md-sys-color-primary-container)] bg-[var(--md-sys-color-primary-container)]/15'
                           : isToday
                             ? 'border-[var(--md-sys-color-primary)]/50 bg-[var(--md-sys-color-primary)]/10'
-                            : 'border-white/10 bg-white/5 hover:bg-white/10'
+                            : 'border-[var(--bp-divider)] bg-[var(--bp-surface-subtle)] hover:bg-[var(--bp-surface-hover)]'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
@@ -447,7 +447,7 @@ export default function ReleaseCalendarPage() {
             </div>
 
             {/* Selected Day Agenda */}
-            <div className="mt-5 pt-5 border-t border-white/10">
+            <div className="mt-5 pt-5 border-t border-[var(--bp-divider)]">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--md-sys-color-primary)] mb-3">
                 {new Date(`${selectedDayIso}T00:00:00`).toLocaleDateString(language || 'en-US', {
                   weekday: 'long',

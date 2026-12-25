@@ -32,7 +32,7 @@ export default function NextEpisodeCard({ nextEpisode }: NextEpisodeCardProps) {
   return (
     <div className="px-4 mt-6">
       <div className="glass-panel specular-card border-[var(--md-sys-color-primary)]/30 rounded-[22px] p-4 shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative overflow-hidden">
-        <div className="w-full sm:w-28 h-20 relative rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-white/10">
+        <div className="w-full sm:w-28 h-20 relative rounded-xl overflow-hidden bg-[var(--md-sys-color-surface-container-highest)] flex-shrink-0 border border-[var(--bp-divider)]">
           {nextEpisode.still_path ? (
             <Image src={stillUrl} alt={nextEpisode.name || 'Next episode'} fill sizes="(max-width: 640px) 100vw, 112px" className="object-cover" />
           ) : (

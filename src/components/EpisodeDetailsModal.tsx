@@ -364,7 +364,7 @@ export default function EpisodeDetailsModal({
                           <span
                             className={`material-symbols-rounded text-[24px] ${
                               isFull || isHalf
-                                ? 'text-[#F5B400] icon-filled'
+                                ? 'text-[var(--md-sys-color-primary-container)] icon-filled'
                                 : 'text-[var(--md-sys-color-on-surface-variant)]/35'
                             }`}
                           >
@@ -482,7 +482,7 @@ export default function EpisodeDetailsModal({
                     setActivePlaylist(null);
                     setShowTheater(true);
                   }}
-                  className="w-full flex items-center justify-center gap-2 bg-[#E50914] text-white font-bold py-3.5 px-4 rounded-[var(--radius-lg)] shadow-md shadow-red-500/10 hover:bg-red-600 active:scale-95 transition-all"
+                  className="w-full flex items-center justify-center gap-2 bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold py-3.5 px-4 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110 active:scale-95 transition-all"
                 >
                   <span className="material-symbols-rounded text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                     play_arrow

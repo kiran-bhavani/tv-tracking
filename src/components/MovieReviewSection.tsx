@@ -138,6 +138,7 @@ export default function MovieReviewSection({ movieId, movieTitle, movieData }: M
           <div className="text-center py-4 bg-[var(--md-sys-color-surface-container-highest)]/20 border border-dashed border-border/60 rounded-xl flex flex-col items-center gap-2">
             <p className="text-xs text-[var(--md-sys-color-on-surface-variant)] font-medium">Have you watched this movie? Log your rating and review.</p>
             <button
+              type="button"
               onClick={() => setIsModalOpen(true)}
               className="text-xs font-bold text-[var(--md-sys-color-on-surface)] bg-[var(--md-sys-color-surface-container-highest)] hover:bg-[var(--md-sys-color-surface-container-highest)]/80 px-4 py-2 rounded-xl transition-colors"
             >

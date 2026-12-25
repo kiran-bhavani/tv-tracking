@@ -71,8 +71,8 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
         <span>Catch Up</span>
       </button>
 
-      <AccessibleModal open={showConfirm} onClose={() => setShowConfirm(false)} labelledBy="catch-up-title">
-        <div className="w-[min(92vw,24rem)] glass-panel rounded-2xl p-6 shadow-2xl">
+      <AccessibleModal open={showConfirm} onClose={() => setShowConfirm(false)} unstyled labelledBy="catch-up-title">
+        <div className="w-[min(92vw,24rem)] glass-tier-2 rounded-[2rem] border border-[var(--bp-divider)] p-6 shadow-2xl">
           <div className="w-14 h-14 rounded-2xl bg-[var(--md-sys-color-primary)]/15 border border-[var(--md-sys-color-primary)]/30 flex items-center justify-center mb-4 mx-auto">
             <span className="material-symbols-rounded text-[28px] text-[var(--md-sys-color-primary)]">done_all</span>
           </div>
@@ -93,7 +93,7 @@ export default function MarkUpToDateButton({ showId, seasons }: { showId: number
             <button
               type="button"
               onClick={handleMarkUpToDate}
-              className="flex-1 py-3 bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white font-bold rounded-full text-sm hover:brightness-110 transition-all shadow-lg shadow-[#F43F5E]/25"
+              className="flex-1 py-3 bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] font-bold rounded-full text-sm hover:brightness-110 transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
             >
               Catch Up
             </button>

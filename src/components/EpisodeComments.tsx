@@ -302,7 +302,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
             <div className="absolute top-full left-0 w-full sm:w-[320px] mt-2 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-[var(--radius-xl)] shadow-sm p-3 z-50">
               <div className="flex justify-between items-center mb-2 pb-2 border-b border-[var(--md-sys-color-outline-variant)]/50">
                 <span className="text-[12px] font-bold text-[var(--md-sys-color-on-surface-variant)]">Quick Reactions</span>
-                <button onClick={() => setShowGifPicker(false)} className="text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]">
+                <button type="button" aria-label="Close GIF picker" onClick={() => setShowGifPicker(false)} className="text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]">
                   <span className="material-symbols-rounded text-[16px]">close</span>
                 </button>
               </div>

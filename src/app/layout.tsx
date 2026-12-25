@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://bingepulse.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://bingepulse.vercel.app'),
   title: {
     default: "BingePulse — Track Shows, Movies & Premieres",
     template: "%s | BingePulse",

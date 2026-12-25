@@ -92,7 +92,7 @@ export default function MiniScheduleBento() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-14 rounded-2xl bg-white/5 animate-pulse" />
+              <div key={i} className="h-14 rounded-2xl bg-[var(--bp-surface-subtle)] animate-pulse" />
             ))}
           </div>
         ) : items.length === 0 ? (

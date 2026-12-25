@@ -19,7 +19,7 @@ export default function PersonNotFound() {
         </p>
         <Link
           href="/discover"
-          className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#F43F5E] to-[#FB7185] text-white text-xs font-bold shadow-lg shadow-[#F43F5E]/25 hover:brightness-110 transition-all"
+          className="px-6 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] text-xs font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110 transition-all"
         >
           Back to Discover
         </Link>

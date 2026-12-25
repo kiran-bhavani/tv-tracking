@@ -338,13 +338,13 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                 }}
                 className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all flex items-center gap-2 shrink-0 ${
                   isSelected
-                    ? 'bg-[#E11D48] text-white border-[#E11D48] shadow-md shadow-[#E11D48]/25'
+                    ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] border-[var(--md-sys-color-primary-container)] shadow-sm'
                     : 'bg-[var(--bp-glass-pill)] text-[var(--md-sys-color-on-surface)] border-[var(--bp-glass-border)] hover:bg-[var(--bp-glass-pill-hover)]'
                 }`}
               >
                 <span>{season.name}</span>
                 <span className={`font-mono-tech text-[10px] px-1.5 py-0.5 rounded-full ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-[var(--bp-track-bg)] text-[var(--md-sys-color-on-surface-variant)]'
+                  isSelected ? 'bg-black/15 text-[var(--bp-on-amber)]' : 'bg-[var(--bp-track-bg)] text-[var(--md-sys-color-on-surface-variant)]'
                 }`}>
                   {seasonWatchedCount}/{season.episode_count}
                 </span>

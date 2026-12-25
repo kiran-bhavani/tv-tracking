@@ -248,7 +248,7 @@ export default function UpNextDeck({
                   data-focusable="true"
                   onClick={() => setHeroIndex((prev) => (prev - 1 + sortedUpNext.length) % sortedUpNext.length)}
                   aria-label="Previous Up Next show"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-white/10 transition-colors"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] transition-colors"
                 >
                   <span className="material-symbols-rounded text-[18px]">chevron_left</span>
                 </button>
@@ -260,7 +260,7 @@ export default function UpNextDeck({
                   data-focusable="true"
                   onClick={() => setHeroIndex((prev) => (prev + 1) % sortedUpNext.length)}
                   aria-label="Next Up Next show"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-white/10 transition-colors"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] transition-colors"
                 >
                   <span className="material-symbols-rounded text-[18px]">chevron_right</span>
                 </button>
@@ -274,7 +274,7 @@ export default function UpNextDeck({
           {heroItem.show.poster_path && (
             <Link
               href={`/show/${heroItem.show.id}`}
-              className="hidden sm:block w-28 aspect-[2/3] rounded-[1rem] overflow-hidden border border-white/15 shrink-0 shadow-xl"
+              className="hidden sm:block w-28 aspect-[2/3] rounded-[1rem] overflow-hidden border border-[var(--bp-divider)] shrink-0 shadow-xl"
             >
               <Image
                 src={getImageUrl(heroItem.show.poster_path, 'w342')}
@@ -313,7 +313,7 @@ export default function UpNextDeck({
                   {heroItem.watchedCount}/{heroItem.totalEps || '?'} ({heroPct}%)
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-[var(--bp-divider)] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[var(--md-sys-color-primary-container)] transition-all duration-500"
                   style={{ width: `${heroPct}%` }}
@@ -340,7 +340,7 @@ export default function UpNextDeck({
                   type="button"
                   data-focusable="true"
                   onClick={() => setActiveCut({ showId: heroItem.show.id, playlist: heroItem.primaryPlaylist! })}
-                  className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold flex items-center gap-1.5 hover:bg-white/15 liquid-spring"
+                  className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold flex items-center gap-1.5 hover:bg-[var(--bp-surface-hover)] liquid-spring"
                 >
                   <span className="material-symbols-rounded text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">
                     play_arrow
@@ -352,7 +352,7 @@ export default function UpNextDeck({
               <Link
                 href={`/show/${heroItem.show.id}`}
                 data-focusable="true"
-                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold hover:bg-white/15 liquid-spring"
+                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[14px] font-semibold hover:bg-[var(--bp-surface-hover)] liquid-spring"
               >
                 Details
               </Link>

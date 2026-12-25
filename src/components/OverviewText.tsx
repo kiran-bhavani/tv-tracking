@@ -72,7 +72,8 @@ export default function OverviewText({
       {needsGeneration ? (
         <div className="bg-[var(--md-sys-color-surface-container-highest)]/30 border border-border rounded-xl p-4 flex flex-col items-center text-center gap-3 mt-2">
           <p className="text-sm text-[var(--md-sys-color-on-surface-variant)]">No description available for this title.</p>
-          <button 
+          <button
+            type="button"
             onClick={handleGenerate}
             disabled={generating}
             className="bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-bold text-sm px-4 py-2 rounded-full flex items-center gap-2 hover:bg-[var(--md-sys-color-primary)]/90 transition-colors disabled:opacity-50"

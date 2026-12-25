@@ -61,8 +61,8 @@ export default function WatchTogetherModal({ targetUserUid, targetUserName, onCl
       : 0;
 
   return (
-    <AccessibleModal open={true} onClose={onClose} labelledBy="watch-together-title" className="w-[min(94vw,32rem)]">
-      <div className="w-full glass-panel rounded-2xl p-6 shadow-2xl relative flex flex-col gap-5 max-h-[85dvh] overflow-y-auto hide-scrollbar">
+    <AccessibleModal open={true} onClose={onClose} unstyled labelledBy="watch-together-title" className="w-[min(94vw,32rem)]">
+      <div className="w-full glass-tier-2 rounded-[2rem] border border-[var(--bp-divider)] p-6 shadow-2xl relative flex flex-col gap-5 max-h-[85dvh] overflow-y-auto hide-scrollbar">
         <button
           type="button"
           onClick={onClose}
