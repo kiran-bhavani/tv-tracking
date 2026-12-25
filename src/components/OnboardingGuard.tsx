@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 export default function OnboardingGuard({ children }: { children: React.ReactNode }) {
-  const { user, loading, onboardingComplete } = useAuth();
+  const { user, loading, onboardingComplete, profileError, retryProfileLoad } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isMounted, setIsMounted] = useState(false);
@@ -16,7 +16,7 @@ export default function OnboardingGuard({ children }: { children: React.ReactNod
   }, []);
 
   useEffect(() => {
-    if (loading || !isMounted) return;
+    if (loading || !isMounted || profileError) return;
 
     const isAuthRoute =
       pathname === '/login' ||
@@ -32,10 +32,25 @@ export default function OnboardingGuard({ children }: { children: React.ReactNod
     } else if (user && onboardingComplete && (isAuthRoute || isOnboardingRoute)) {
       router.replace('/');
     }
-  }, [user, loading, onboardingComplete, pathname, router, isMounted]);
+  }, [user, loading, onboardingComplete, profileError, pathname, router, isMounted]);
 
-  // Only pause visible route transition once auth has resolved and an authenticated user must onboard.
-  // Never block SSR/guest first paint with a full-screen spinner.
+  if (isMounted && !loading && user && profileError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--md-sys-color-background)] px-4">
+        <div className="max-w-sm glass-tier-1 rounded-[2rem] p-8 text-center flex flex-col items-center gap-3">
+          <p className="text-[14px] text-[var(--md-sys-color-on-surface)]">{profileError}</p>
+          <button
+            type="button"
+            onClick={retryProfileLoad}
+            className="mt-2 px-5 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--bp-on-amber)] text-[13px] font-bold"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (isMounted && !loading && user && !onboardingComplete && pathname !== '/onboarding') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--md-sys-color-background)]">

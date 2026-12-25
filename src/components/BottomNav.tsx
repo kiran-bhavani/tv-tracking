@@ -44,13 +44,7 @@ const AUTH_HIDDEN_ROUTES = new Set([
 function isActivePath(pathname: string, path: string) {
   if (path === '/') return pathname === '/';
   if (path === '/profile') {
-    return (
-      pathname.startsWith('/profile') ||
-      pathname.startsWith('/diary') ||
-      pathname.startsWith('/community') ||
-      pathname.startsWith('/settings') ||
-      pathname.startsWith('/notifications')
-    );
+    return pathname === '/profile' || pathname.startsWith('/profile/');
   }
   return pathname.startsWith(path);
 }
@@ -131,7 +125,7 @@ export default function BottomNav() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 inset-x-0 h-28 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/80 to-transparent z-40 md:hidden"
+        className="pointer-events-none fixed bottom-0 inset-x-0 h-16 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/70 to-transparent z-40 md:hidden"
       />
 
       <nav
@@ -245,6 +239,7 @@ export default function BottomNav() {
               key={item.name}
               href={item.path}
               onClick={() => triggerHaptic('light')}
+              data-focusable="true"
               aria-current={isActive ? 'page' : undefined}
               aria-label={item.name}
               className={`relative flex flex-1 min-w-0 flex-col items-center justify-center rounded-full px-1 py-1.5 min-h-11 liquid-spring ${

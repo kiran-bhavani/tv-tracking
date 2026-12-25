@@ -91,7 +91,7 @@ function toScheduleEntry(id: number, data: any, episode: any) {
 }
 
 export const getUpcomingEpisodes = async (showIds: number[]) => {
-  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0))).slice(0, 40);
+  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0)));
   const results: Array<{
     showId: number;
     showName: string;

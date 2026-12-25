@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import TopNav from '@/components/TopNav';
+import AccountNav from '@/components/AccountNav';
 import LogEntrySheet from '@/components/LogEntrySheet';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { useStore, findWatchlistItem, type WatchlistShow } from '@/store/useStore';
@@ -30,6 +31,7 @@ export default function DiaryPage() {
   const [mounted, setMounted] = useState(false);
   const [filter, setFilter] = useState<DiaryFilter>('all');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState('');
   const [selectedTitle, setSelectedTitle] = useState<WatchlistShow | null>(null);
   const [logSeason, setLogSeason] = useState(1);
   const [logEpisode, setLogEpisode] = useState(1);
@@ -220,6 +222,7 @@ export default function DiaryPage() {
       <TopNav title="Watch Diary" badge={mounted ? `${entries.length} Logs` : undefined} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
+        <AccountNav />
         {/* Page Header Row */}
         <section className="flex flex-wrap items-center justify-between gap-4">
           <div className="hidden md:flex items-center gap-4">
@@ -258,8 +261,18 @@ export default function DiaryPage() {
                 Cancel
               </button>
             </div>
+            <input
+              type="search"
+              value={pickerQuery}
+              onChange={(e) => setPickerQuery(e.target.value)}
+              placeholder="Search your library"
+              aria-label="Search your library"
+              className="w-full min-h-11 rounded-full bg-[var(--bp-input-bg)] border border-[var(--bp-divider)] px-4 text-[14px] text-[var(--md-sys-color-on-surface)]"
+            />
             <div className="flex overflow-x-auto gap-2.5 pb-1 no-scrollbar">
-              {watchlistItems.slice(0, 12).map((item) => (
+              {watchlistItems
+                .filter((item) => item.name.toLowerCase().includes(pickerQuery.trim().toLowerCase()))
+                .map((item) => (
                 <button
                   key={`${item.type}_${item.id}`}
                   type="button"
@@ -274,7 +287,7 @@ export default function DiaryPage() {
                   </span>
                   <span className="max-w-[160px] truncate">{item.name}</span>
                 </button>
-              ))}
+                ))}
             </div>
           </section>
         )}
@@ -368,6 +381,14 @@ export default function DiaryPage() {
             <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] max-w-sm">
               Episodes and movies you mark watched, rate, or review will appear here in chronological order.
             </p>
+            <div className="flex flex-wrap justify-center gap-2 mt-1">
+              <Link href="/" className="min-h-11 px-5 py-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[13px] font-bold">
+                Go to Shows
+              </Link>
+              <Link href="/discover" className="min-h-11 px-5 py-2.5 rounded-full glass-tier-1 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)]">
+                Discover
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

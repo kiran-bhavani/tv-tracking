@@ -11,10 +11,18 @@ export function getHiddenCommentIds(): string[] {
   }
 }
 
+export function applyHiddenCommentIds(ids: string[]) {
+  if (typeof window === 'undefined') return;
+  const next = Array.from(new Set([...(ids || []).filter((id) => typeof id === 'string'), ...getHiddenCommentIds()])).slice(-500);
+  localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
+  window.dispatchEvent(new CustomEvent('bp:comments-hidden'));
+}
+
 export function hideCommentLocally(commentId: string) {
   const next = Array.from(new Set([...getHiddenCommentIds(), commentId])).slice(-500);
   localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
   window.dispatchEvent(new CustomEvent('bp:comments-hidden'));
+  window.dispatchEvent(new CustomEvent('bp:hidden-comments-changed', { detail: next }));
 }
 
 export function isCommentHidden(commentId: string, hiddenIds: string[] = getHiddenCommentIds()) {

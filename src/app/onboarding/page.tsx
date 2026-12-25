@@ -260,7 +260,7 @@ export default function OnboardingPage() {
         </div>
       </div>
 
-      <div className="relative z-10 flex-1 max-w-2xl mx-auto w-full px-6 pb-36">
+      <div className="relative z-10 flex-1 max-w-2xl mx-auto w-full px-6 pb-[calc(11rem+env(safe-area-inset-bottom,0px))]">
         <AnimatePresence custom={direction} mode="wait">
           {step === 1 && (
             <motion.div
@@ -327,6 +327,7 @@ export default function OnboardingPage() {
                     maxLength={120}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
                     className="w-full bg-[var(--md-sys-color-surface-container)] border border-border rounded-xl px-4 py-3 text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)] focus:outline-none focus:border-[var(--md-sys-color-primary)] transition-colors text-sm font-medium"
                     placeholder="E.g. Alex Chen"
                     autoComplete="name"
@@ -530,7 +531,7 @@ export default function OnboardingPage() {
         </AnimatePresence>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-20 px-6 pb-8 pt-4 bg-gradient-to-t from-background via-background/95 to-transparent">
+      <div className="fixed bottom-0 left-0 right-0 z-20 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 bg-gradient-to-t from-background via-background/95 to-transparent">
         <div className="max-w-2xl mx-auto">
           {saveError && (
             <p className="text-center text-xs text-red-400 mb-2 font-medium">{saveError}</p>

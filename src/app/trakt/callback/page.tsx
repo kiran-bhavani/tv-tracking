@@ -15,12 +15,18 @@ export default function TraktCallbackPage() {
     if (loading) return;
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
+    const state = params.get('state') || '';
+    const expectedState = sessionStorage.getItem('bp-trakt-oauth-state') || '';
     if (!user) {
       setMessage('Sign in to finish connecting Trakt.');
       return;
     }
     if (!code) {
       setMessage('Trakt did not return an authorization code.');
+      return;
+    }
+    if (!state || state !== expectedState) {
+      setMessage('Trakt sign-in could not be verified. Start the connection again from Settings.');
       return;
     }
 
@@ -34,24 +40,25 @@ export default function TraktCallbackPage() {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${idToken}`,
           },
-          body: JSON.stringify({ code, redirectUri }),
+          body: JSON.stringify({ code, redirectUri, state, expectedState }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not connect Trakt');
+        sessionStorage.removeItem('bp-trakt-oauth-state');
         await setDoc(
           doc(db, 'users', user.uid),
           {
-            traktAccessToken: data.accessToken,
-            traktRefreshToken: data.refreshToken,
+            traktAccessToken: '',
+            traktRefreshToken: '',
+            traktTokenExpiresAt: 0,
             traktUsername: data.username,
-            traktTokenExpiresAt: data.expiresAt,
             updatedAt: new Date().toISOString(),
           },
           { merge: true }
         );
         router.replace('/settings?trakt=connected');
-      } catch (err: any) {
-        setMessage(err?.message || 'Could not connect Trakt.');
+      } catch (err: unknown) {
+        setMessage(err instanceof Error ? err.message : 'Could not connect Trakt.');
       }
     })();
   }, [user, loading, router]);

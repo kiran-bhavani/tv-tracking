@@ -12,6 +12,7 @@ import UpNextDeck from '@/components/UpNextDeck';
 import MiniScheduleBento from '@/components/MiniScheduleBento';
 import FilterSortSheet from '@/components/FilterSortSheet';
 import SwipeableActionCard from '@/components/ui/SwipeableActionCard';
+import LibraryOverflowMenu from '@/components/LibraryOverflowMenu';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { triggerHaptic } from '@/lib/haptics';
 import { logActivity } from '@/lib/activity';
@@ -290,11 +291,11 @@ export default function WatchlistPage() {
                           key={show.id}
                           className="group glass-tier-1 rounded-[1.5rem] p-2.5 flex flex-col gap-2.5 hover:bg-[var(--bp-surface-hover)] liquid-spring"
                         >
-                          <div className="aspect-[2/3] relative w-full rounded-[1rem] bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden">
+                          <div className="aspect-[2/3] relative w-full rounded-[1rem] bg-[var(--md-sys-color-surface-container-highest)] overflow-visible">
                             <Link
                               href={`/show/${show.id}`}
                               data-focusable="true"
-                              className="block relative w-full h-full"
+                              className="block relative w-full h-full overflow-hidden rounded-[1rem]"
                             >
                               <Image
                                 src={getImageUrl(show.poster_path, 'w342')}
@@ -305,15 +306,46 @@ export default function WatchlistPage() {
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                             </Link>
-                            <button
-                              type="button"
-                              data-focusable="true"
-                              onClick={() => handleQuickWatchNext(show)}
-                              aria-label={`Mark ${show.name} S${String(next.season).padStart(2, '0')}E${String(next.episode).padStart(2, '0')} watched`}
-                              className="absolute top-2 right-2 z-10 w-11 h-11 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all"
-                            >
-                              <span className="material-symbols-rounded text-[18px]">add</span>
-                            </button>
+                            <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
+                              <LibraryOverflowMenu
+                                label={`Actions for ${show.name}`}
+                                actions={[
+                                  {
+                                    label: 'Hold',
+                                    icon: 'pause_circle',
+                                    tone: 'warning',
+                                    onClick: () => {
+                                      setLibraryStatus(show.id, 'tv', 'on_hold');
+                                      showAppToast(`${show.name} moved to On Hold`, 'info');
+                                    },
+                                  },
+                                  {
+                                    label: 'Drop',
+                                    icon: 'block',
+                                    tone: 'danger',
+                                    onClick: () => {
+                                      setLibraryStatus(show.id, 'tv', 'dropped');
+                                      showAppToast(`${show.name} moved to Dropped`, 'info');
+                                    },
+                                  },
+                                  {
+                                    label: 'Remove',
+                                    icon: 'delete',
+                                    tone: 'danger',
+                                    onClick: () => removeFromWatchlist(show.id, 'tv'),
+                                  },
+                                ]}
+                              />
+                              <button
+                                type="button"
+                                data-focusable="true"
+                                onClick={() => handleQuickWatchNext(show)}
+                                aria-label={`Mark ${show.name} S${String(next.season).padStart(2, '0')}E${String(next.episode).padStart(2, '0')} watched`}
+                                className="w-11 h-11 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all"
+                              >
+                                <span className="material-symbols-rounded text-[18px]" aria-hidden="true">add</span>
+                              </button>
+                            </div>
                             <div className="absolute bottom-2.5 left-2.5 z-10 pointer-events-none">
                               <span className="font-mono-tech text-[11px] font-bold text-white bg-black/65 backdrop-blur-md px-2 py-0.5 rounded-full">
                                 S{String(next.season).padStart(2, '0')}E{String(next.episode).padStart(2, '0')}
@@ -427,18 +459,49 @@ export default function WatchlistPage() {
                                     </p>
                                   </Link>
 
-                                  <button
-                                    type="button"
-                                    data-focusable="true"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      handleQuickWatchNext(show);
-                                    }}
-                                    aria-label={`Log next episode of ${show.name}`}
-                                    className="w-11 h-11 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)] liquid-spring shrink-0"
-                                  >
-                                    <span className="material-symbols-rounded text-[18px]">add</span>
-                                  </button>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <LibraryOverflowMenu
+                                      label={`Actions for ${show.name}`}
+                                      actions={[
+                                        {
+                                          label: 'Hold',
+                                          icon: 'pause_circle',
+                                          tone: 'warning',
+                                          onClick: () => {
+                                            setLibraryStatus(show.id, 'tv', 'on_hold');
+                                            showAppToast(`${show.name} moved to On Hold`, 'info');
+                                          },
+                                        },
+                                        {
+                                          label: 'Drop',
+                                          icon: 'block',
+                                          tone: 'danger',
+                                          onClick: () => {
+                                            setLibraryStatus(show.id, 'tv', 'dropped');
+                                            showAppToast(`${show.name} moved to Dropped`, 'info');
+                                          },
+                                        },
+                                        {
+                                          label: 'Remove',
+                                          icon: 'delete',
+                                          tone: 'danger',
+                                          onClick: () => removeFromWatchlist(show.id, 'tv'),
+                                        },
+                                      ]}
+                                    />
+                                    <button
+                                      type="button"
+                                      data-focusable="true"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        handleQuickWatchNext(show);
+                                      }}
+                                      aria-label={`Log next episode of ${show.name}`}
+                                      className="w-11 h-11 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)] liquid-spring shrink-0"
+                                    >
+                                      <span className="material-symbols-rounded text-[18px]" aria-hidden="true">add</span>
+                                    </button>
+                                  </div>
                                 </div>
 
                                 <div className="w-full h-1.5 rounded-full bg-[var(--bp-divider)] overflow-hidden">

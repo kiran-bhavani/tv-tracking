@@ -2,6 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyFirebaseIdToken } from '@/lib/firebase-server-auth';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
+function allowedRedirect(redirectUri: string, request: NextRequest) {
+  const origin = request.nextUrl.origin;
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://bingepulse.vercel.app';
+  const allowed = new Set([
+    `${origin}/trakt/callback`,
+    `${site.replace(/\/$/, '')}/trakt/callback`,
+    'https://bingepulse.vercel.app/trakt/callback',
+    'http://localhost:3000/trakt/callback',
+  ]);
+  return allowed.has(redirectUri);
+}
+
 export async function POST(request: NextRequest) {
   const rl = checkRateLimit(`trakt-exchange:${getClientIp(request.headers)}`, 10, 60_000);
   if (!rl.allowed) {
@@ -24,8 +36,13 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   const code = typeof body.code === 'string' ? body.code.trim() : '';
   const redirectUri = typeof body.redirectUri === 'string' ? body.redirectUri.trim() : '';
-  if (!code || code.length > 512 || !redirectUri.startsWith('http')) {
+  const state = typeof body.state === 'string' ? body.state.trim() : '';
+  const expectedState = typeof body.expectedState === 'string' ? body.expectedState.trim() : '';
+  if (!code || code.length > 512 || !allowedRedirect(redirectUri, request)) {
     return NextResponse.json({ error: 'Invalid OAuth payload' }, { status: 400 });
+  }
+  if (!state || state.length < 16 || state !== expectedState) {
+    return NextResponse.json({ error: 'Invalid OAuth state' }, { status: 400 });
   }
 
   try {
@@ -55,9 +72,6 @@ export async function POST(request: NextRequest) {
     });
     const me = meRes.ok ? await meRes.json() : {};
     return NextResponse.json({
-      accessToken: String(tokens.access_token || '').slice(0, 2048),
-      refreshToken: String(tokens.refresh_token || '').slice(0, 2048),
-      expiresAt: Date.now() + Number(tokens.expires_in || 0) * 1000,
       username: String(me.username || me.name || '').slice(0, 120),
     });
   } catch {

@@ -97,7 +97,13 @@
   --bp-input-bg: light-dark(rgb(18 19 24 / 0.05), rgb(0 0 0 / 0.30));
   --bp-divider: light-dark(rgb(18 19 24 / 0.10), rgb(255 255 255 / 0.10));
   --bp-on-amber: #2B1700;
+  --bp-accent-fg: light-dark(#8A4B00, #FFC688);
   --bp-header-scrim: light-dark(rgb(246 247 250 / 0.88), rgb(18 19 24 / 0.72));
+  --bp-hero-scrim: light-dark(rgb(12 13 18 / 0.78), rgb(13 14 19 / 0.92));
+  --bp-hero-scrim-mid: light-dark(rgb(12 13 18 / 0.42), rgb(13 14 19 / 0.72));
+  --bp-hero-scrim-soft: light-dark(rgb(12 13 18 / 0.16), rgb(13 14 19 / 0.28));
+  --bp-hero-fg: light-dark(#F7F8FB, var(--md-sys-color-on-surface));
+  --bp-hero-muted: light-dark(rgb(247 248 251 / 0.82), var(--md-sys-color-on-surface-variant));
 
   --md-sys-color-primary: light-dark(#C27200, #FFC688);
   --md-sys-color-on-primary: light-dark(#FFFFFF, #482900);
@@ -184,7 +190,58 @@ select {
 }
 
 .pb-nav {
-  padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.focus\:not-sr-only:focus {
+  position: absolute;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+.text-\[var\(--md-sys-color-primary-container\)\] {
+  color: var(--bp-accent-fg);
+}
+
+.bp-hero-scrim-y {
+  background: linear-gradient(to top, var(--bp-hero-scrim), var(--bp-hero-scrim-mid), var(--bp-hero-scrim-soft));
+}
+.bp-hero-scrim-x {
+  background: linear-gradient(to right, var(--bp-hero-scrim), var(--bp-hero-scrim-mid), transparent);
+}
+.bp-hero-copy,
+.bp-hero-copy h1,
+.bp-hero-copy h2,
+.bp-hero-copy h3,
+.bp-hero-copy p {
+  color: var(--bp-hero-fg);
+}
+.bp-hero-copy .text-\[var\(--md-sys-color-on-surface-variant\)\] {
+  color: var(--bp-hero-muted);
+}
+.bp-hero-copy .text-\[var\(--md-sys-color-primary-container\)\],
+.bp-hero-copy .text-\[var\(--md-sys-color-primary\)\] {
+  color: #FFC688;
 }
 
 @media (min-width: 768px) {

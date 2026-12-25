@@ -123,9 +123,9 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
 
         tx.set(reactionRef, { counts: nextCounts, updatedAt: nowIso });
         if (voteSnap.exists()) {
-          tx.update(userVoteRef, { emotion: emotionId, updatedAt: nowIso });
+          tx.update(userVoteRef, { emotion: emotionId, userId: user.uid, updatedAt: nowIso });
         } else {
-          tx.set(userVoteRef, { emotion: emotionId, createdAt: nowIso, updatedAt: nowIso });
+          tx.set(userVoteRef, { emotion: emotionId, userId: user.uid, createdAt: nowIso, updatedAt: nowIso });
         }
         nextReaction = emotionId;
       });
@@ -166,9 +166,9 @@ export default function EpisodeReactions({ showId, seasonNumber, episodeNumber, 
 
         tx.set(charRef, { votes: nextVotes, updatedAt: nowIso });
         if (voteSnap.exists()) {
-          tx.update(userVoteRef, { personId, updatedAt: nowIso });
+          tx.update(userVoteRef, { personId, userId: user.uid, updatedAt: nowIso });
         } else {
-          tx.set(userVoteRef, { personId, createdAt: nowIso, updatedAt: nowIso });
+          tx.set(userVoteRef, { personId, userId: user.uid, createdAt: nowIso, updatedAt: nowIso });
         }
         committedPersonId = personId;
       });

@@ -11,6 +11,7 @@ import ToastProvider from "@/components/ui/ToastProvider";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import TVFocusProvider from "@/components/TVFocusProvider";
 import SyncStatusBanner from "@/components/SyncStatusBanner";
+import IconA11y from "@/components/IconA11y";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: '--font-inter' });
@@ -32,8 +33,8 @@ export const metadata: Metadata = {
     default: "BingePulse — Track Shows, Movies & Premieres",
     template: "%s | BingePulse",
   },
-  description: "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
-  keywords: ["tv tracker", "tv show tracker", "movie tracker", "watchlist", "episode tracker", "premiere alerts", "bingepulse"],
+  description: "Your smart TV & movie companion. Track episodes, get in-app airing reminders, and share watchlists across mobile, desktop, and TV.",
+  keywords: ["tv tracker", "tv show tracker", "movie tracker", "watchlist", "episode tracker", "airing reminders", "bingepulse"],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -44,14 +45,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     title: "BingePulse — Track Every Episode. Never Miss a Premiere.",
-    description: "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
+    description: "Your smart TV & movie companion. Track episodes, get in-app airing reminders, and share watchlists across mobile, desktop, and TV.",
     siteName: "BingePulse",
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'BingePulse — Track Every Episode. Never Miss a Premiere.' }],
   },
   twitter: {
     card: "summary_large_image",
     title: "BingePulse — Track Every Episode. Never Miss a Premiere.",
-    description: "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
+    description: "Your smart TV & movie companion. Track episodes, get in-app airing reminders, and share watchlists across mobile, desktop, and TV.",
     images: ['/og-image.png'],
   },
 };
@@ -80,7 +81,7 @@ export default function RootLayout({
         {/* Subset keeps icon payload small; display=swap avoids invisible-icon FOIT */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,auto_awesome,block,bolt,book,bookmark_add,bookmark_added,bookmark_remove,calendar_add_on,calendar_month,casino,chat,check,check_circle,chevron_left,chevron_right,close,content_copy,contrast,delete,done_all,download,edit,emoji_events,error,event_available,expand_less,expand_more,explore,filter_list,gif_box,grid_view,group,history,history_edu,info,install_mobile,key,local_fire_department,menu_book,movie,notifications,notifications_active,open_in_new,palette,pause_circle,person,person_off,pie_chart,play_arrow,playlist_add,playlist_remove,privacy_tip,progress_activity,public,replay,schedule,search,search_off,send,settings,share,skip_next,smart_display,sort,speed,star,sticky_note_2,sync,table_chart,task_alt,trending_up,tune,tv,unfold_more,upload,verified,view_agenda,visibility,visibility_off,workspace_premium&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,auto_awesome,block,bolt,book,bookmark_add,bookmark_added,bookmark_remove,calendar_add_on,calendar_month,casino,chat,check,check_circle,chevron_left,chevron_right,close,content_copy,contrast,delete,done_all,download,edit,emoji_events,error,event_available,expand_less,expand_more,explore,filter_list,gif_box,grid_view,group,history,history_edu,info,install_mobile,key,local_fire_department,logout,menu_book,more_vert,movie,notifications,notifications_active,open_in_new,palette,pause_circle,person,person_off,pie_chart,play_arrow,playlist_add,playlist_remove,privacy_tip,progress_activity,public,replay,schedule,search,search_off,send,settings,share,skip_next,smart_display,sort,speed,star,star_half,sticky_note_2,sync,table_chart,task_alt,trending_up,tune,tv,unfold_more,upload,verified,view_agenda,visibility,visibility_off,workspace_premium&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -89,11 +90,15 @@ export default function RootLayout({
         <div aria-hidden="true" className="fixed inset-0 pointer-events-none ambient-bloom-amber z-0" />
         <AuthProvider>
           <GeoProvider>
+            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[90] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--md-sys-color-primary-container)] focus:text-[var(--md-sys-color-on-primary-fixed)]">
+              Skip to content
+            </a>
+            <IconA11y />
             <OfflineBanner />
             <SyncStatusBanner />
             <OnboardingGuard>
               <TVFocusProvider>
-                <main className="relative z-10 flex-1 min-w-0">
+                <main id="main" className="relative z-10 flex-1 min-w-0">
                   {children}
                 </main>
                 <BottomNav />

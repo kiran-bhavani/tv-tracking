@@ -194,12 +194,12 @@ export default function UpNextDeck({
   return (
     <section className={embedded ? 'relative w-full h-full' : 'relative w-full max-w-7xl mx-auto px-4 pt-4'}>
       {/* Liquid Glass Up Next Hero Card */}
-      <div className={`relative overflow-hidden min-h-[340px] flex flex-col justify-between rounded-[2rem] glass-tier-1 p-5 sm:p-6 ${embedded ? 'h-full' : ''}`}>
+      <div className={`bp-hero relative overflow-hidden min-h-[340px] flex flex-col justify-between rounded-[2rem] glass-tier-1 p-5 sm:p-6 ${embedded ? 'h-full' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={`${heroItem.show.id}-${stageImage || 'none'}`}
             initial={{ opacity: 0.25, scale: 1.03 }}
-            animate={{ opacity: 0.28, scale: 1 }}
+            animate={{ opacity: 0.72, scale: 1 }}
             exit={{ opacity: 0.15 }}
             transition={{ duration: 0.45 }}
             className="absolute inset-0 pointer-events-none"
@@ -216,11 +216,11 @@ export default function UpNextDeck({
         </AnimatePresence>
 
         {/* Gradient Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/75 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)]/90 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bp-hero-scrim-x pointer-events-none" />
+        <div className="absolute inset-0 bp-hero-scrim-y pointer-events-none" />
 
         {/* Top Badges & Cycler */}
-        <div className="relative z-10 flex items-center justify-between gap-3">
+        <div className="bp-hero-copy relative z-10 flex items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary-container)] text-[11px] font-bold uppercase tracking-wider">
               Up Next
@@ -270,7 +270,7 @@ export default function UpNextDeck({
         </div>
 
         {/* Bottom Poster + Details + Progress + CTAs */}
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-end gap-5 mt-6">
+        <div className="bp-hero-copy relative z-10 flex flex-col sm:flex-row items-start sm:items-end gap-5 mt-6">
           {heroItem.show.poster_path && (
             <Link
               href={`/show/${heroItem.show.id}`}

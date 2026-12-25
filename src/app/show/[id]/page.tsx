@@ -2,6 +2,7 @@ import Image from 'next/image';
 import DynamicThemeProvider from '@/components/DynamicThemeProvider';
 import Link from 'next/link';
 import BackButton from '@/components/BackButton';
+import DetailNavActions from '@/components/DetailNavActions';
 import { notFound } from 'next/navigation';
 import { getShowDetails } from '@/lib/tmdb';
 import { getImageUrl, formatBingeTime, extractTvRating } from '@/lib/utils';
@@ -26,6 +27,7 @@ import { fetchOmdbDetails } from '@/lib/omdb';
 import { fetchTraktDetails } from '@/lib/trakt';
 import { fetchTvmazeShow } from '@/lib/tvmaze';
 import type { Metadata } from 'next';
+import CatalogLoadError from '@/components/CatalogLoadError';
 
 export const revalidate = 86400;
 
@@ -61,8 +63,9 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
   try {
     show = await getShowDetails(id);
     if (!show || !show.id) notFound();
-  } catch {
-    notFound();
+  } catch (err) {
+    if (String(err).includes('404')) notFound();
+    return <CatalogLoadError title="Could not load this show" />;
   }
 
   const backdropUrl = getImageUrl(show.backdrop_path, 'w780');
@@ -110,7 +113,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
       <div className="min-h-screen pb-nav">
         <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
           {/* Liquid Glass Backdrop Hero */}
-          <section className="relative rounded-[2rem] glass-tier-1">
+          <section className="bp-hero relative rounded-[2rem] glass-tier-1">
             <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
               <Image
                 src={backdropUrl}
@@ -121,11 +124,12 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                 priority
               />
               <div className="absolute inset-0 cinema-grain pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)] via-[var(--md-sys-color-surface-container-lowest)]/80 to-[var(--md-sys-color-surface-container-lowest)]/30" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/60 to-transparent" />
+              <div className="absolute inset-0 bp-hero-scrim-y" />
+              <div className="absolute inset-0 bp-hero-scrim-x" />
             </div>
 
             <BackButton />
+            <DetailNavActions />
 
             <div className="relative z-10 p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col lg:flex-row gap-6 lg:gap-8 items-start lg:items-end">
               {/* Show Poster */}
@@ -141,7 +145,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
               </div>
 
               {/* Hero Metadata & Actions */}
-              <div className="flex-1 flex flex-col gap-3.5 min-w-0 w-full">
+              <div className="bp-hero-copy flex-1 flex flex-col gap-3.5 min-w-0 w-full">
                 {/* Status & Rating Pills */}
                 <div className="flex flex-wrap items-center gap-2">
                   {primaryNetwork && (

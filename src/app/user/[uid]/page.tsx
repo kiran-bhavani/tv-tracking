@@ -121,7 +121,7 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
 
   const watchlistPublic = Boolean(userData.watchlistPublic);
   const watchlist = watchlistPublic || isOwnProfile ? (Object.values(userData.watchlist || {}) as any[]) : [];
-  const movieReviews = Object.entries(userData.movieReviews || {}) as [string, any][];
+  const movieReviews: [string, any][] = [];
 
   return (
     <div className="min-h-screen pb-nav">
@@ -170,7 +170,7 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
                 {following ? 'Following' : 'Follow'}
               </button>
             )}
-            {!isOwnProfile && (
+            {!isOwnProfile && user && watchlistPublic && (
               <button
                 type="button"
                 onClick={() => setShowWatchTogether(true)}
@@ -193,7 +193,7 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
 
         <section className="flex flex-col gap-4">
           <h2 className="font-bold text-[var(--md-sys-color-on-surface)] text-[20px] flex items-center gap-2">
-            <Tv className="w-5 h-5 text-[var(--md-sys-color-primary)]" /> Public Watchlist ({watchlist.length})
+            <Tv className="w-5 h-5 text-[var(--md-sys-color-primary)]" /> {watchlistPublic || isOwnProfile ? 'Watchlist' : 'Private Watchlist'} ({watchlist.length})
           </h2>
 
           {!watchlistPublic && !isOwnProfile ? (

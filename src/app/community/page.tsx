@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, limit, onSnapshot, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import TopNav from '@/components/TopNav';
+import AccountNav from '@/components/AccountNav';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -127,6 +128,8 @@ export default function CommunityPage() {
   const [loading, setLoading] = useState(true);
   const [activitiesLoading, setActivitiesLoading] = useState(true);
   const [activitiesError, setActivitiesError] = useState(false);
+  const [commentsError, setCommentsError] = useState(false);
+  const [commentsReload, setCommentsReload] = useState(0);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -165,6 +168,8 @@ export default function CommunityPage() {
   }, [user]);
 
   useEffect(() => {
+    setCommentsError(false);
+    setLoading(true);
     const q = query(collection(db, 'comments'), orderBy('timestamp', 'desc'), limit(50));
     const unsubscribe = onSnapshot(
       q,
@@ -173,6 +178,7 @@ export default function CommunityPage() {
         const next: any[] = [];
         for (const docSnap of snapshot.docs) {
           const data: any = { id: docSnap.id, isNative: true, ...docSnap.data() };
+          if (data.hidden) continue;
           const key = `${data.userId || ''}|${data.showId}|${data.seasonNumber || 0}|${data.episodeNumber || 0}|${data.text || ''}|${data.mediaUrl || ''}`;
           if (seen.has(key)) continue;
           seen.add(key);
@@ -181,10 +187,13 @@ export default function CommunityPage() {
         setComments(next);
         setLoading(false);
       },
-      () => setLoading(false)
+      () => {
+        setCommentsError(true);
+        setLoading(false);
+      }
     );
     return () => unsubscribe();
-  }, []);
+  }, [commentsReload]);
 
   useEffect(() => {
     if (!user) {
@@ -194,6 +203,47 @@ export default function CommunityPage() {
     }
     setActivitiesLoading(true);
     setActivitiesError(false);
+    if (tab === 'friends') {
+      let cancelled = false;
+      (async () => {
+        try {
+          const ids = followingIds.slice(0, 30);
+          if (ids.length === 0) {
+            if (!cancelled) {
+              setActivities([]);
+              setActivitiesLoading(false);
+            }
+            return;
+          }
+          const chunks: string[][] = [];
+          for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+          const snaps = await Promise.all(
+            chunks.map((chunk) =>
+              getDocs(query(collection(db, 'activityFeed'), where('userId', 'in', chunk), orderBy('timestamp', 'desc'), limit(50)))
+            )
+          );
+          const next = snaps
+            .flatMap((snap) => snap.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() })))
+            .toSorted((a: any, b: any) => {
+              const aTime = a.timestamp?.toMillis?.() || 0;
+              const bTime = b.timestamp?.toMillis?.() || 0;
+              return bTime - aTime;
+            });
+          if (!cancelled) {
+            setActivities(next);
+            setActivitiesLoading(false);
+          }
+        } catch {
+          if (!cancelled) {
+            setActivitiesError(true);
+            setActivitiesLoading(false);
+          }
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
     const q = query(collection(db, 'activityFeed'), orderBy('timestamp', 'desc'), limit(50));
     const unsubscribe = onSnapshot(
       q,
@@ -207,13 +257,14 @@ export default function CommunityPage() {
       }
     );
     return () => unsubscribe();
-  }, [user]);
+  }, [user, tab, followingIds]);
 
   return (
     <div className="min-h-screen pb-nav">
       <TopNav title="Community" />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
+        <AccountNav />
         {/* Page Header + Filter Pills */}
         <section className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -280,6 +331,17 @@ export default function CommunityPage() {
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="h-32 rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
                 ))}
+              </div>
+            ) : commentsError ? (
+              <div className="glass-tier-1 rounded-[2rem] p-10 text-center flex flex-col items-center gap-3">
+                <p className="text-sm text-[var(--md-sys-color-error)]">Could not load community reviews.</p>
+                <button
+                  type="button"
+                  onClick={() => setCommentsReload((n) => n + 1)}
+                  className="min-h-11 px-5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-xs font-bold"
+                >
+                  Retry
+                </button>
               </div>
             ) : comments.length === 0 ? (
               <div className="glass-tier-1 rounded-[2rem] p-12 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">

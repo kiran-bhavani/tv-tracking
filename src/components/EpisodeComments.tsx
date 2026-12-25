@@ -99,6 +99,8 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
   const [showGifPicker, setShowGifPicker] = useState(false);
   const [selectedGif, setSelectedGif] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [cooldown, setCooldown] = useState(false);
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
 
@@ -113,6 +115,8 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
     let isCancelled = false;
     let firestoreComments: any[] = [];
     let socialComments: any[] = [];
+    setLoadError(false);
+    setLoading(true);
 
     function combineComments() {
       if (isCancelled) return;
@@ -194,14 +198,17 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
       combineComments();
     }, (error) => {
       console.error("Error fetching comments", error);
-      if (!isCancelled) setLoading(false);
+      if (!isCancelled) {
+        setLoadError(true);
+        setLoading(false);
+      }
     });
 
     return () => {
       isCancelled = true;
       unsubscribe();
     };
-  }, [showId, seasonNumber, episodeNumber, showTitle, isAnime]);
+  }, [showId, seasonNumber, episodeNumber, showTitle, isAnime, reloadNonce]);
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -346,10 +353,17 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
       <div className="space-y-4">
         {loading ? (
           <p className="text-center text-[var(--md-sys-color-on-surface-variant)] text-[14px] py-4">Loading comments...</p>
-        ) : comments.length === 0 ? (
+        ) : loadError ? (
+          <div className="text-center py-4 flex flex-col items-center gap-2">
+            <p className="text-[13px] text-[var(--md-sys-color-error)]">Could not load comments.</p>
+            <button type="button" onClick={() => setReloadNonce((n) => n + 1)} className="min-h-11 px-4 rounded-full glass-tier-1 text-[13px] font-semibold">
+              Retry
+            </button>
+          </div>
+        ) : comments.filter((comment) => !comment.hidden && !isCommentHidden(comment.id, hiddenIds)).length === 0 ? (
           <p className="text-center text-[var(--md-sys-color-on-surface-variant)] text-[14px] py-4 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-xl)]">Be the first to comment!</p>
         ) : (
-          comments.filter((comment) => !isCommentHidden(comment.id, hiddenIds)).map(comment => (
+          comments.filter((comment) => !comment.hidden && !isCommentHidden(comment.id, hiddenIds)).map(comment => (
             <CommentItem key={comment.id} comment={comment} onHidden={(id) => setHiddenIds((prev) => [...prev, id])} />
           ))
         )}

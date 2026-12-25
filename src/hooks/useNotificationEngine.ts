@@ -10,7 +10,20 @@ export function useNotificationEngine() {
     if (hasRun.current || typeof window === 'undefined') return;
     hasRun.current = true;
 
-    const timerId = window.setTimeout(async () => {
+    let cancelled = false;
+    const run = async () => {
+      const persistApi = (useStore as unknown as { persist?: { hasHydrated?: () => boolean; onFinishHydration?: (cb: () => void) => () => void } }).persist;
+      if (persistApi?.hasHydrated && !persistApi.hasHydrated()) {
+        await new Promise<void>((resolve) => {
+          const unsub = persistApi.onFinishHydration?.(() => resolve());
+          window.setTimeout(() => {
+            unsub?.();
+            resolve();
+          }, 4000);
+        });
+      }
+      if (cancelled) return;
+
       const state = useStore.getState();
       const activeTvShows = Object.values(state.watchlist || {}).filter(
         (show) => show && show.type !== 'movie' && state.libraryStatuses?.[`tv:${show.id}`] !== 'dropped' && state.libraryStatuses?.[`tv:${show.id}`] !== 'on_hold'
@@ -63,9 +76,14 @@ export function useNotificationEngine() {
       } catch (err) {
         console.error("Notification engine failed:", err);
       }
-    }, 2500);
+    };
+
+    const timerId = window.setTimeout(() => {
+      void run();
+    }, 400);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(timerId);
       hasRun.current = false;
     };

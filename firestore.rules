@@ -34,7 +34,8 @@ rules_version = '2';
 //   - hideSpoilers: bool (optional)
 //   - myProviders: list (optional, max 100 items)
 //   - watchlistPublic: bool (optional, default false)
-//   - traktAccessToken / traktRefreshToken / traktUsername / traktTokenExpiresAt (optional, owner-only)
+//   - watchlistRemoved / episodeRemoved: map (optional, tombstones for sync)
+//   - traktUsername (optional, owner-only). Access tokens are not stored.
 //   - createdAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
 //   - updatedAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional)
 //
@@ -47,9 +48,6 @@ rules_version = '2';
 //   - displayName: string (optional, max 120 chars)
 //   - photoURL: string | null (optional, empty or https:// URL, max 2000 chars)
 //   - watchlist: map (optional, max 5000 entries)
-//   - movieReviews: map (optional, max 5000 entries)
-//   - watchedMovies: map (optional, max 5000 entries)
-//   - libraryStatuses: map (optional, max 5000 entries)
 //   - likedGenres: list (optional, max 50 items)
 //   - watchlistPublic: bool (optional)
 //   - createdAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
@@ -324,8 +322,9 @@ service cloud.firestore {
         'watchedMovies', 'customLists', 'movieReviews', 'showPlaylists',
         'libraryStatuses', 'rewatchCounts', 'watchHistory', 'movieWatchLogs',
         'showRatings', 'themePreference', 'hideSpoilers', 'myProviders',
-        'pushToken', 'watchlistPublic', 'traktAccessToken', 'traktRefreshToken',
-        'traktUsername', 'traktTokenExpiresAt', 'createdAt', 'updatedAt'
+        'pushToken', 'watchlistPublic', 'watchlistRemoved', 'episodeRemoved',
+        'traktAccessToken', 'traktRefreshToken',
+        'traktUsername', 'traktTokenExpiresAt', 'hiddenCommentIds', 'createdAt', 'updatedAt'
       ];
       return hasOnlyAllowedFields(allowedFields) &&
         (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
@@ -352,10 +351,13 @@ service cloud.firestore {
         (!('myProviders' in data) || isValidList(data.myProviders, 100)) &&
         (!('pushToken' in data) || isValidString(data.pushToken, 0, 500)) &&
         (!('watchlistPublic' in data) || data.watchlistPublic is bool) &&
+        (!('watchlistRemoved' in data) || (data.watchlistRemoved is map && data.watchlistRemoved.size() <= 5000)) &&
+        (!('episodeRemoved' in data) || (data.episodeRemoved is map && data.episodeRemoved.size() <= 20000)) &&
         (!('traktAccessToken' in data) || isValidString(data.traktAccessToken, 0, 2048)) &&
         (!('traktRefreshToken' in data) || isValidString(data.traktRefreshToken, 0, 2048)) &&
         (!('traktUsername' in data) || isValidString(data.traktUsername, 0, 120)) &&
         (!('traktTokenExpiresAt' in data) || (data.traktTokenExpiresAt is int && data.traktTokenExpiresAt >= 0)) &&
+        (!('hiddenCommentIds' in data) || (data.hiddenCommentIds is list && data.hiddenCommentIds.size() <= 500)) &&
         isValidOptionalFlexibleTimestamp(data, 'createdAt') &&
         isValidOptionalFlexibleTimestamp(data, 'updatedAt');
     }
@@ -448,7 +450,7 @@ service cloud.firestore {
       let allowedFields = [
         'showId', 'seasonNumber', 'episodeNumber', 'mediaType', 'userId',
         'userDisplayName', 'avatar', 'showName', 'text',
-        'mediaUrl', 'isSpoiler', 'timestamp', 'editedAt'
+        'mediaUrl', 'isSpoiler', 'timestamp', 'editedAt', 'hidden'
       ];
       let hasText = ('text' in data && isValidString(data.text, 1, 2000) && data.text.matches('(?s).*\\S.*'));
       let hasMedia = ('mediaUrl' in data && isValidHttpsUrl(data.mediaUrl));
@@ -468,8 +470,13 @@ service cloud.firestore {
         (!('mediaUrl' in data) || data.mediaUrl == null || isValidHttpsUrl(data.mediaUrl)) &&
         (!('isSpoiler' in data) || data.isSpoiler is bool) &&
         (!('editedAt' in data) || isValidIsoTimestamp(data.editedAt)) &&
+        (!('hidden' in data) || data.hidden == false) &&
         isRecent(data.timestamp) &&
         (hasText || hasMedia);
+    }
+
+    function isModerator() {
+      return isVerifiedUser() && request.auth.token.moderator == true;
     }
 
     function isValidCommentEdit(data, oldData) {
@@ -482,8 +489,9 @@ service cloud.firestore {
         hasOnlyAllowedFields([
           'showId', 'seasonNumber', 'episodeNumber', 'mediaType', 'userId',
           'userDisplayName', 'avatar', 'showName', 'text',
-          'mediaUrl', 'isSpoiler', 'timestamp', 'editedAt'
+          'mediaUrl', 'isSpoiler', 'timestamp', 'editedAt', 'hidden'
         ]) &&
+        (!('hidden' in data) || data.hidden == oldData.hidden || (!('hidden' in oldData) && data.hidden == false)) &&
         (!('text' in data) || isValidString(data.text, 0, 2000)) &&
         (!('isSpoiler' in data) || data.isSpoiler is bool) &&
         (!('editedAt' in data) || isValidIsoTimestamp(data.editedAt));
@@ -512,8 +520,9 @@ service cloud.firestore {
 
     // ── Episode Reactions Validators & Atomic Delta Helpers ────────
     function isValidEpisodeReactionVote(data) {
-      return hasOnlyAllowedFields(['emotion', 'createdAt', 'updatedAt']) &&
+      return hasOnlyAllowedFields(['emotion', 'userId', 'createdAt', 'updatedAt']) &&
         hasRequiredFields(['emotion']) &&
+        (!('userId' in data) || data.userId == request.auth.uid) &&
         data.emotion is string &&
         data.emotion in validEmotions() &&
         isValidOptionalTimestampOrIso(data, 'createdAt') &&
@@ -661,8 +670,9 @@ service cloud.firestore {
 
     // ── Character MVP Votes Validators & Atomic Delta Helpers ──────
     function isValidCharacterVoteEntry(data) {
-      return hasOnlyAllowedFields(['personId', 'createdAt', 'updatedAt']) &&
+      return hasOnlyAllowedFields(['personId', 'userId', 'createdAt', 'updatedAt']) &&
         hasRequiredFields(['personId']) &&
+        (!('userId' in data) || data.userId == request.auth.uid) &&
         data.personId is int &&
         data.personId > 0 &&
         data.personId <= 999999999999 &&
@@ -871,9 +881,16 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isVerifiedUser() &&
         isValidComment(request.resource.data);
-      allow update: if isVerifiedUser() &&
-        resource.data.userId == request.auth.uid &&
-        isValidCommentEdit(request.resource.data, resource.data);
+      allow update: if (
+          isVerifiedUser() &&
+          resource.data.userId == request.auth.uid &&
+          isValidCommentEdit(request.resource.data, resource.data) &&
+          (!('hidden' in request.resource.data) || request.resource.data.hidden == resource.data.hidden || !('hidden' in resource.data))
+        ) || (
+          isModerator() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']) &&
+          request.resource.data.hidden is bool
+        );
       allow delete: if isVerifiedUser() &&
         resource.data.userId == request.auth.uid;
     }
@@ -888,7 +905,7 @@ service cloud.firestore {
     }
 
     match /commentReports/{reportId} {
-      allow read: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow read: if (isVerifiedUser() && resource.data.userId == request.auth.uid) || isModerator();
       allow create: if isVerifiedUser() &&
         isValidCommentReport(request.resource.data);
       allow update: if false;
@@ -909,7 +926,7 @@ service cloud.firestore {
       allow delete: if false;
 
       match /votes/{uid} {
-        allow read: if isVerifiedOwner(uid);
+        allow read: if isVerifiedOwner(uid) || (isVerifiedUser() && resource.data.userId == request.auth.uid);
         allow create: if isVerifiedOwner(uid) &&
           isValidEpisodeDocId(docId) &&
           isValidEpisodeReactionVote(request.resource.data) &&
@@ -941,7 +958,7 @@ service cloud.firestore {
       allow delete: if false;
 
       match /votes/{uid} {
-        allow read: if isVerifiedOwner(uid);
+        allow read: if isVerifiedOwner(uid) || (isVerifiedUser() && resource.data.userId == request.auth.uid);
         allow create: if isVerifiedOwner(uid) &&
           isValidEpisodeDocId(docId) &&
           isValidCharacterVoteEntry(request.resource.data) &&

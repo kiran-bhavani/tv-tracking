@@ -9,6 +9,7 @@ import {
   GoogleAuthProvider,
   linkWithCredential,
   signOut,
+  sendEmailVerification,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
@@ -20,6 +21,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const router = useRouter();
 
   const [pendingLink, setPendingLink] = useState<{ email: string; pendingCred: any } | null>(null);
@@ -27,6 +30,7 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNeedsVerification(false);
     setLoading(true);
 
     try {
@@ -49,8 +53,9 @@ export default function LoginPage() {
       }
 
       if (!userCredential.user.emailVerified) {
-        await signOut(auth);
+        setNeedsVerification(true);
         setError('Please verify your email address. Check your inbox or spam folder for the verification link.');
+        await signOut(auth);
         setLoading(false);
         return;
       }
@@ -62,6 +67,31 @@ export default function LoginPage() {
       } else {
         setError(err.message || 'Failed to login');
       }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (resendCooldown > 0 || !email || !password) return;
+    setLoading(true);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      await sendEmailVerification(cred.user);
+      await signOut(auth);
+      setError('Verification email sent. Check your inbox or spam folder.');
+      setResendCooldown(60);
+      const timer = window.setInterval(() => {
+        setResendCooldown((value) => {
+          if (value <= 1) {
+            window.clearInterval(timer);
+            return 0;
+          }
+          return value - 1;
+        });
+      }, 1000);
+    } catch {
+      setError('Could not resend the verification email. Try signing in again.');
     } finally {
       setLoading(false);
     }
@@ -145,6 +175,16 @@ export default function LoginPage() {
             className="bg-[var(--md-sys-color-error-container)]/80 border border-[var(--md-sys-color-error)]/40 text-[var(--md-sys-color-on-error-container)] p-3.5 rounded-2xl text-[13px] font-medium"
           >
             {error}
+            {needsVerification && (
+              <button
+                type="button"
+                onClick={handleResendVerification}
+                disabled={loading || resendCooldown > 0}
+                className="mt-2 min-h-11 px-4 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[12px] font-bold disabled:opacity-50"
+              >
+                {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend verification'}
+              </button>
+            )}
           </div>
         )}
 

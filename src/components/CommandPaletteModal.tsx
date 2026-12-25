@@ -17,6 +17,7 @@ import {
   getMediaKey,
 } from '@/lib/utils';
 import { logActivity } from '@/lib/activity';
+import { downloadLibraryCsv } from '@/lib/exportCsv';
 
 const QUICK_ROUTES = [
   { label: 'Shows Watchlist', path: '/', icon: 'tv' },
@@ -191,29 +192,7 @@ export default function CommandPaletteModal({
       label: 'Export Library CSV',
       icon: 'table_chart',
       run: () => {
-        const state = useStore.getState();
-        const rows = [['tmdb_id', 'Type', 'Name', 'Status', 'Rating', 'Watched Date']];
-        Object.values(state.watchlist || {}).forEach((item) => {
-          const st = state.libraryStatuses?.[getMediaKey(item.id, item.type)] || '';
-          const rev = item.type === 'movie' ? state.movieReviews?.[item.id] : undefined;
-          const watched = item.type === 'movie' ? state.watchedMovies?.[item.id]?.watchedAt || '' : '';
-          const safeName = `"${String(item.name || '').replace(/"/g, '""')}"`;
-          rows.push([
-            String(item.id),
-            item.type,
-            safeName,
-            st,
-            rev?.rating ? String(rev.rating) : '',
-            rev?.watchedDate || watched,
-          ]);
-        });
-        const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bingepulse_library_${new Date().toISOString().split('T')[0]}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
+        downloadLibraryCsv(useStore.getState());
         showAppToast('CSV exported!', 'success');
         onClose();
       },

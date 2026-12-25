@@ -69,7 +69,7 @@ export const getShowCredits = async (id: string | number) => {
 };
 
 export const getUpcomingEpisodes = async (showIds: number[]) => {
-  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0))).slice(0, 40);
+  const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0)));
   const results: any[] = [];
   const CHUNK_SIZE = 6;
   const today = new Date();

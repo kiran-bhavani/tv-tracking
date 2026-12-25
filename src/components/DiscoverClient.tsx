@@ -19,6 +19,7 @@ interface DiscoverClientProps {
   movieTrending: any[];
   moviePopular: any[];
   movieGenres: { id: number; name: string }[];
+  catalogError?: boolean;
 }
 
 export default function DiscoverClient({
@@ -28,6 +29,7 @@ export default function DiscoverClient({
   movieTrending,
   moviePopular,
   movieGenres,
+  catalogError = false,
 }: DiscoverClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -56,6 +58,20 @@ export default function DiscoverClient({
       <TopNav title="Discover" />
 
       <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-6 flex flex-col gap-8">
+        {catalogError && (
+          <div className="glass-tier-1 rounded-[2rem] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-[14px] text-[var(--md-sys-color-on-surface)]">
+              Some catalog rows could not load. Retry to refresh Discover.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="min-h-11 px-5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] text-[13px] font-bold"
+            >
+              Retry
+            </button>
+          </div>
+        )}
         {/* Header & Full-Pill Category Chips */}
         <section className="flex flex-col gap-4">
           <div className="hidden md:flex items-end justify-between gap-4">
@@ -119,19 +135,19 @@ export default function DiscoverClient({
         {/* Trending Tonight Hero Glass Card */}
         {spotlight && (
           <section aria-label="Trending Tonight">
-            <div className="relative rounded-[2rem] overflow-hidden glass-tier-1 min-h-[320px] md:min-h-[380px] flex items-end p-6 md:p-8">
+            <div className="bp-hero relative rounded-[2rem] overflow-hidden glass-tier-1 min-h-[320px] md:min-h-[380px] flex items-end p-6 md:p-8">
               <Image
                 src={getImageUrl(spotlight.backdrop_path || spotlight.poster_path, 'w780')}
                 alt={spotlightTitle}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 1200px"
-                className="object-cover object-[50%_20%] opacity-60"
+                className="object-cover object-[50%_20%]"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/70 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)]/90 via-transparent to-transparent" />
+              <div className="absolute inset-0 bp-hero-scrim-x" />
+              <div className="absolute inset-0 bp-hero-scrim-y" />
 
-              <div className="relative z-10 max-w-2xl flex flex-col gap-3.5">
+              <div className="bp-hero-copy relative z-10 max-w-2xl flex flex-col gap-3.5">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-[var(--md-sys-color-secondary-container)]/25 text-[var(--md-sys-color-secondary)] border border-[var(--md-sys-color-secondary)]/25 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--md-sys-color-secondary)] animate-pulse" />

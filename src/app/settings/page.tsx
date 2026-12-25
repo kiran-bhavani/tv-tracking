@@ -24,7 +24,10 @@ import { parseLibraryImport } from '@/lib/importers';
 import { getMediaKey, dedupeWatchedEpisodes } from '@/lib/utils';
 import { searchMulti } from '@/lib/tmdb-client';
 import AccessibleModal from '@/components/ui/AccessibleModal';
+import AccountNav from '@/components/AccountNav';
+import ModerationQueue from '@/components/ModerationQueue';
 import { applyThemePreference } from '@/lib/theme';
+import { downloadLibraryCsv } from '@/lib/exportCsv';
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function Toast({ message, type, onDismiss }: { message: string; type: 'success' | 'error'; onDismiss: () => void }) {
@@ -139,7 +142,7 @@ function Toggle({
       aria-label={label}
       onClick={onToggle}
       disabled={disabled || loading}
-      className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors flex-shrink-0
+      className={`relative inline-flex h-11 w-14 items-center rounded-full transition-colors flex-shrink-0
         ${enabled ? 'bg-[var(--md-sys-color-primary-container)]' : 'bg-[var(--bp-surface-subtle)] border border-[var(--bp-divider)]'}
         ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
     >
@@ -311,11 +314,13 @@ export default function SettingsPage() {
       return;
     }
     if (!traktConfigured || !traktClientId) {
-      showToast('Trakt connect is unavailable until TRAKT_CLIENT_ID and TRAKT_CLIENT_SECRET are set.', 'error');
+      showToast('Trakt linking is unavailable right now.', 'error');
       return;
     }
     const redirectUri = `${window.location.origin}/trakt/callback`;
-    window.location.href = `https://trakt.tv/oauth/authorize?response_type=code&client_id=${encodeURIComponent(traktClientId)}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+    const state = crypto.randomUUID();
+    sessionStorage.setItem('bp-trakt-oauth-state', state);
+    window.location.href = `https://trakt.tv/oauth/authorize?response_type=code&client_id=${encodeURIComponent(traktClientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
   };
 
   const handleTraktDisconnect = async () => {
@@ -403,20 +408,24 @@ export default function SettingsPage() {
         const parsed: any = parseLibraryImport(String(event.target?.result || ''), file.name);
         const cur = useStore.getState();
 
-        // Merge unresolved Letterboxd/CSV titles via TMDB lookup (capped at 40 per import)
+        // Resolve Letterboxd/CSV titles via TMDB lookup in batches
         if (Array.isArray(parsed.unresolvedTitles) && parsed.unresolvedTitles.length > 0) {
-          const batch = parsed.unresolvedTitles.slice(0, 40);
-          const resolved = await Promise.allSettled(
-            batch.map(async (item: any) => {
-              const res = await searchMulti(item.title);
-              const match = (res?.results || []).find(
-                (r: any) =>
-                  r.media_type === 'movie' &&
-                  (!item.year || (r.release_date || '').startsWith(item.year))
-              ) || (res?.results || []).find((r: any) => r.media_type === 'movie');
-              return { item, match };
-            })
-          );
+          const resolved: PromiseSettledResult<any>[] = [];
+          for (let i = 0; i < parsed.unresolvedTitles.length; i += 20) {
+            const batch = parsed.unresolvedTitles.slice(i, i + 20);
+            const batchResolved = await Promise.allSettled(
+              batch.map(async (item: any) => {
+                const res = await searchMulti(item.title);
+                const match = (res?.results || []).find(
+                  (r: any) =>
+                    r.media_type === 'movie' &&
+                    (!item.year || (r.release_date || '').startsWith(item.year))
+                ) || (res?.results || []).find((r: any) => r.media_type === 'movie');
+                return { item, match };
+              })
+            );
+            resolved.push(...batchResolved);
+          }
           resolved.forEach((r) => {
             if (r.status === 'fulfilled' && r.value.match?.id) {
               const { item, match } = r.value;
@@ -511,12 +520,7 @@ export default function SettingsPage() {
         return;
       }
 
-      // Delete cloud documents after re-authentication; report errors instead of silently ignoring
-      try {
-        await deleteAccountCloudData(user.uid);
-      } catch (cleanupErr) {
-        console.error('Partial profile cleanup failure:', cleanupErr);
-      }
+      await deleteAccountCloudData(user.uid);
       await deleteUser(user);
       useStore.getState().resetStore();
       cacheManager.clearAll();
@@ -553,7 +557,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] liquid-spring"
             aria-label="Go back"
             title="Go back"
           >
@@ -564,6 +568,8 @@ export default function SettingsPage() {
       </header>
 
       <div className="px-4 md:px-8 pt-6 pb-36 md:pb-12 max-w-4xl mx-auto space-y-6">
+        <AccountNav />
+        <ModerationQueue />
 
         {/* ── Profile / Sync Card ────────────────────────────── */}
         {user ? (
@@ -641,7 +647,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => handleThemeChange(opt)}
                     aria-pressed={themePreference === opt}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold capitalize transition-colors ${
+                    className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-bold capitalize transition-colors ${
                       themePreference === opt
                         ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
                         : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
@@ -674,7 +680,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => setTvModePreference(opt.id)}
                     aria-pressed={tvModePreference === opt.id}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                    className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
                       tvModePreference === opt.id
                         ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
                         : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
@@ -714,8 +720,8 @@ export default function SettingsPage() {
               label={traktUsername ? `Trakt connected as ${traktUsername}` : 'Connect Trakt'}
               subtitle={
                 traktConfigured
-                  ? 'Link your Trakt account for live watch history sync'
-                  : 'Unavailable until Trakt API keys are added in Vercel'
+                  ? 'Link your Trakt username. Watch history sync is not available yet.'
+                  : 'Trakt linking is unavailable right now'
               }
               onClick={traktUsername ? handleTraktDisconnect : handleTraktConnect}
             />
@@ -812,29 +818,7 @@ export default function SettingsPage() {
               label="Export CSV (Letterboxd / Spreadsheet)"
               subtitle="Export your movies, shows & ratings as a portable .csv"
               onClick={() => {
-                const state = useStore.getState();
-                const rows = [['tmdb_id', 'Type', 'Name', 'Status', 'Rating', 'Watched Date']];
-                Object.values(state.watchlist || {}).forEach((item) => {
-                  const st = state.libraryStatuses?.[getMediaKey(item.id, item.type)] || '';
-                  const rev = item.type === 'movie' ? state.movieReviews?.[item.id] : undefined;
-                  const watched = item.type === 'movie' ? state.watchedMovies?.[item.id]?.watchedAt || '' : '';
-                  const safeName = `"${String(item.name || '').replace(/"/g, '""')}"`;
-                  rows.push([
-                    String(item.id),
-                    item.type,
-                    safeName,
-                    st,
-                    rev?.rating ? String(rev.rating) : '',
-                    rev?.watchedDate || watched,
-                  ]);
-                });
-                const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `bingepulse_library_${new Date().toISOString().split('T')[0]}.csv`;
-                a.click();
-                URL.revokeObjectURL(url);
+                downloadLibraryCsv(useStore.getState());
                 showToast('CSV exported successfully!', 'success');
               }}
             />

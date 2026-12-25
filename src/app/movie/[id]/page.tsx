@@ -2,6 +2,8 @@ import Image from 'next/image';
 import DynamicThemeProvider from '@/components/DynamicThemeProvider';
 import Link from 'next/link';
 import BackButton from '@/components/BackButton';
+import DetailNavActions from '@/components/DetailNavActions';
+import CatalogLoadError from '@/components/CatalogLoadError';
 import { notFound } from 'next/navigation';
 import { getImageUrl, formatRuntime, extractMovieRating } from '@/lib/utils';
 import WatchlistButton from '@/components/WatchlistButton';
@@ -58,8 +60,9 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
   try {
     movie = await getMovieDetails(id);
     if (!movie || !movie.id) notFound();
-  } catch {
-    notFound();
+  } catch (err) {
+    if (String(err).includes('404')) notFound();
+    return <CatalogLoadError title="Could not load this movie" />;
   }
 
   const backdropUrl = getImageUrl(movie.backdrop_path, 'w780');
@@ -96,7 +99,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
       <div className="min-h-screen pb-nav">
         <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
           {/* Liquid Glass Backdrop Hero */}
-          <section className="relative rounded-[2rem] glass-tier-1">
+          <section className="bp-hero relative rounded-[2rem] glass-tier-1">
             <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
               <Image
                 src={backdropUrl}
@@ -107,11 +110,12 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
                 priority
               />
               <div className="absolute inset-0 cinema-grain pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--md-sys-color-surface-container-lowest)] via-[var(--md-sys-color-surface-container-lowest)]/80 to-[var(--md-sys-color-surface-container-lowest)]/30" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[var(--md-sys-color-surface-container-lowest)]/95 via-[var(--md-sys-color-surface-container-lowest)]/55 to-transparent" />
+              <div className="absolute inset-0 bp-hero-scrim-y" />
+              <div className="absolute inset-0 bp-hero-scrim-x" />
             </div>
 
             <BackButton />
+            <DetailNavActions />
 
             <div className="relative z-10 p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col lg:flex-row gap-6 lg:gap-8 items-start lg:items-end">
               {/* Movie Poster */}
@@ -127,7 +131,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
               </div>
 
               {/* Title, Metadata Pills & Action Row */}
-              <div className="flex flex-col gap-3.5 flex-1 min-w-0 w-full">
+              <div className="bp-hero-copy flex flex-col gap-3.5 flex-1 min-w-0 w-full">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface)] tabular-nums">
                     {movie.release_date?.split('-')[0] || 'TBA'}

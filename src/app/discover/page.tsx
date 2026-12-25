@@ -23,6 +23,9 @@ export default async function DiscoverPage() {
 
   const val = <T,>(res: PromiseSettledResult<T>): T | null =>
     res.status === 'fulfilled' ? res.value : null;
+  const catalogError = [tvTrendingRes, tvPopularRes, movieTrendingRes, moviePopularRes].some(
+    (res) => res.status === 'rejected'
+  );
 
   return (
     <Suspense
@@ -37,6 +40,7 @@ export default async function DiscoverPage() {
         movieTrending={val(movieTrendingRes)?.results || []}
         moviePopular={val(moviePopularRes)?.results || []}
         movieGenres={val(movieGenresRes)?.genres || []}
+        catalogError={catalogError}
       />
     </Suspense>
   );

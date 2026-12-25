@@ -6,6 +6,24 @@ import {
   getMediaKey,
   isSameEpisode,
 } from '@/lib/utils';
+import { episodeTombstoneKey } from '@/lib/libraryMerge';
+
+function syncEpisodeTombstones(
+  removed: Record<string, number>,
+  showId: number,
+  before: WatchedEpisode[],
+  after: WatchedEpisode[]
+) {
+  const next = { ...removed };
+  const now = Date.now();
+  const afterKeys = new Set(after.map((episode) => episodeTombstoneKey(showId, episode.season, episode.episode)));
+  for (const episode of before) {
+    const key = episodeTombstoneKey(showId, episode.season, episode.episode);
+    if (!afterKeys.has(key)) next[key] = now;
+  }
+  for (const key of afterKeys) delete next[key];
+  return next;
+}
 
 export type MediaType = 'tv' | 'movie';
 export type LibraryStatus = 'watching' | 'caught_up' | 'plan_to_watch' | 'on_hold' | 'dropped' | 'completed';
@@ -291,6 +309,8 @@ export function migrateStoreSnapshot(input: StoreSnapshotInput) {
 interface AppState {
   watchlist: Record<string, WatchlistShow>;
   watchedEpisodes: Record<number, WatchedEpisode[]>;
+  watchlistRemoved: Record<string, number>;
+  episodeRemoved: Record<string, number>;
   watchedMovies: Record<number, WatchedMovieEntry>;
   customLists: CustomList[];
   movieReviews: Record<number, MovieReview>;
@@ -392,6 +412,8 @@ interface AppState {
       hideSpoilers?: boolean;
       myProviders?: number[];
       watchlistPublic?: boolean;
+      watchlistRemoved?: Record<string, number>;
+      episodeRemoved?: Record<string, number>;
     }
   ) => void;
   resetStore: () => void;
@@ -447,6 +469,8 @@ export const useStore = create<AppState>()(
     (set) => ({
       watchlist: {},
       watchedEpisodes: {},
+      watchlistRemoved: {},
+      episodeRemoved: {},
       watchedMovies: {},
       showPlaylists: {},
       libraryStatuses: {},
@@ -511,11 +535,14 @@ export const useStore = create<AppState>()(
         set((state) => {
           const type: MediaType = show.type === 'movie' ? 'movie' : 'tv';
           const key = getMediaKey(show.id, type);
+          const nextRemoved = { ...state.watchlistRemoved };
+          delete nextRemoved[key];
           return {
             watchlist: {
               ...state.watchlist,
               [key]: { ...show, type, updatedAt: Date.now() },
             },
+            watchlistRemoved: nextRemoved,
             libraryStatuses: {
               ...state.libraryStatuses,
               [key]: state.libraryStatuses[key] || (type === 'movie' ? 'plan_to_watch' : 'watching'),
@@ -527,18 +554,21 @@ export const useStore = create<AppState>()(
         set((state) => {
           const newWatchlist = { ...state.watchlist };
           const newStatuses = { ...state.libraryStatuses };
-          if (type) {
-            const key = getMediaKey(showId, type);
+          const nextRemoved = { ...state.watchlistRemoved };
+          const now = Date.now();
+          const drop = (key: string) => {
+            if (newWatchlist[key]) nextRemoved[key] = now;
             delete newWatchlist[key];
             delete newStatuses[key];
+          };
+          if (type) {
+            drop(getMediaKey(showId, type));
           } else {
-            delete newWatchlist[getMediaKey(showId, 'tv')];
-            delete newWatchlist[getMediaKey(showId, 'movie')];
-            delete newWatchlist[String(showId)];
-            delete newStatuses[getMediaKey(showId, 'tv')];
-            delete newStatuses[getMediaKey(showId, 'movie')];
+            drop(getMediaKey(showId, 'tv'));
+            drop(getMediaKey(showId, 'movie'));
+            drop(String(showId));
           }
-          return { watchlist: newWatchlist, libraryStatuses: newStatuses };
+          return { watchlist: newWatchlist, watchlistRemoved: nextRemoved, libraryStatuses: newStatuses };
         }),
 
       setLibraryStatus: (id, type, status) =>
@@ -586,6 +616,7 @@ export const useStore = create<AppState>()(
               ...state.watchedEpisodes,
               [showId]: updated,
             },
+            episodeRemoved: syncEpisodeTombstones(state.episodeRemoved, showId, showEpisodes, updated),
             watchlist: nextWatchlist,
           };
         }),
@@ -619,6 +650,7 @@ export const useStore = create<AppState>()(
               ...state.watchedEpisodes,
               [showId]: updated,
             },
+            episodeRemoved: syncEpisodeTombstones(state.episodeRemoved, showId, showEpisodes, updated),
           };
         }),
 
@@ -720,6 +752,7 @@ export const useStore = create<AppState>()(
               ...state.watchedEpisodes,
               [showId]: merged,
             },
+            episodeRemoved: syncEpisodeTombstones(state.episodeRemoved, showId, showEpisodes, merged),
             watchlist: nextWatchlist,
             libraryStatuses: nextStatuses,
           };
@@ -751,6 +784,7 @@ export const useStore = create<AppState>()(
               ...state.watchedEpisodes,
               [showId]: merged,
             },
+            episodeRemoved: syncEpisodeTombstones(state.episodeRemoved, showId, showEpisodes, merged),
             watchlist: nextWatchlist,
             libraryStatuses: nextStatuses,
           };
@@ -782,6 +816,7 @@ export const useStore = create<AppState>()(
               ...state.watchedEpisodes,
               [showId]: merged,
             },
+            episodeRemoved: syncEpisodeTombstones(state.episodeRemoved, showId, showEpisodes, merged),
             watchlist: nextWatchlist,
             libraryStatuses: nextStatuses,
           };
@@ -813,6 +848,7 @@ export const useStore = create<AppState>()(
               [showId]: [...prevHistory, archivedRun],
             },
             watchedEpisodes: nextWatched,
+            episodeRemoved: syncEpisodeTombstones(state.episodeRemoved, showId, existingEps, []),
             libraryStatuses: { ...state.libraryStatuses, [tvKey]: 'watching' },
             watchlist: state.watchlist[tvKey]
               ? { ...state.watchlist, [tvKey]: { ...state.watchlist[tvKey], updatedAt: Date.now() } }
@@ -1011,6 +1047,8 @@ export const useStore = create<AppState>()(
             ...(extra?.hideSpoilers !== undefined ? { hideSpoilers: extra.hideSpoilers } : {}),
             ...(extra?.myProviders ? { myProviders: extra.myProviders } : {}),
             ...(extra?.watchlistPublic !== undefined ? { watchlistPublic: extra.watchlistPublic } : {}),
+            ...(extra?.watchlistRemoved ? { watchlistRemoved: extra.watchlistRemoved } : {}),
+            ...(extra?.episodeRemoved ? { episodeRemoved: extra.episodeRemoved } : {}),
             notifications: state.notifications,
           };
         }),
@@ -1019,6 +1057,8 @@ export const useStore = create<AppState>()(
         set({
           watchlist: {},
           watchedEpisodes: {},
+          watchlistRemoved: {},
+          episodeRemoved: {},
           watchedMovies: {},
           customLists: [],
           movieReviews: {},
@@ -1041,6 +1081,8 @@ export const useStore = create<AppState>()(
       partialize: (state) => ({
         watchlist: state.watchlist,
         watchedEpisodes: state.watchedEpisodes,
+        watchlistRemoved: state.watchlistRemoved,
+        episodeRemoved: state.episodeRemoved,
         watchedMovies: state.watchedMovies,
         customLists: state.customLists,
         movieReviews: state.movieReviews,
@@ -1078,6 +1120,8 @@ export const useStore = create<AppState>()(
         ...(persistedState || {}),
         notifications: Array.isArray(persistedState?.notifications) ? persistedState.notifications : currentState.notifications,
         watchlistPublic: Boolean(persistedState?.watchlistPublic),
+        watchlistRemoved: persistedState?.watchlistRemoved && typeof persistedState.watchlistRemoved === 'object' ? persistedState.watchlistRemoved : currentState.watchlistRemoved,
+        episodeRemoved: persistedState?.episodeRemoved && typeof persistedState.episodeRemoved === 'object' ? persistedState.episodeRemoved : currentState.episodeRemoved,
       }),
     }
   )

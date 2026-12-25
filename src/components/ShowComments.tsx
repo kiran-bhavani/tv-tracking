@@ -88,6 +88,8 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
   const [newComment, setNewComment] = useState('');
   const [isSpoiler, setIsSpoiler] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -101,6 +103,8 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
     let isCancelled = false;
     let firestoreComments: any[] = [];
     let externalReviews: any[] = [];
+    setLoadError(false);
+    setLoading(true);
 
     function combine() {
       if (isCancelled) return;
@@ -168,14 +172,17 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
       combine();
     }, (err) => {
       console.error("Firestore show comments error:", err);
-      if (!isCancelled) setLoading(false);
+      if (!isCancelled) {
+        setLoadError(true);
+        setLoading(false);
+      }
     });
 
     return () => {
       isCancelled = true;
       unsubscribe();
     };
-  }, [id, type, title, isAnime]);
+  }, [id, type, title, isAnime, reloadNonce]);
 
   const [cooldown, setCooldown] = useState(false);
 
@@ -254,10 +261,17 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
           <div className="flex items-center justify-center gap-2 py-6 text-[12px] text-[var(--md-sys-color-on-surface-variant)]">
             <span className="material-symbols-rounded text-[16px] animate-spin text-[var(--md-sys-color-primary)]">sync</span> Loading reviews...
           </div>
-        ) : comments.length === 0 ? (
+        ) : loadError ? (
+          <div className="text-center py-4 flex flex-col items-center gap-2">
+            <p className="text-[13px] text-[var(--md-sys-color-error)]">Could not load reviews.</p>
+            <button type="button" onClick={() => setReloadNonce((n) => n + 1)} className="min-h-11 px-4 rounded-full glass-tier-1 text-[13px] font-semibold">
+              Retry
+            </button>
+          </div>
+        ) : comments.filter((c) => !c.hidden && !isCommentHidden(c.id, hiddenIds)).length === 0 ? (
           <p className="text-center text-[12px] text-[var(--md-sys-color-on-surface-variant)] py-4 bg-[var(--md-sys-color-surface-container)]/50 rounded-[var(--radius-xl)]">Be the first to review {title}!</p>
         ) : (
-          comments.filter((c) => !isCommentHidden(c.id, hiddenIds)).map(c => (
+          comments.filter((c) => !c.hidden && !isCommentHidden(c.id, hiddenIds)).map(c => (
             <CommentCard key={c.id} comment={c} onHidden={(id) => setHiddenIds((prev) => [...prev, id])} />
           ))
         )}

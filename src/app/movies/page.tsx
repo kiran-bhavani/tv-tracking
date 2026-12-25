@@ -11,6 +11,7 @@ import FilterSortSheet from '@/components/FilterSortSheet';
 import { getImageUrl, getMediaKey } from '@/lib/utils';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
 import SwipeableActionCard from '@/components/ui/SwipeableActionCard';
+import LibraryOverflowMenu from '@/components/LibraryOverflowMenu';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { triggerHaptic } from '@/lib/haptics';
 
@@ -38,6 +39,7 @@ export default function MoviesWatchlistPage() {
   const watchedMovies = useStore((state) => state.watchedMovies);
   const libraryStatuses = useStore((state) => state.libraryStatuses);
   const removeFromWatchlist = useStore((state) => state.removeFromWatchlist);
+  const setLibraryStatus = useStore((state) => state.setLibraryStatus);
   const markMovieWatched = useStore((state) => state.markMovieWatched);
 
   useEffect(() => {
@@ -374,21 +376,52 @@ export default function MoviesWatchlistPage() {
                                     {show.genres?.[0]?.name || 'Movie'}
                                   </p>
                                 </Link>
-                                <button
-                                  type="button"
-                                  data-focusable="true"
-                                  onClick={() => handleToggleWatched(show)}
-                                  aria-label={isMovieWatched(show.id) ? `Unmark ${show.name}` : `Mark ${show.name} watched`}
-                                  className={`w-9 h-9 rounded-full flex items-center justify-center liquid-spring shrink-0 ${
-                                    isMovieWatched(show.id)
-                                      ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
-                                      : 'glass-tier-2 text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)]'
-                                  }`}
-                                >
-                                  <span className="material-symbols-rounded text-[18px]">
-                                    {isMovieWatched(show.id) ? 'check' : 'add'}
-                                  </span>
-                                </button>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <LibraryOverflowMenu
+                                    label={`Actions for ${show.name}`}
+                                    actions={[
+                                      {
+                                        label: 'Hold',
+                                        icon: 'pause_circle',
+                                        tone: 'warning',
+                                        onClick: () => {
+                                          setLibraryStatus(show.id, 'movie', 'on_hold');
+                                          showAppToast(`${show.name} moved to On Hold`, 'info');
+                                        },
+                                      },
+                                      {
+                                        label: 'Drop',
+                                        icon: 'block',
+                                        tone: 'danger',
+                                        onClick: () => {
+                                          setLibraryStatus(show.id, 'movie', 'dropped');
+                                          showAppToast(`${show.name} moved to Dropped`, 'info');
+                                        },
+                                      },
+                                      {
+                                        label: 'Remove',
+                                        icon: 'delete',
+                                        tone: 'danger',
+                                        onClick: () => removeFromWatchlist(show.id, 'movie'),
+                                      },
+                                    ]}
+                                  />
+                                  <button
+                                    type="button"
+                                    data-focusable="true"
+                                    onClick={() => handleToggleWatched(show)}
+                                    aria-label={isMovieWatched(show.id) ? `Unmark ${show.name}` : `Mark ${show.name} watched`}
+                                    className={`w-11 h-11 rounded-full flex items-center justify-center liquid-spring shrink-0 ${
+                                      isMovieWatched(show.id)
+                                        ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
+                                        : 'glass-tier-2 text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)]'
+                                    }`}
+                                  >
+                                    <span className="material-symbols-rounded text-[18px]" aria-hidden="true">
+                                      {isMovieWatched(show.id) ? 'check' : 'add'}
+                                    </span>
+                                  </button>
+                                </div>
                               </div>
                             </article>
                           ))}
@@ -451,19 +484,48 @@ export default function MoviesWatchlistPage() {
                                         </p>
                                       </Link>
 
-                                      <div className="flex flex-col gap-2 shrink-0">
+                                      <div className="flex flex-col gap-2 shrink-0 items-end">
+                                        <LibraryOverflowMenu
+                                          label={`Actions for ${show.name}`}
+                                          actions={[
+                                            {
+                                              label: 'Hold',
+                                              icon: 'pause_circle',
+                                              tone: 'warning',
+                                              onClick: () => {
+                                                setLibraryStatus(show.id, 'movie', 'on_hold');
+                                                showAppToast(`${show.name} moved to On Hold`, 'info');
+                                              },
+                                            },
+                                            {
+                                              label: 'Drop',
+                                              icon: 'block',
+                                              tone: 'danger',
+                                              onClick: () => {
+                                                setLibraryStatus(show.id, 'movie', 'dropped');
+                                                showAppToast(`${show.name} moved to Dropped`, 'info');
+                                              },
+                                            },
+                                            {
+                                              label: 'Remove',
+                                              icon: 'delete',
+                                              tone: 'danger',
+                                              onClick: () => removeFromWatchlist(show.id, 'movie'),
+                                            },
+                                          ]}
+                                        />
                                         <button
                                           type="button"
                                           data-focusable="true"
                                           onClick={() => handleToggleWatched(show)}
                                           aria-label={isMovieWatched(show.id) ? `Unmark ${show.name}` : `Mark ${show.name} watched`}
-                                          className={`w-10 h-10 rounded-full flex justify-center items-center liquid-spring ${
+                                          className={`w-11 h-11 rounded-full flex justify-center items-center liquid-spring ${
                                             isMovieWatched(show.id)
                                               ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
                                               : 'glass-tier-2 text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)]'
                                           }`}
                                         >
-                                          <span className="material-symbols-rounded text-[20px]">
+                                          <span className="material-symbols-rounded text-[20px]" aria-hidden="true">
                                             {isMovieWatched(show.id) ? 'check' : 'add'}
                                           </span>
                                         </button>

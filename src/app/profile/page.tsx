@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import TopNav from '@/components/TopNav';
+import AccountNav from '@/components/AccountNav';
 import { useStore, findWatchlistItem, normalizeCustomListItems } from '@/store/useStore';
 import { dedupeWatchedEpisodes, isWatchedNonSkipped } from '@/lib/utils';
 import { Edit3, Share, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -183,6 +184,7 @@ export default function ProfilePage() {
       <TopNav title="Profile" />
 
       <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-6 flex flex-col gap-6">
+        <AccountNav />
         {/* Profile Header Glass Card */}
         <section className="glass-tier-1 rounded-[2rem] p-6 sm:p-8 relative overflow-hidden">
           <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[var(--md-sys-color-primary-container)]/15 blur-3xl pointer-events-none" />

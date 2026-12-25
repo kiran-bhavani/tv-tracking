@@ -2,12 +2,19 @@
 
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { User, onAuthStateChanged, updateProfile } from 'firebase/auth';
-import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
+import { deleteField, doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { cacheManager } from '@/lib/cache';
 import { useStore } from '@/store/useStore';
 import { applyThemePreference } from '@/lib/theme';
-import { mergeWatchlists, mergeWatchedEpisodes, parseUpdatedAtMs } from '@/lib/libraryMerge';
+import {
+  mergeByTimestamp,
+  mergeRecordMaps,
+  mergeTombstones,
+  mergeWatchlists,
+  mergeWatchedEpisodes,
+} from '@/lib/libraryMerge';
+import { applyHiddenCommentIds } from '@/lib/commentModeration';
 import { setSyncStatus } from '@/lib/syncStatus';
 
 export interface OnboardingProfileData {
@@ -22,6 +29,8 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   onboardingComplete: boolean;
+  profileError: string | null;
+  retryProfileLoad: () => void;
   completeOnboarding: (profileData?: OnboardingProfileData) => Promise<void>;
 }
 
@@ -29,6 +38,8 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   onboardingComplete: false,
+  profileError: null,
+  retryProfileLoad: () => {},
   completeOnboarding: async () => {},
 });
 
@@ -43,19 +54,42 @@ function sanitizePhotoUrl(url?: string | null): string {
   return '';
 }
 
+async function scrubPublicProfile(uid: string, watchlistPublic: boolean, watchlist: unknown) {
+  await setDoc(
+    doc(db, 'public_profiles', uid),
+    {
+      uid,
+      watchlist: watchlistPublic ? watchlist || {} : {},
+      watchlistPublic,
+      movieReviews: deleteField(),
+      watchedMovies: deleteField(),
+      libraryStatuses: deleteField(),
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true }
+  );
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [onboardingComplete, setOnboardingComplete] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileReloadKey, setProfileReloadKey] = useState(0);
 
   const currentUidRef = useRef<string | null>(null);
   const isHydratingRef = useRef(false);
+
+  const retryProfileLoad = () => {
+    currentUidRef.current = null;
+    setProfileError(null);
+    setProfileReloadKey((value) => value + 1);
+  };
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (newUser) => {
       const prevUid = currentUidRef.current;
 
-      // Skip unverified email/password accounts (e.g. during sign-up before signOut)
       const isUnverifiedPasswordUser = Boolean(
         newUser &&
           !newUser.emailVerified &&
@@ -71,15 +105,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (isInitialOrChange) {
         setLoading(true);
+        setProfileError(null);
       }
 
-      // Sign-out or direct account switch (uidA -> uidB): clear previous user's state cleanly
       if ((prevUid && !nextUid) || (prevUid && nextUid && prevUid !== nextUid)) {
         isHydratingRef.current = true;
         try {
           useStore.getState().resetStore();
           cacheManager.clearAll();
           setOnboardingComplete(false);
+          if (prevUid && !nextUid && typeof window !== 'undefined') {
+            const raw = sessionStorage.getItem('bp-guest-library');
+            if (raw) {
+              try {
+                const guest = JSON.parse(raw);
+                useStore.getState().setStoreData(
+                  guest.watchlist || {},
+                  guest.watchedEpisodes || {},
+                  guest.customLists || [],
+                  guest.movieReviews || {},
+                  {
+                    watchedMovies: guest.watchedMovies,
+                    libraryStatuses: guest.libraryStatuses,
+                    watchHistory: guest.watchHistory,
+                    movieWatchLogs: guest.movieWatchLogs,
+                    showRatings: guest.showRatings,
+                    watchlistRemoved: guest.watchlistRemoved,
+                    episodeRemoved: guest.episodeRemoved,
+                  }
+                );
+              } catch {
+                // Ignore a corrupt guest snapshot and keep the signed-out library empty.
+              }
+            }
+            const { clearFirestoreCache } = await import('@/lib/firebase');
+            await clearFirestoreCache();
+            window.location.reload();
+            return;
+          }
         } finally {
           isHydratingRef.current = false;
         }
@@ -89,12 +152,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (!newUser) {
         setUser(null);
+        setProfileError(null);
         if (isInitialOrChange) setLoading(false);
         return;
       }
 
       if (isInitialOrChange) {
-        // Snapshot local guest items before hydrating (if signing in from guest mode, prevUid was null)
         const preAuthState = !prevUid ? useStore.getState() : null;
         const hasGuestItems = Boolean(
           preAuthState &&
@@ -103,6 +166,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               Object.keys(preAuthState.watchedMovies).length > 0 ||
               preAuthState.customLists.length > 0)
         );
+        if (hasGuestItems && preAuthState && typeof window !== 'undefined') {
+          sessionStorage.setItem('bp-guest-library', JSON.stringify({
+            watchlist: preAuthState.watchlist,
+            watchedEpisodes: preAuthState.watchedEpisodes,
+            watchedMovies: preAuthState.watchedMovies,
+            customLists: preAuthState.customLists,
+            movieReviews: preAuthState.movieReviews,
+            libraryStatuses: preAuthState.libraryStatuses,
+            watchlistRemoved: preAuthState.watchlistRemoved,
+            episodeRemoved: preAuthState.episodeRemoved,
+            watchHistory: preAuthState.watchHistory,
+            movieWatchLogs: preAuthState.movieWatchLogs,
+            showRatings: preAuthState.showRatings,
+          }));
+        }
 
         const userRef = doc(db, 'users', newUser.uid);
         const publicProfileRef = doc(db, 'public_profiles', newUser.uid);
@@ -112,33 +190,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (userSnap.exists()) {
             const data = userSnap.data();
             setOnboardingComplete(Boolean(data.onboardingComplete));
+            setProfileError(null);
 
+            const local = preAuthState || useStore.getState();
+            const mergedRemovedWatchlist = mergeTombstones(local.watchlistRemoved, data.watchlistRemoved);
+            const mergedRemovedEpisodes = mergeTombstones(local.episodeRemoved, data.episodeRemoved);
             const mergedWatchlist = hasGuestItems
-              ? mergeWatchlists(preAuthState!.watchlist, data.watchlist, parseUpdatedAtMs(data.updatedAt))
-              : data.watchlist || {};
+              ? mergeWatchlists(preAuthState!.watchlist, data.watchlist, preAuthState!.watchlistRemoved, data.watchlistRemoved)
+              : mergeWatchlists(local.watchlist, data.watchlist, local.watchlistRemoved, data.watchlistRemoved);
             const mergedWatchedMovies = hasGuestItems
-              ? { ...(preAuthState!.watchedMovies || {}), ...(data.watchedMovies || {}) }
+              ? (mergeByTimestamp(preAuthState!.watchedMovies, data.watchedMovies, ['watchedAt']) as Record<number, { watchedAt: string; rewatchCount?: number }>)
               : data.watchedMovies || {};
             const mergedReviews = hasGuestItems
-              ? { ...(preAuthState!.movieReviews || {}), ...(data.movieReviews || {}) }
+              ? mergeByTimestamp(preAuthState!.movieReviews, data.movieReviews, ['watchedDate'])
               : data.movieReviews || {};
             const mergedStatuses = hasGuestItems
-              ? { ...(preAuthState!.libraryStatuses || {}), ...(data.libraryStatuses || {}) }
+              ? { ...(data.libraryStatuses || {}), ...(preAuthState!.libraryStatuses || {}) }
               : data.libraryStatuses || {};
             const mergedWatchHistory = hasGuestItems
-              ? { ...(preAuthState!.watchHistory || {}), ...(data.watchHistory || {}) }
+              ? mergeByTimestamp(preAuthState!.watchHistory, data.watchHistory, ['watchedAt', 'timestamp'])
               : data.watchHistory || {};
             const mergedMovieWatchLogs = hasGuestItems
-              ? { ...(preAuthState!.movieWatchLogs || {}), ...(data.movieWatchLogs || {}) }
+              ? mergeByTimestamp(preAuthState!.movieWatchLogs, data.movieWatchLogs, ['watchedAt', 'timestamp'])
               : data.movieWatchLogs || {};
             const mergedShowRatings = hasGuestItems
-              ? { ...(preAuthState!.showRatings || {}), ...(data.showRatings || {}) }
+              ? mergeByTimestamp(preAuthState!.showRatings, data.showRatings, ['updatedAt'])
               : data.showRatings || {};
             const mergedEpisodes = hasGuestItems
-              ? mergeWatchedEpisodes(preAuthState!.watchedEpisodes, data.watchedEpisodes)
-              : data.watchedEpisodes || {};
+              ? mergeWatchedEpisodes(preAuthState!.watchedEpisodes, data.watchedEpisodes, preAuthState!.episodeRemoved, data.episodeRemoved)
+              : mergeWatchedEpisodes(local.watchedEpisodes, data.watchedEpisodes, local.episodeRemoved, data.episodeRemoved);
             const cloudLists = Array.isArray(data.customLists) ? data.customLists : [];
-            const cloudListIds = new Set(cloudLists.map((l: any) => l.id));
+            const cloudListIds = new Set(cloudLists.map((l: { id: string }) => l.id));
             const mergedLists = hasGuestItems
               ? [...cloudLists, ...preAuthState!.customLists.filter((l) => !cloudListIds.has(l.id))]
               : cloudLists;
@@ -162,10 +244,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   hideSpoilers: data.hideSpoilers,
                   myProviders: data.myProviders,
                   watchlistPublic: Boolean(data.watchlistPublic),
+                  watchlistRemoved: mergedRemovedWatchlist,
+                  episodeRemoved: mergedRemovedEpisodes,
                 }
               );
               if (data.themePreference) {
                 applyThemePreference(data.themePreference);
+              }
+              if (Array.isArray(data.hiddenCommentIds)) {
+                applyHiddenCommentIds(data.hiddenCommentIds);
               }
             } finally {
               queueMicrotask(() => {
@@ -173,18 +260,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               });
             }
 
-            // Persist merged guest items back to Firestore if guest had local items
-            if (!data.watchlistPublic) {
-              await setDoc(
-                publicProfileRef,
-                {
-                  watchlist: {},
-                  watchlistPublic: false,
-                  updatedAt: new Date().toISOString(),
-                },
-                { merge: true }
-              ).catch(() => {});
-            }
+            await scrubPublicProfile(newUser.uid, Boolean(data.watchlistPublic), mergedWatchlist).catch(() => {});
 
             if (hasGuestItems) {
               const nowIso = new Date().toISOString();
@@ -200,19 +276,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   watchHistory: mergedWatchHistory,
                   movieWatchLogs: mergedMovieWatchLogs,
                   showRatings: mergedShowRatings,
-                  updatedAt: nowIso,
-                },
-                { merge: true }
-              ).catch(() => {});
-              const publicWatchlist = Boolean(data.watchlistPublic) ? mergedWatchlist : {};
-              await setDoc(
-                publicProfileRef,
-                {
-                  watchlist: publicWatchlist,
-                  watchlistPublic: Boolean(data.watchlistPublic),
-                  watchedMovies: mergedWatchedMovies,
-                  movieReviews: mergedReviews,
-                  libraryStatuses: mergedStatuses,
+                  watchlistRemoved: mergedRemovedWatchlist,
+                  episodeRemoved: mergedRemovedEpisodes,
                   updatedAt: nowIso,
                 },
                 { merge: true }
@@ -220,6 +285,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           } else {
             setOnboardingComplete(false);
+            setProfileError(null);
             const state = useStore.getState();
             const nowIso = new Date().toISOString();
             const displayName = (newUser.displayName || newUser.email?.split('@')[0] || 'User').slice(0, 120);
@@ -241,6 +307,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               watchHistory: state.watchHistory,
               movieWatchLogs: state.movieWatchLogs,
               showRatings: state.showRatings,
+              watchlistRemoved: state.watchlistRemoved,
+              episodeRemoved: state.episodeRemoved,
               themePreference: state.themePreference,
               hideSpoilers: state.hideSpoilers,
               myProviders: state.myProviders,
@@ -256,15 +324,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               photoURL,
               watchlist: {},
               watchlistPublic: false,
-              movieReviews: state.movieReviews,
-              watchedMovies: state.watchedMovies,
-              libraryStatuses: state.libraryStatuses,
               createdAt: nowIso,
               updatedAt: nowIso,
             }).catch(() => {});
           }
         } catch (err) {
-          console.error("Error fetching user data:", err);
+          console.error('Error fetching user data:', err);
+          setProfileError('Could not load your library. Check your connection and try again.');
         }
       }
 
@@ -275,15 +341,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [profileReloadKey]);
 
-  // Sync only dirty slices back to Firestore (debounced 1s)
   useEffect(() => {
-    if (!user) return;
+    if (!user || profileError) return;
 
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     const dirtyPrivate: Record<string, unknown> = {};
     const dirtyPublic: Record<string, unknown> = {};
+
+    const onHiddenChanged = (event: Event) => {
+      const ids = (event as CustomEvent<string[]>).detail;
+      if (!Array.isArray(ids)) return;
+      dirtyPrivate.hiddenCommentIds = ids;
+      setSyncStatus('syncing');
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(flushDirtySync, 1000);
+    };
+    window.addEventListener('bp:hidden-comments-changed', onHiddenChanged);
 
     const unsubStore = useStore.subscribe((state, prevState) => {
       if (isHydratingRef.current) return;
@@ -301,13 +376,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dirtyPublic.watchlist = state.watchlistPublic ? state.watchlist : {};
         hasChanges = true;
       }
+      if (state.watchlistRemoved !== prevState.watchlistRemoved) {
+        dirtyPrivate.watchlistRemoved = state.watchlistRemoved;
+        hasChanges = true;
+      }
       if (state.watchedEpisodes !== prevState.watchedEpisodes) {
         dirtyPrivate.watchedEpisodes = state.watchedEpisodes;
         hasChanges = true;
       }
+      if (state.episodeRemoved !== prevState.episodeRemoved) {
+        dirtyPrivate.episodeRemoved = state.episodeRemoved;
+        hasChanges = true;
+      }
       if (state.watchedMovies !== prevState.watchedMovies) {
         dirtyPrivate.watchedMovies = state.watchedMovies;
-        dirtyPublic.watchedMovies = state.watchedMovies;
         hasChanges = true;
       }
       if (state.customLists !== prevState.customLists) {
@@ -316,7 +398,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (state.movieReviews !== prevState.movieReviews) {
         dirtyPrivate.movieReviews = state.movieReviews;
-        dirtyPublic.movieReviews = state.movieReviews;
         hasChanges = true;
       }
       if (state.showPlaylists !== prevState.showPlaylists) {
@@ -325,7 +406,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (state.libraryStatuses !== prevState.libraryStatuses) {
         dirtyPrivate.libraryStatuses = state.libraryStatuses;
-        dirtyPublic.libraryStatuses = state.libraryStatuses;
         hasChanges = true;
       }
       if (state.rewatchCounts !== prevState.rewatchCounts) {
@@ -403,6 +483,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               uid: user.uid,
               displayName,
               photoURL,
+              movieReviews: deleteField(),
+              watchedMovies: deleteField(),
+              libraryStatuses: deleteField(),
               updatedAt: nowIso,
             }
           : null;
@@ -410,7 +493,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       Object.keys(snapshotPrivate).forEach((k) => delete dirtyPrivate[k]);
       Object.keys(snapshotPublic).forEach((k) => delete dirtyPublic[k]);
 
-      // Use mergeFields so top-level map replacements actually delete removed/unwatched keys in Firestore
       setDoc(doc(db, 'users', user.uid), privatePayload, {
         mergeFields: Object.keys(privatePayload),
       })
@@ -419,7 +501,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSyncStatus('synced');
         })
         .catch((err) => {
-          console.error("Error syncing to Firestore:", err);
+          console.error('Error syncing to Firestore:', err);
           Object.entries(snapshotPrivate).forEach(([k, v]) => {
             if (!(k in dirtyPrivate)) dirtyPrivate[k] = v;
           });
@@ -454,26 +536,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       (snap) => {
         if (!snap.exists() || isHydratingRef.current) return;
         const data = snap.data();
-        const remoteUpdated = parseUpdatedAtMs(data.updatedAt);
         const local = useStore.getState();
-        const mergedWatchlist = mergeWatchlists(local.watchlist, data.watchlist, remoteUpdated);
-        const mergedEpisodes = mergeWatchedEpisodes(local.watchedEpisodes, data.watchedEpisodes);
-        const watchlistChanged = JSON.stringify(mergedWatchlist) !== JSON.stringify(local.watchlist);
-        const episodesChanged = JSON.stringify(mergedEpisodes) !== JSON.stringify(local.watchedEpisodes);
-        if (!watchlistChanged && !episodesChanged) return;
+        const pending = Object.keys(dirtyPrivate).length > 0;
+        const mergedRemovedWatchlist = mergeTombstones(local.watchlistRemoved, data.watchlistRemoved);
+        const mergedRemovedEpisodes = mergeTombstones(local.episodeRemoved, data.episodeRemoved);
+        const mergedWatchlist = mergeWatchlists(
+          local.watchlist,
+          data.watchlist,
+          local.watchlistRemoved,
+          data.watchlistRemoved
+        );
+        const mergedEpisodes = mergeWatchedEpisodes(
+          local.watchedEpisodes,
+          data.watchedEpisodes,
+          local.episodeRemoved,
+          data.episodeRemoved
+        );
+
+        const nextLists = pending && dirtyPrivate.customLists
+          ? local.customLists
+          : (Array.isArray(data.customLists) ? data.customLists : local.customLists);
+        const nextReviews = pending && dirtyPrivate.movieReviews
+          ? local.movieReviews
+          : mergeRecordMaps(local.movieReviews, data.movieReviews, false);
+        const nextMovies = pending && dirtyPrivate.watchedMovies
+          ? local.watchedMovies
+          : mergeRecordMaps(local.watchedMovies, data.watchedMovies, false);
+
+        const changed =
+          JSON.stringify(mergedWatchlist) !== JSON.stringify(local.watchlist) ||
+          JSON.stringify(mergedEpisodes) !== JSON.stringify(local.watchedEpisodes) ||
+          JSON.stringify(mergedRemovedWatchlist) !== JSON.stringify(local.watchlistRemoved) ||
+          JSON.stringify(mergedRemovedEpisodes) !== JSON.stringify(local.episodeRemoved) ||
+          JSON.stringify(nextLists) !== JSON.stringify(local.customLists) ||
+          JSON.stringify(nextReviews) !== JSON.stringify(local.movieReviews) ||
+          JSON.stringify(nextMovies) !== JSON.stringify(local.watchedMovies);
+
+        if (!changed) return;
+
         isHydratingRef.current = true;
-        local.setStoreData(mergedWatchlist, mergedEpisodes, data.customLists || local.customLists, data.movieReviews || local.movieReviews, {
-          watchedMovies: data.watchedMovies || local.watchedMovies,
-          showPlaylists: data.showPlaylists || local.showPlaylists,
-          libraryStatuses: data.libraryStatuses || local.libraryStatuses,
-          rewatchCounts: data.rewatchCounts || local.rewatchCounts,
-          watchHistory: data.watchHistory || local.watchHistory,
-          movieWatchLogs: data.movieWatchLogs || local.movieWatchLogs,
-          showRatings: data.showRatings || local.showRatings,
+        local.setStoreData(mergedWatchlist, mergedEpisodes, nextLists, nextReviews as typeof local.movieReviews, {
+          watchedMovies: nextMovies as typeof local.watchedMovies,
+          showPlaylists: pending && dirtyPrivate.showPlaylists ? local.showPlaylists : (data.showPlaylists || local.showPlaylists),
+          libraryStatuses: pending && dirtyPrivate.libraryStatuses ? local.libraryStatuses : (data.libraryStatuses || local.libraryStatuses),
+          rewatchCounts: pending && dirtyPrivate.rewatchCounts ? local.rewatchCounts : (data.rewatchCounts || local.rewatchCounts),
+          watchHistory: pending && dirtyPrivate.watchHistory ? local.watchHistory : (data.watchHistory || local.watchHistory),
+          movieWatchLogs: pending && dirtyPrivate.movieWatchLogs ? local.movieWatchLogs : (data.movieWatchLogs || local.movieWatchLogs),
+          showRatings: pending && dirtyPrivate.showRatings ? local.showRatings : (data.showRatings || local.showRatings),
           themePreference: data.themePreference || local.themePreference,
           hideSpoilers: data.hideSpoilers ?? local.hideSpoilers,
           myProviders: data.myProviders || local.myProviders,
           watchlistPublic: Boolean(data.watchlistPublic),
+          watchlistRemoved: mergedRemovedWatchlist,
+          episodeRemoved: mergedRemovedEpisodes,
         });
         queueMicrotask(() => {
           isHydratingRef.current = false;
@@ -485,12 +600,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       unsubStore();
       unsubRemote();
+      window.removeEventListener('bp:hidden-comments-changed', onHiddenChanged);
       window.removeEventListener('pagehide', handlePageHide);
       if (debounceTimer) clearTimeout(debounceTimer);
       if (retryTimer) clearTimeout(retryTimer);
       flushDirtySync();
     };
-  }, [user]);
+  }, [user, profileError]);
 
   const completeOnboarding = async (profileData?: OnboardingProfileData) => {
     if (!user) return;
@@ -542,14 +658,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       setOnboardingComplete(true);
-    } catch (err: any) {
-      console.error("Failed to complete onboarding:", err);
+    } catch (err: unknown) {
+      console.error('Failed to complete onboarding:', err);
       throw err;
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, onboardingComplete, completeOnboarding }}>
+    <AuthContext.Provider value={{ user, loading, onboardingComplete, profileError, retryProfileLoad, completeOnboarding }}>
       {children}
     </AuthContext.Provider>
   );

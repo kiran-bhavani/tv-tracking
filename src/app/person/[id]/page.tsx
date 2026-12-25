@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { getPersonDetails } from '@/lib/tmdb';
 import { getImageUrl } from '@/lib/utils';
 import BackButton from '@/components/BackButton';
+import DetailNavActions from '@/components/DetailNavActions';
+import CatalogLoadError from '@/components/CatalogLoadError';
 import ShowCard from '@/components/ShowCard';
 import type { Metadata } from 'next';
 
@@ -35,8 +37,9 @@ export default async function PersonDetailsPage({ params }: { params: Promise<{ 
   try {
     person = await getPersonDetails(id);
     if (!person || !person.id) notFound();
-  } catch {
-    notFound();
+  } catch (err) {
+    if (String(err).includes('404')) notFound();
+    return <CatalogLoadError title="Could not load this person" />;
   }
 
   const profileUrl = getImageUrl(person.profile_path, 'h632');
@@ -65,6 +68,7 @@ export default async function PersonDetailsPage({ params }: { params: Promise<{ 
         {/* Liquid Glass Profile Hero */}
         <section className="relative glass-tier-1 rounded-[2rem] p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col sm:flex-row gap-6 items-center sm:items-end">
           <BackButton />
+          <DetailNavActions />
 
           <div className="w-32 h-48 sm:w-40 sm:h-60 flex-shrink-0 rounded-[1rem] overflow-hidden shadow-2xl relative glass-tier-2">
             {person.profile_path ? (

@@ -5,6 +5,8 @@ import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
+  terminate,
+  clearIndexedDbPersistence,
   Firestore,
 } from "firebase/firestore";
 
@@ -39,3 +41,13 @@ try {
 }
 
 export { db };
+
+export async function clearFirestoreCache() {
+  if (typeof window === 'undefined') return;
+  try {
+    await terminate(db);
+    await clearIndexedDbPersistence(db);
+  } catch {
+    // Persistence may already be cleared or unsupported in this browser.
+  }
+}
