@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import DynamicThemeProvider from '@/components/DynamicThemeProvider';
-import Link from 'next/link';
 import BackButton from '@/components/BackButton';
 import DetailNavActions from '@/components/DetailNavActions';
 import { notFound } from 'next/navigation';
@@ -11,18 +10,15 @@ import ShowProgress from '@/components/ShowProgress';
 import ShowRatingBar from '@/components/ShowRatingBar';
 import SeasonAccordion from '@/components/SeasonAccordion';
 import MarkUpToDateButton from '@/components/MarkUpToDateButton';
-import ShowCard from '@/components/ShowCard';
 import SaveToListButton from '@/components/SaveToListButton';
 import OverviewText from '@/components/OverviewText';
-import MediaGallery from '@/components/MediaGallery';
 import ShowPlaylistsManager from '@/components/ShowPlaylistsManager';
 import WatchProviders from '@/components/WatchProviders';
 import NextEpisodeCard from '@/components/NextEpisodeCard';
 import ShowrunnerCard from '@/components/ShowrunnerCard';
 import ShareStoryButton from '@/components/ShareStoryButton';
-import MdlBadges from '@/components/MdlBadges';
-import ShowComments from '@/components/ShowComments';
-import TriviaQuotesCard from '@/components/TriviaQuotesCard';
+import { ShowCatalogExtras } from '@/components/CatalogExtras';
+import PreviouslyOnCard from '@/components/PreviouslyOnCard';
 import { fetchOmdbDetails } from '@/lib/omdb';
 import { fetchTraktDetails } from '@/lib/trakt';
 import { fetchTvmazeShow } from '@/lib/tvmaze';
@@ -71,11 +67,6 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
   const backdropUrl = getImageUrl(show.backdrop_path, 'w780');
   const posterUrl = getImageUrl(show.poster_path, 'w500');
 
-  const similarShows =
-    show.recommendations?.results?.length > 0
-      ? show.recommendations.results
-      : show.similar?.results || [];
-
   let finalOverview = show.overview;
   let traktRating: string | null = null;
   let imdbRating: string | null = null;
@@ -107,14 +98,14 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
         episode_count: s.episode_count,
       }))
     : [];
+  const isAnime = show.original_language === 'ja' || Boolean(show.genres?.some((g: any) => g.id === 16));
 
   return (
     <DynamicThemeProvider imageUrl={posterUrl}>
       <div className="min-h-screen pb-nav">
-        <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
-          {/* Liquid Glass Backdrop Hero */}
-          <section className="bp-hero relative rounded-[2rem] glass-tier-1">
-            <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
+        <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-3 md:pt-5 flex flex-col gap-5">
+          <section className="bp-hero relative rounded-[1.5rem] glass-tier-1">
+            <div className="absolute inset-0 rounded-[1.5rem] overflow-hidden">
               <Image
                 src={backdropUrl}
                 alt={show.name}
@@ -131,90 +122,70 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
             <BackButton />
             <DetailNavActions />
 
-            <div className="relative z-10 p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col lg:flex-row gap-6 lg:gap-8 items-start lg:items-end">
-              {/* Show Poster */}
-              <div className="w-32 sm:w-44 lg:w-48 shrink-0 rounded-[1rem] overflow-hidden glass-tier-2 shadow-2xl relative aspect-[2/3]">
+            <div className="relative z-10 p-4 pt-14 sm:p-5 sm:pt-16 flex flex-col gap-3">
+              <div className="flex flex-row gap-4 items-end">
+              <div className="w-20 sm:w-28 shrink-0 rounded-[0.875rem] overflow-hidden glass-tier-2 shadow-2xl relative aspect-[2/3]">
                 <Image
                   src={posterUrl}
                   alt={show.name}
                   fill
-                  sizes="(max-width: 640px) 128px, 192px"
+                  sizes="(max-width: 640px) 80px, 112px"
                   className="object-cover"
                   priority
                 />
               </div>
 
-              {/* Hero Metadata & Actions */}
-              <div className="bp-hero-copy flex-1 flex flex-col gap-3.5 min-w-0 w-full">
-                {/* Status & Rating Pills */}
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="bp-hero-copy flex-1 flex flex-col gap-2.5 min-w-0 w-full">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {primaryNetwork && (
                     primaryNetwork.logo_path ? (
-                      <div className="h-7 w-16 relative bg-white/85 backdrop-blur-md border border-white/20 px-2 py-0.5 rounded-full shadow-sm">
+                      <div className="h-6 w-14 relative bg-white/85 backdrop-blur-md border border-white/20 px-2 py-0.5 rounded-full shadow-sm">
                         <Image
                           src={getImageUrl(primaryNetwork.logo_path, 'w92')}
                           alt={primaryNetwork.name}
                           fill
-                          sizes="64px"
+                          sizes="56px"
                           className="object-contain p-1"
                         />
                       </div>
                     ) : (
-                      <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface)]">
+                      <span className="px-2.5 py-0.5 rounded-full glass-tier-2 text-[11px] font-semibold text-[var(--md-sys-color-on-surface)]">
                         {primaryNetwork.name}
                       </span>
                     )
                   )}
-                  <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-primary)] flex items-center gap-1 tabular-nums">
-                    <span className="material-symbols-rounded text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                  <span className="px-2.5 py-0.5 rounded-full glass-tier-2 text-[11px] font-semibold text-[var(--md-sys-color-primary)] flex items-center gap-1 tabular-nums">
+                    <span className="material-symbols-rounded text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                     {typeof show.vote_average === 'number' ? show.vote_average.toFixed(1) : 'N/A'} TMDB
                     {imdbRating && ` · IMDb ${imdbRating}`}
                     {traktRating && ` · Trakt ${traktRating}`}
                   </span>
                   {tvRating && (
-                    <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface)]">
+                    <span className="px-2.5 py-0.5 rounded-full glass-tier-2 text-[11px] font-semibold text-[var(--md-sys-color-on-surface)]">
                       {tvRating}
                     </span>
                   )}
                   {show.status && (
-                    <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                    <span className="px-2.5 py-0.5 rounded-full glass-tier-2 text-[11px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
                       {show.status}
                     </span>
                   )}
-                  <span className="px-3 py-1 rounded-full glass-tier-2 text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)] tabular-nums">
-                    {show.number_of_seasons} {show.number_of_seasons === 1 ? 'Season' : 'Seasons'}
-                  </span>
                 </div>
 
-                {/* Title & Subline */}
                 <div>
-                  <h1 className="text-3xl sm:text-5xl font-extrabold text-[var(--md-sys-color-on-surface)] tracking-tight leading-tight">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--md-sys-color-on-surface)] tracking-tight leading-tight">
                     {show.name}
                   </h1>
-                  <p className="mt-2 text-[14px] sm:text-[15px] text-[var(--md-sys-color-on-surface-variant)]">
+                  <p className="mt-1 text-[13px] sm:text-[14px] text-[var(--md-sys-color-on-surface-variant)]">
                     {show.first_air_date?.split('-')[0] || 'TBA'}
                     {show.genres?.length > 0 && ` · ${show.genres.slice(0, 3).map((g: any) => g.name).join(' · ')}`}
-                    {bingeDuration && ` · Binge: ${bingeDuration} (${show.number_of_episodes} eps)`}
+                    {bingeDuration && ` · ${bingeDuration}`}
                   </p>
                 </div>
+              </div>
+              </div>
 
-                {/* Genre Pills */}
-                {show.genres && show.genres.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {show.genres.map((genre: any) => (
-                      <Link
-                        key={genre.id}
-                        href={`/discover?genre=${genre.id}`}
-                        className="text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)] glass-tier-2 hover:bg-[var(--md-sys-color-primary-container)]/20 hover:text-[var(--md-sys-color-primary)] px-3 py-1 rounded-full transition-colors"
-                      >
-                        {genre.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-
-                {/* Action Row */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <div className="bp-hero-copy flex flex-wrap items-center gap-2">
                   <WatchlistButton
                     show={{
                       id: show.id,
@@ -241,12 +212,10 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                     year={show.first_air_date?.split('-')[0]}
                   />
                 </div>
-              </div>
             </div>
           </section>
 
-          {/* Mobile: progress and next episode sit above seasons */}
-          <div className="lg:hidden flex flex-col gap-5">
+          <div className="flex flex-col gap-4">
             <ShowProgress
               showId={show.id}
               totalEpisodes={show.number_of_episodes || 0}
@@ -254,114 +223,33 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
               nextEpisodeAirDate={show.next_episode_to_air?.air_date}
             />
             {show.next_episode_to_air && <NextEpisodeCard nextEpisode={show.next_episode_to_air} />}
-            <section className="flex flex-col gap-4">
-              <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Seasons &amp; Episodes</h2>
+            <PreviouslyOnCard showId={show.id} />
+            <section className="flex flex-col gap-3">
+              <h2 className="text-[18px] font-semibold text-[var(--md-sys-color-on-surface)]">Seasons &amp; Episodes</h2>
               <SeasonAccordion showId={show.id} seasons={show.seasons || []} />
             </section>
           </div>
 
-          {/* 2-Column Content Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Sidebar (4 columns) */}
             <aside className="lg:col-span-4 lg:sticky lg:top-6 flex flex-col gap-5">
-              <div className="hidden lg:flex lg:flex-col lg:gap-5">
-                <ShowProgress
-                  showId={show.id}
-                  totalEpisodes={show.number_of_episodes || 0}
-                  mediaType="tv"
-                  nextEpisodeAirDate={show.next_episode_to_air?.air_date}
-                />
-                {show.next_episode_to_air && <NextEpisodeCard nextEpisode={show.next_episode_to_air} />}
-              </div>
               <ShowRatingBar showId={show.id} />
               {show.created_by && show.created_by.length > 0 && <ShowrunnerCard createdBy={show.created_by} />}
               <WatchProviders providersData={show["watch/providers"]} />
               <ShowPlaylistsManager showId={show.id} />
             </aside>
 
-            {/* Right Main Column (8 columns) */}
             <div className="lg:col-span-8 flex flex-col gap-7 min-w-0">
-              <section className="hidden lg:flex flex-col gap-4">
-                <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Seasons &amp; Episodes</h2>
-                <SeasonAccordion showId={show.id} seasons={show.seasons || []} />
-              </section>
               <div className="glass-tier-1 rounded-[2rem] p-5 sm:p-6">
                 <OverviewText initialText={finalOverview} language={show.original_language} type="show" title={show.name} />
-                <div className="mt-4">
-                  <MdlBadges
-                    title={show.name}
-                    originalName={show.original_name}
-                    originalLanguage={show.original_language}
-                    mediaType="tv"
-                    translationLanguages={(show.translations?.translations || []).map((t: any) => t.english_name || t.name)}
-                    keywords={show.keywords?.results || []}
-                  />
-                </div>
               </div>
-
-              <TriviaQuotesCard title={show.name} type="show" tagline={show.tagline} />
-              <MediaGallery videos={show.videos?.results} images={show.images?.backdrops?.slice(0, 8)} />
-
-              {show.credits?.cast?.length > 0 && (
-                <section className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Top Cast</h2>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                    {show.credits.cast.slice(0, 10).map((actor: any) => (
-                      <Link
-                        href={`/person/${actor.id}`}
-                        key={actor.id}
-                        className="glass-tier-1 rounded-[1.25rem] p-2.5 flex flex-col gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring group"
-                      >
-                        <div className="w-full aspect-[3/4] rounded-[0.875rem] overflow-hidden relative bg-[var(--md-sys-color-surface-container-high)]">
-                          {actor.profile_path ? (
-                            <Image
-                              src={getImageUrl(actor.profile_path, 'w500')}
-                              alt={actor.name}
-                              fill
-                              sizes="140px"
-                              className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)]">
-                              <span className="material-symbols-rounded text-[32px]">person</span>
-                            </div>
-                          )}
-                        </div>
-                        <div className="px-0.5 min-w-0">
-                          <p className="text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] truncate leading-tight">
-                            {actor.name}
-                          </p>
-                          <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] truncate leading-tight mt-0.5">
-                            {actor.character}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              <ShowComments
-                id={show.id}
-                type="show"
+              <ShowCatalogExtras
+                showId={show.id}
                 title={show.name}
-                isAnime={show.original_language === 'ja' || Boolean(show.genres?.some((g: any) => g.id === 16))}
+                tagline={show.tagline}
+                originalName={show.original_name}
+                originalLanguage={show.original_language}
+                isAnime={isAnime}
               />
-
-              {similarShows.length > 0 && (
-                <section className="flex flex-col gap-4">
-                  <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">
-                    Similar Shows
-                  </h2>
-                  <div className="flex overflow-x-auto gap-4 pb-2 snap-x snap-mandatory hide-scrollbar">
-                    {similarShows.slice(0, 10).map((similarShow: any) => (
-                      <ShowCard key={similarShow.id} show={similarShow} />
-                    ))}
-                  </div>
-                </section>
-              )}
             </div>
           </div>
         </div>

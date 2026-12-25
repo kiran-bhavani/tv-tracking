@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 import TopNav from '@/components/TopNav';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
 import SmartShelves from '@/components/SmartShelves';
+import ListShelves from '@/components/ListShelves';
+import TonightCard from '@/components/TonightCard';
 import UpNextDeck from '@/components/UpNextDeck';
 import MiniScheduleBento from '@/components/MiniScheduleBento';
 import FilterSortSheet from '@/components/FilterSortSheet';
@@ -41,7 +44,7 @@ const SORT_OPTIONS = [
 ] as const;
 
 export default function WatchlistPage() {
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useStoreHydrated();
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [activeHeroId, setActiveHeroId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<
@@ -58,10 +61,6 @@ export default function WatchlistPage() {
   const removeFromWatchlist = useStore((state) => state.removeFromWatchlist);
   const setLibraryStatus = useStore((state) => state.setLibraryStatus);
   const toggleEpisodeWatched = useStore((state) => state.toggleEpisodeWatched);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const allTvShows = Object.values(watchlistMap || {}).filter((show) => show?.type === 'tv');
 
@@ -146,7 +145,7 @@ export default function WatchlistPage() {
 
   const statusCountLabel =
     STATUS_OPTIONS.find((s) => s.id === statusFilter)?.label || 'Watching';
-  const badgeText = mounted ? `${activeShows.length} ${statusCountLabel}` : undefined;
+  const badgeText = hydrated ? `${activeShows.length} ${statusCountLabel}` : undefined;
   const sortLabel = SORT_OPTIONS.find((s) => s.id === sortMode)?.label || 'Recently Watched';
 
   return (
@@ -168,7 +167,7 @@ export default function WatchlistPage() {
               <h1 className="text-[32px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
                 Shows
               </h1>
-              {mounted && (
+              {hydrated && (
                 <span className="px-3.5 py-1 rounded-full glass-tier-1 text-[12px] font-semibold text-[var(--md-sys-color-primary)] border border-[var(--md-sys-color-primary-container)]/30 tabular-nums">
                   {activeShows.length} {statusCountLabel}
                 </span>
@@ -204,7 +203,7 @@ export default function WatchlistPage() {
           </div>
 
           {/* Full-pill Filter Chips */}
-          {mounted && (
+          {hydrated && (
             <div className="chip-scroll flex items-center gap-2 py-1">
               <button
                 type="button"
@@ -239,8 +238,10 @@ export default function WatchlistPage() {
           )}
         </section>
 
+        {hydrated && <TonightCard prefer="tv" />}
+
         {/* 2-Column Top Grid: Up Next Hero + Airing This Week */}
-        {mounted && statusFilter === 'active' && activeShows.length > 0 && (
+        {hydrated && statusFilter === 'active' && activeShows.length > 0 && (
           <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
             <div className="xl:col-span-7">
               <UpNextDeck embedded onActiveHeroChange={setActiveHeroId} />
@@ -252,15 +253,8 @@ export default function WatchlistPage() {
         )}
 
         {/* Active Queue Section */}
-        {!mounted ? (
-          <div className="space-y-6">
-            <div className="h-[340px] rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-52 rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
-              ))}
-            </div>
-          </div>
+        {!hydrated ? (
+          <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)]">Loading your shows…</p>
         ) : (
           <>
             {queueShows.length > 0 && (
@@ -626,6 +620,7 @@ export default function WatchlistPage() {
               </section>
             )}
 
+            <ListShelves />
             <ForYouRecommendations type="tv" />
             <SmartShelves />
           </>

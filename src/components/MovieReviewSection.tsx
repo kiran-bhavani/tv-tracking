@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useStore, WatchlistShow, MovieReview } from '@/store/useStore';
 import { AnimatePresence } from 'framer-motion';
 import MovieRatingModal from './MovieRatingModal';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 
 const EMPTY_WATCH_LOGS: MovieReview[] = [];
 
@@ -14,10 +15,13 @@ interface MovieReviewSectionProps {
 }
 
 export default function MovieReviewSection({ movieId, movieTitle, movieData }: MovieReviewSectionProps) {
+  const hydrated = useStoreHydrated();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rewatchMode, setRewatchMode] = useState(false);
-  const review = useStore((state) => state.movieReviews[movieId]);
-  const watchLogs = useStore((state) => state.movieWatchLogs?.[movieId] ?? EMPTY_WATCH_LOGS);
+  const storedReview = useStore((state) => state.movieReviews[movieId]);
+  const storedLogs = useStore((state) => state.movieWatchLogs?.[movieId] ?? EMPTY_WATCH_LOGS);
+  const review = hydrated ? storedReview : undefined;
+  const watchLogs = hydrated ? storedLogs : EMPTY_WATCH_LOGS;
 
   return (
     <div className="px-4 mt-6">

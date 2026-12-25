@@ -26,6 +26,7 @@ const QUICK_ROUTES = [
   { label: 'Schedule', path: '/calendar', icon: 'calendar_month' },
   { label: 'Community', path: '/community', icon: 'group' },
   { label: 'Profile & Stats', path: '/profile', icon: 'person' },
+  { label: 'My Lists', path: '/profile', icon: 'playlist_play' },
   { label: 'Watch Diary', path: '/diary', icon: 'history_edu' },
   { label: 'Settings & Backup', path: '/settings', icon: 'settings' },
 ];

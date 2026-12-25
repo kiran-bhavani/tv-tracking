@@ -1,11 +1,12 @@
 "use client";
 
 import { useStore, WatchedEpisode, findWatchlistItem } from '@/store/useStore';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { canonicalEpisodeId, findWatchedEpisode, getImageUrl } from '@/lib/utils';
 import { logActivity } from '@/lib/activity';
 import Image from 'next/image';
 import AccessibleModal from './ui/AccessibleModal';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 
 interface EpisodeRowProps {
   showId: number;
@@ -15,7 +16,7 @@ interface EpisodeRowProps {
 }
 
 export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: EpisodeRowProps) {
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useStoreHydrated();
   const [showPrompt, setShowPrompt] = useState(false);
 
   const seasonNumber = episode.season_number ?? 1;
@@ -28,17 +29,13 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
   const toggleEpisodeSkipped = useStore((state) => state.toggleEpisodeSkipped);
   const markPreviousAsWatched = useStore((state) => state.markPreviousAsWatched);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const showEpisodes = watchedEpisodes[showId];
-  const matchedEpisode = mounted
+  const matchedEpisode = hydrated
     ? findWatchedEpisode(showEpisodes, seasonNumber, episodeNumber, episode.id)
     : undefined;
   const isSkipped = Boolean((matchedEpisode as WatchedEpisode | undefined)?.skipped);
   const isWatched = Boolean(matchedEpisode) && !isSkipped;
-  const spoilerHidden = mounted && hideSpoilers && !isWatched && !isSkipped;
+  const spoilerHidden = hydrated && hideSpoilers && !isWatched && !isSkipped;
 
   const handleToggle = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -187,7 +184,7 @@ export default function EpisodeRow({ showId, episode, allEpisodes, onClick }: Ep
             aria-label={isWatched ? `Unmark ${episode.name} as watched` : `Mark ${episode.name} as watched`}
             title={isWatched ? 'Watched (Click to unmark)' : 'Mark episode as watched'}
             className={`w-11 h-11 rounded-full flex justify-center items-center flex-shrink-0 transition-all active:scale-90 ${
-              !mounted
+              !hydrated
                 ? 'bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]'
                 : isWatched
                 ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-sm'

@@ -11,7 +11,9 @@ function isCacheableReadPath(path: string): boolean {
     path.startsWith('/discover/') ||
     path.startsWith('/genre/') ||
     path.startsWith('/watch/providers/') ||
-    path.startsWith('/trending/')
+    path.startsWith('/trending/') ||
+    path.startsWith('/collection/') ||
+    /^\/(tv|movie)\/\d+/.test(path)
   );
 }
 
@@ -154,8 +156,16 @@ export const getUpcomingEpisodes = async (showIds: number[]) => {
   return results;
 };
 
+export async function getShowBasics(seriesId: string | number) {
+  return fetchTMDB(`/tv/${seriesId}?language=en-US`);
+}
+
 export async function getShowDetails(seriesId: string | number) {
   return fetchTMDB(`/tv/${seriesId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,content_ratings,keywords&include_image_language=en,null`);
+}
+
+export async function getShowExtras(seriesId: string | number) {
+  return fetchTMDB(`/tv/${seriesId}?append_to_response=credits,similar,recommendations,videos,images,translations,keywords&include_image_language=en,null`);
 }
 
 export async function getSeasonDetails(seriesId: string | number, seasonNumber: string | number) {
@@ -227,6 +237,10 @@ export async function getPersonDetails(personId: string | number) {
 
 export async function getMovieDetails(movieId: string | number) {
   return fetchTMDB(`/movie/${movieId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,release_dates,keywords&include_image_language=en,null`);
+}
+
+export async function getMovieExtras(movieId: string | number) {
+  return fetchTMDB(`/movie/${movieId}?append_to_response=credits,similar,recommendations,videos,images,translations,keywords&include_image_language=en,null`);
 }
 
 export async function getEpisodeDetails(seriesId: string | number, seasonNumber: string | number, episodeNumber: string | number) {

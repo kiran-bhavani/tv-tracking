@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/utils.test.ts src/lib/libraryMerge.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/utils.test.ts src/lib/libraryMerge.test.ts src/lib/watchTonight.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.15.0",

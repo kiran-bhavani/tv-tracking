@@ -449,9 +449,11 @@ export default function ProfilePage() {
                   >
                     <div className="relative z-10 flex flex-col h-full">
                       <div className="flex-1 mb-5">
-                        <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg mb-1">
-                          {list.name}
-                        </h3>
+                        <Link href={`/lists/${list.id}`} className="block">
+                          <h3 className="font-bold text-[var(--md-sys-color-on-surface)] text-lg mb-1">
+                            {list.name}
+                          </h3>
+                        </Link>
                         <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] line-clamp-2">
                           {list.description}
                         </p>

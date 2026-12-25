@@ -44,7 +44,7 @@ const AUTH_HIDDEN_ROUTES = new Set([
 function isActivePath(pathname: string, path: string) {
   if (path === '/') return pathname === '/';
   if (path === '/profile') {
-    return pathname === '/profile' || pathname.startsWith('/profile/');
+    return pathname === '/profile' || pathname.startsWith('/profile/') || pathname.startsWith('/lists/');
   }
   return pathname.startsWith(path);
 }

@@ -2,9 +2,10 @@
 
 import { useStore, WatchlistShow, findWatchlistItem, LibraryStatus } from '@/store/useStore';
 import { getMediaKey } from '@/lib/utils';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { showAppToast } from '@/components/ui/ToastProvider';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 
 const STATUS_OPTIONS: Array<{ value: LibraryStatus; label: string }> = [
   { value: 'watching', label: 'Watching' },
@@ -16,7 +17,7 @@ const STATUS_OPTIONS: Array<{ value: LibraryStatus; label: string }> = [
 ];
 
 export default function WatchlistButton({ show }: { show: WatchlistShow }) {
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useStoreHydrated();
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
 
   const watchlist = useStore((state) => state.watchlist);
@@ -25,13 +26,9 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   const removeFromWatchlist = useStore((state) => state.removeFromWatchlist);
   const setLibraryStatus = useStore((state) => state.setLibraryStatus);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
+  if (!hydrated) {
     return (
-      <div className="flex-1 min-w-[180px] h-[52px] rounded-full bg-[var(--md-sys-color-surface-variant)] animate-pulse" />
+      <div className="flex-1 min-w-[180px] h-11 rounded-full bg-[var(--md-sys-color-surface-variant)]" />
     );
   }
 

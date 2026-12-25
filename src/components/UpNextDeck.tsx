@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useStore, WatchlistShow, ShowPlaylist } from '@/store/useStore';
 import { logActivity } from '@/lib/activity';
-import { getSeasonDetails, getShowDetails } from '@/lib/tmdb-client';
+import { getSeasonDetails, getShowBasics } from '@/lib/tmdb-client';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -129,7 +129,7 @@ export default function UpNextDeck({
 
     if (!heroHasBackdrop && !fetchedBackdropsRef.current.has(heroShowId)) {
       fetchedBackdropsRef.current.add(heroShowId);
-      getShowDetails(heroShowId)
+      getShowBasics(heroShowId)
         .then((details) => {
           const currentShow = heroShowRef.current;
           if (!active || !details?.id || !currentShow || currentShow.id !== heroShowId) return;

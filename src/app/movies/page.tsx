@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@/store/useStore';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 import TopNav from '@/components/TopNav';
 import FilterSortSheet from '@/components/FilterSortSheet';
 import { getImageUrl, getMediaKey } from '@/lib/utils';
 import ForYouRecommendations from '@/components/ForYouRecommendations';
+import TonightCard from '@/components/TonightCard';
+import ListShelves from '@/components/ListShelves';
 import SwipeableActionCard from '@/components/ui/SwipeableActionCard';
 import LibraryOverflowMenu from '@/components/LibraryOverflowMenu';
 import { showAppToast } from '@/components/ui/ToastProvider';
@@ -24,7 +27,7 @@ const MOVIE_SORT_OPTIONS = [
 ] as const;
 
 export default function MoviesWatchlistPage() {
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useStoreHydrated();
   const [showRoulette, setShowRoulette] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
@@ -41,10 +44,6 @@ export default function MoviesWatchlistPage() {
   const removeFromWatchlist = useStore((state) => state.removeFromWatchlist);
   const setLibraryStatus = useStore((state) => state.setLibraryStatus);
   const markMovieWatched = useStore((state) => state.markMovieWatched);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const allMovies = Object.values(watchlistMap || {}).filter((show) => show?.type === 'movie');
   const isMovieWatched = (id: number) => Boolean((watchedMovies || {})[id]);
@@ -83,7 +82,7 @@ export default function MoviesWatchlistPage() {
   };
 
   const sortLabel = MOVIE_SORT_OPTIONS.find((s) => s.id === sortMode)?.label || 'Recently Added';
-  const badgeText = mounted ? `${activeMovies.length} Watchlist` : undefined;
+  const badgeText = hydrated ? `${activeMovies.length} Watchlist` : undefined;
 
   return (
     <div className="min-h-screen pb-nav">
@@ -104,7 +103,7 @@ export default function MoviesWatchlistPage() {
               <h1 className="text-[32px] font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
                 Movies
               </h1>
-              {mounted && (
+              {hydrated && (
                 <span className="px-3.5 py-1 rounded-full glass-tier-1 text-[12px] font-semibold text-[var(--md-sys-color-primary)] border border-[var(--md-sys-color-primary-container)]/30 tabular-nums">
                   {activeMovies.length} Watchlist
                 </span>
@@ -112,7 +111,7 @@ export default function MoviesWatchlistPage() {
             </div>
 
             <div className="flex items-center gap-2.5">
-              {mounted && activeMovies.length > 1 && (
+              {hydrated && activeMovies.length > 1 && (
                 <button
                   type="button"
                   data-focusable="true"
@@ -158,32 +157,32 @@ export default function MoviesWatchlistPage() {
               <button
                 type="button"
                 data-focusable="true"
-                aria-pressed={mounted ? activeTab === 'watchlist' : undefined}
+                aria-pressed={hydrated ? activeTab === 'watchlist' : undefined}
                 onClick={() => setActiveTab('watchlist')}
                 className={`px-4 py-2 rounded-full text-[13px] font-semibold liquid-spring tabular-nums ${
-                  mounted && activeTab === 'watchlist'
+                  hydrated && activeTab === 'watchlist'
                     ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                     : 'glass-tier-1 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                 }`}
               >
-                Watchlist ({mounted ? activeMovies.length : 0})
+                Watchlist ({hydrated ? activeMovies.length : 0})
               </button>
               <button
                 type="button"
                 data-focusable="true"
-                aria-pressed={mounted ? activeTab === 'watched' : undefined}
+                aria-pressed={hydrated ? activeTab === 'watched' : undefined}
                 onClick={() => setActiveTab('watched')}
                 className={`px-4 py-2 rounded-full text-[13px] font-semibold liquid-spring tabular-nums ${
-                  mounted && activeTab === 'watched'
+                  hydrated && activeTab === 'watched'
                     ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                     : 'glass-tier-1 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
                 }`}
               >
-                Watched ({mounted ? finishedMovies.length : 0})
+                Watched ({hydrated ? finishedMovies.length : 0})
               </button>
             </div>
 
-            {mounted && activeMovies.length > 1 && (
+            {hydrated && activeMovies.length > 1 && (
               <button
                 type="button"
                 onClick={() => {
@@ -199,17 +198,11 @@ export default function MoviesWatchlistPage() {
           </div>
         </section>
 
-        {!mounted ? (
-          <div className="flex flex-col gap-5">
-            <div className="h-[300px] rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="aspect-[2/3] rounded-[2rem] bg-[var(--bp-surface-subtle)] animate-pulse" />
-              ))}
-            </div>
-          </div>
+        {!hydrated ? (
+          <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)]">Loading your movies…</p>
         ) : (
           <>
+            <TonightCard prefer="movie" />
             {(() => {
               const currentList = activeTab === 'watchlist' ? activeMovies : finishedMovies;
               if (currentList.length === 0) {
@@ -558,6 +551,7 @@ export default function MoviesWatchlistPage() {
                 </div>
               );
             })()}
+            <ListShelves />
             <ForYouRecommendations type="movie" />
           </>
         )}

@@ -121,7 +121,7 @@ export const getUpcomingEpisodes = async (showIds: number[]) => {
 };
 
 export async function getShowDetails(seriesId: string | number) {
-  return fetchTMDB(`/tv/${seriesId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,content_ratings,keywords&include_image_language=en,null`);
+  return fetchTMDB(`/tv/${seriesId}?append_to_response=watch/providers,content_ratings&language=en-US`);
 }
 
 export async function getSeasonDetails(seriesId: string | number, seasonNumber: string | number) {
@@ -172,7 +172,7 @@ export async function getPersonDetails(personId: string | number) {
 }
 
 export async function getMovieDetails(movieId: string | number) {
-  return fetchTMDB(`/movie/${movieId}?append_to_response=credits,similar,recommendations,videos,images,translations,watch/providers,release_dates,keywords&include_image_language=en,null`);
+  return fetchTMDB(`/movie/${movieId}?append_to_response=watch/providers,release_dates&language=en-US`);
 }
 
 export async function getEpisodeDetails(seriesId: string | number, seasonNumber: string | number, episodeNumber: string | number) {

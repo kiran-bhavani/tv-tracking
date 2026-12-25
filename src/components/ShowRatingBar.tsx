@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useState } from 'react';
 import { useStore } from '@/store/useStore';
 import { triggerHaptic } from '@/lib/haptics';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 
 export default function ShowRatingBar({ showId }: { showId: number }) {
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useStoreHydrated();
   const key = `show:${showId}`;
   const currentRating = useStore((s) => s.showRatings?.[key]?.rating || 0);
   const rateShowOrSeason = useStore((s) => s.rateShowOrSeason);
 
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) {
+  if (!hydrated) {
     return (
       <div className="px-4 mt-4">
-        <div className="h-[62px] rounded-2xl bg-[var(--bp-track-bg)] animate-pulse" />
+        <div className="h-[62px] rounded-2xl bg-[var(--bp-track-bg)]" />
       </div>
     );
   }

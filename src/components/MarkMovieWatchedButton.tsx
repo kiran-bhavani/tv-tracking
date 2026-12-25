@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from 'react';
 import { useStore, WatchlistShow } from '@/store/useStore';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { triggerHaptic } from '@/lib/haptics';
 import { getMediaKey } from '@/lib/utils';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 
 export default function MarkMovieWatchedButton({
   movieId,
@@ -15,18 +15,14 @@ export default function MarkMovieWatchedButton({
   movieTitle: string;
   movieData?: WatchlistShow;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useStoreHydrated();
   const watchedMovies = useStore((s) => s.watchedMovies);
   const watchlist = useStore((s) => s.watchlist);
   const addToWatchlist = useStore((s) => s.addToWatchlist);
   const setLibraryStatus = useStore((s) => s.setLibraryStatus);
   const markMovieWatched = useStore((s) => s.markMovieWatched);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isWatched = mounted && Boolean(watchedMovies?.[movieId]);
+  const isWatched = hydrated && Boolean(watchedMovies?.[movieId]);
 
   const handleToggle = () => {
     const nextState = !isWatched;

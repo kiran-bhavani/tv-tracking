@@ -8,6 +8,7 @@ import { canonicalEpisodeId, dedupeWatchedEpisodes, getImageUrl, isWatchedNonSki
 import dynamic from "next/dynamic";
 import EpisodeRow from "./EpisodeRow";
 import { useStore, WatchedEpisode } from "@/store/useStore";
+import { useStoreHydrated } from "@/hooks/useStoreHydrated";
 
 const EpisodeDetailsModal = dynamic(() => import("./EpisodeDetailsModal"), { ssr: false });
 
@@ -23,6 +24,7 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
   const [seasonErrors, setSeasonErrors] = useState<Record<number, boolean>>({});
   const [selectedEpisodeIndex, setSelectedEpisodeIndex] = useState<number | null>(null);
 
+  const hydrated = useStoreHydrated();
   const markSeasonAsWatched = useStore((state) => state.markSeasonAsWatched);
   const watchedEpisodes = useStore((state) => state.watchedEpisodes);
   const showRatings = useStore((state) => state.showRatings);
@@ -105,7 +107,7 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
     runMarkWatched();
   };
 
-  const dedupedWatched = dedupeWatchedEpisodes(watchedEpisodes?.[showId]);
+  const dedupedWatched = hydrated ? dedupeWatchedEpisodes(watchedEpisodes?.[showId]) : [];
 
   const renderSeasonRatings = (seasonNumber: number) => {
     const ratingKey = `season:${showId}:${seasonNumber}`;

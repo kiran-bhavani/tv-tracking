@@ -5,6 +5,7 @@ import { dedupeWatchedEpisodes, isWatchedNonSkipped } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import AccessibleModal from '@/components/ui/AccessibleModal';
+import { useStoreHydrated } from '@/hooks/useStoreHydrated';
 
 export default function ShowProgress({
   showId,
@@ -17,7 +18,7 @@ export default function ShowProgress({
   mediaType?: MediaType;
   nextEpisodeAirDate?: string;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const hydrated = useStoreHydrated();
   const [nowMs, setNowMs] = useState(0);
   const [showRuns, setShowRuns] = useState(false);
   const [confirmRewatchOpen, setConfirmRewatchOpen] = useState(false);
@@ -29,11 +30,10 @@ export default function ShowProgress({
   const startShowRewatch = useStore((state) => state.startShowRewatch);
 
   useEffect(() => {
-    setMounted(true);
     setNowMs(Date.now());
   }, []);
 
-  if (!mounted) return null;
+  if (!hydrated) return null;
 
   const watchlistItem = findWatchlistItem(watchlist, showId, mediaType);
   const isInWatchlist = Boolean(watchlistItem);
