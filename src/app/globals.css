@@ -243,6 +243,20 @@ select {
 .bp-hero-copy .text-\[var\(--md-sys-color-primary\)\] {
   color: #FFC688;
 }
+/* Glass chips keep a light fill in light mode, so hero remaps must not wash out their labels. */
+.bp-hero-copy .glass-tier-2 {
+  color: var(--md-sys-color-on-surface);
+}
+.bp-hero-copy .glass-tier-2.text-\[var\(--md-sys-color-on-surface-variant\)\] {
+  color: var(--md-sys-color-on-surface-variant);
+}
+.bp-hero-copy .glass-tier-2.text-\[var\(--md-sys-color-primary\)\],
+.bp-hero-copy .glass-tier-2 .text-\[var\(--md-sys-color-primary\)\] {
+  color: var(--bp-accent-fg);
+}
+.bp-hero-copy a.glass-tier-2:hover {
+  color: var(--bp-accent-fg);
+}
 
 @media (min-width: 768px) {
   .pb-nav {
