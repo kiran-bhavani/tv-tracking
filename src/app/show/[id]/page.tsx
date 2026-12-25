@@ -103,7 +103,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
   return (
     <DynamicThemeProvider imageUrl={posterUrl}>
       <div className="min-h-screen pb-nav">
-        <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-3 md:pt-5 flex flex-col gap-5">
+        <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-5 flex flex-col gap-5">
           <section className="bp-hero relative rounded-[1.5rem] glass-tier-1">
             <div className="absolute inset-0 rounded-[1.5rem] overflow-hidden">
               <Image
@@ -122,7 +122,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
             <BackButton />
             <DetailNavActions />
 
-            <div className="relative z-10 p-4 pt-14 sm:p-5 sm:pt-16 flex flex-col gap-3">
+            <div className="relative z-10 p-4 pt-[4.5rem] sm:p-5 sm:pt-[4.75rem] flex flex-col gap-3">
               <div className="flex flex-row gap-4 items-end">
               <div className="w-20 sm:w-28 shrink-0 rounded-[0.875rem] overflow-hidden glass-tier-2 shadow-2xl relative aspect-[2/3]">
                 <Image
@@ -136,7 +136,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
               </div>
 
               <div className="bp-hero-copy flex-1 flex flex-col gap-2.5 min-w-0 w-full">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5 pr-[6.5rem] sm:pr-0">
                   {primaryNetwork && (
                     primaryNetwork.logo_path ? (
                       <div className="h-6 w-14 relative bg-white/85 backdrop-blur-md border border-white/20 px-2 py-0.5 rounded-full shadow-sm">

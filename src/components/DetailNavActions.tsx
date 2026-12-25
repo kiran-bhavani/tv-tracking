@@ -16,7 +16,7 @@ export default function DetailNavActions() {
   const notificationsLabel = safeUnread > 0 ? `Notifications (${safeUnread} unread)` : 'Notifications';
 
   return (
-    <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-30 flex items-center gap-1.5">
+    <div className="absolute top-4 right-4 z-30 flex items-center gap-1.5">
       <button
         type="button"
         onClick={() => window.dispatchEvent(new CustomEvent('bp:open-search'))}

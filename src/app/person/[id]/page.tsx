@@ -64,7 +64,7 @@ export default async function PersonDetailsPage({ params }: { params: Promise<{ 
 
   return (
     <div className="min-h-screen pb-nav">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-7">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-[max(1rem,env(safe-area-inset-top))] md:pt-6 flex flex-col gap-7">
         {/* Liquid Glass Profile Hero */}
         <section className="relative glass-tier-1 rounded-[2rem] p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col sm:flex-row gap-6 items-center sm:items-end">
           <BackButton />
