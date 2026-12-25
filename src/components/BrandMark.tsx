@@ -4,7 +4,8 @@ interface BrandMarkProps {
 }
 
 /**
- * BingePulse "Liquid Amber" emblem: Obsidian backdrop, System Amber play mark, and warm gold pulse wave.
+ * BingePulse "Liquid Amber" emblem: Obsidian canvas with a sculpted System Amber
+ * rounded play mark and smooth pulse cutout, matching the app icon at small UI sizes.
  */
 export default function BrandMark({ size = 36, className = '' }: BrandMarkProps) {
   return (
@@ -15,32 +16,37 @@ export default function BrandMark({ size = 36, className = '' }: BrandMarkProps)
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className={className}
+      className={`rounded-[22%] ${className}`}
     >
       <defs>
-        <linearGradient id="bp-amber" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF9F0A" />
-          <stop offset="100%" stopColor="#FFC688" />
+        <radialGradient id="bp-bg-glow" cx="50%" cy="48%" r="52%">
+          <stop offset="0%" stopColor="#FF9F0A" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#0D0E13" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="bp-liquid-amber" x1="16" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFD296" />
+          <stop offset="45%" stopColor="#FF9F0A" />
+          <stop offset="100%" stopColor="#E06D00" />
         </linearGradient>
-        <linearGradient id="bp-gold-pulse" x1="10" y1="32" x2="54" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFDDBB" stopOpacity="0.92" />
-          <stop offset="50%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#FF9F0A" stopOpacity="0.95" />
-        </linearGradient>
+        <mask id="bp-pulse-cutout">
+          <rect width="64" height="64" fill="white" />
+          <path
+            d="M14 33.5H21.5C23.5 33.5 24.5 25 27.5 25C30.5 25 32 39 35.5 39C38.5 39 39.5 32 43.5 32H46"
+            stroke="black"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </mask>
       </defs>
-      <rect width="64" height="64" rx="18" fill="#0D0E13" />
-      <rect x="1" y="1" width="62" height="62" rx="17" stroke="white" strokeOpacity="0.18" strokeWidth="1.5" />
-      <path
-        d="M22 17.5C22 15.8 23.9 14.8 25.3 15.7L47.5 29.8C48.8 30.6 48.8 32.5 47.5 33.4L25.3 47.5C23.9 48.4 22 47.4 22 45.7V17.5Z"
-        fill="url(#bp-amber)"
-      />
-      <path
-        d="M11 33H21.5L26 24.5L31.5 40.5L36.5 28.5L40 33H53"
-        stroke="url(#bp-gold-pulse)"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect width="64" height="64" fill="#0D0E13" />
+      <rect width="64" height="64" fill="url(#bp-bg-glow)" />
+      <g mask="url(#bp-pulse-cutout)">
+        <path
+          d="M19 16.8C19 13.8 22.3 12 24.9 13.6L48.7 28.8C51 30.3 51 33.7 48.7 35.2L24.9 50.4C22.3 52 19 50.2 19 47.2V16.8Z"
+          fill="url(#bp-liquid-amber)"
+        />
+      </g>
     </svg>
   );
 }
