@@ -31,7 +31,7 @@ export default function SocialStoryModal({
   const [copied, setCopied] = useState(false);
 
   const posterUrl = getImageUrl(posterPath, 'w500');
-  const backdropUrl = getImageUrl(backdropPath, 'original');
+  const backdropUrl = getImageUrl(backdropPath, 'w780');
 
   const handleNativeShare = async () => {
     if (navigator.share) {

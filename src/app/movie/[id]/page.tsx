@@ -22,11 +22,33 @@ import TriviaQuotesCard from '@/components/TriviaQuotesCard';
 import { fetchOmdbDetails } from '@/lib/omdb';
 import { fetchTraktDetails } from '@/lib/trakt';
 import { getMovieDetails } from '@/lib/tmdb';
+import type { Metadata } from 'next';
 
 export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return [{ id: '157336' }, { id: '27205' }, { id: '155' }];
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const movie = await getMovieDetails(id);
+    if (!movie?.title) return { title: 'Movie' };
+    const description = (movie.overview || `Track ${movie.title} on BingePulse.`).slice(0, 160);
+    const image = movie.backdrop_path || movie.poster_path;
+    return {
+      title: movie.title,
+      description,
+      openGraph: {
+        title: `${movie.title} | BingePulse`,
+        description,
+        images: image ? [{ url: `https://image.tmdb.org/t/p/w780${image}` }] : undefined,
+      },
+    };
+  } catch {
+    return { title: 'Movie' };
+  }
 }
 
 export default async function MovieDetailsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -40,7 +62,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
     notFound();
   }
 
-  const backdropUrl = getImageUrl(movie.backdrop_path, 'original');
+  const backdropUrl = getImageUrl(movie.backdrop_path, 'w780');
   const posterUrl = getImageUrl(movie.poster_path, 'w500');
 
   const similarMovies =
@@ -71,7 +93,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
 
   return (
     <DynamicThemeProvider imageUrl={posterUrl}>
-      <div className="min-h-screen pb-32 md:pb-12">
+      <div className="min-h-screen pb-nav">
         <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
           {/* Liquid Glass Backdrop Hero */}
           <section className="relative rounded-[2rem] glass-tier-1">

@@ -72,25 +72,48 @@ export const getUpcomingEpisodes = async (showIds: number[]) => {
   const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0))).slice(0, 40);
   const results: any[] = [];
   const CHUNK_SIZE = 6;
+  const today = new Date();
+  const start = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const endDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 60);
+  const end = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
 
   for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
     const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
     const settled = await Promise.allSettled(
       chunk.map(async (id) => {
         const data = await fetchTMDB(`/tv/${id}`);
-        if (data?.next_episode_to_air) {
-          return {
-            showId: id,
-            showName: data.name,
-            poster_path: data.poster_path,
-            next_episode_to_air: data.next_episode_to_air,
-          };
+        const next = data?.next_episode_to_air;
+        if (!next) return [];
+        const seasonNumber = Number(next.season_number) || 1;
+        const entries: any[] = [];
+        try {
+          const season = await fetchTMDB(`/tv/${id}/season/${seasonNumber}`);
+          for (const ep of season?.episodes || []) {
+            const air = String(ep?.air_date || '').slice(0, 10);
+            if (air && air >= start && air <= end) {
+              entries.push({
+                showId: id,
+                showName: data.name,
+                poster_path: data.poster_path,
+                next_episode_to_air: ep,
+              });
+            }
+          }
+        } catch {
+          // Keep the next-episode fallback below
         }
-        return null;
+        return entries.length > 0
+          ? entries
+          : [{
+              showId: id,
+              showName: data.name,
+              poster_path: data.poster_path,
+              next_episode_to_air: next,
+            }];
       })
     );
     for (const res of settled) {
-      if (res.status === 'fulfilled' && res.value) results.push(res.value);
+      if (res.status === 'fulfilled' && Array.isArray(res.value)) results.push(...res.value);
     }
   }
 

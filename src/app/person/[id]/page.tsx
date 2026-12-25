@@ -4,8 +4,29 @@ import { getPersonDetails } from '@/lib/tmdb';
 import { getImageUrl } from '@/lib/utils';
 import BackButton from '@/components/BackButton';
 import ShowCard from '@/components/ShowCard';
+import type { Metadata } from 'next';
 
 export const revalidate = 86400;
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const person = await getPersonDetails(id);
+    if (!person?.name) return { title: 'Person' };
+    const description = (person.biography || `Filmography for ${person.name} on BingePulse.`).slice(0, 160);
+    return {
+      title: person.name,
+      description,
+      openGraph: {
+        title: `${person.name} | BingePulse`,
+        description,
+        images: person.profile_path ? [{ url: `https://image.tmdb.org/t/p/w500${person.profile_path}` }] : undefined,
+      },
+    };
+  } catch {
+    return { title: 'Person' };
+  }
+}
 
 export default async function PersonDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,7 +60,7 @@ export default async function PersonDetailsPage({ params }: { params: Promise<{ 
   });
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-7">
         {/* Liquid Glass Profile Hero */}
         <section className="relative glass-tier-1 rounded-[2rem] p-5 pt-16 sm:p-8 sm:pt-20 flex flex-col sm:flex-row gap-6 items-center sm:items-end">

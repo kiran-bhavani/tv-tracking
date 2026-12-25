@@ -72,6 +72,24 @@ export const getShowCredits = async (id: string | number) => {
   return fetchTMDB(`/tv/${id}/credits`);
 };
 
+function upcomingWindow() {
+  const today = new Date();
+  const start = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const endDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 60);
+  const end = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+  return { start, end };
+}
+
+function toScheduleEntry(id: number, data: any, episode: any) {
+  return {
+    showId: id,
+    showName: data.name,
+    poster_path: data.poster_path,
+    backdrop_path: data.backdrop_path,
+    next_episode_to_air: episode,
+  };
+}
+
 export const getUpcomingEpisodes = async (showIds: number[]) => {
   const uniqueIds = Array.from(new Set(showIds.filter((id) => Number.isInteger(id) && id > 0))).slice(0, 40);
   const results: Array<{
@@ -80,34 +98,55 @@ export const getUpcomingEpisodes = async (showIds: number[]) => {
     poster_path?: string | null;
     next_episode_to_air: any;
   }> = [];
+  const { start, end } = upcomingWindow();
 
   const CHUNK_SIZE = 6;
   for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
     const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
     const settled = await Promise.allSettled(
       chunk.map(async (id) => {
-        const cacheKey = `upcoming_ep_${id}`;
-        const cached = cacheManager.get<any>(cacheKey);
-        if (cached !== null) {
-          return cached?.next_episode_to_air ? cached : null;
-        }
+        const cacheKey = `upcoming_eps_v3_${id}`;
+        const cached = cacheManager.get<any[]>(cacheKey);
+        if (cached !== null) return cached;
+
         const data = await fetchTMDB(`/tv/${id}`);
-        const entry = data?.next_episode_to_air
-          ? {
-              showId: id,
-              showName: data.name,
-              poster_path: data.poster_path,
-              backdrop_path: data.backdrop_path,
-              next_episode_to_air: data.next_episode_to_air,
+        const next = data?.next_episode_to_air;
+        if (!next) {
+          cacheManager.set(cacheKey, [], 30 * 60 * 1000);
+          return [];
+        }
+
+        const seasonNumbers = new Set<number>([Number(next.season_number) || 1]);
+        if (data?.last_episode_to_air?.season_number) {
+          seasonNumbers.add(Number(data.last_episode_to_air.season_number));
+        }
+
+        const entries: any[] = [];
+        for (const seasonNumber of seasonNumbers) {
+          try {
+            const season = await fetchTMDB(`/tv/${id}/season/${seasonNumber}`);
+            for (const ep of season?.episodes || []) {
+              const air = String(ep?.air_date || '').slice(0, 10);
+              if (air && air >= start && air <= end) {
+                entries.push(toScheduleEntry(id, data, ep));
+              }
             }
-          : { showId: id, next_episode_to_air: null };
-        cacheManager.set(cacheKey, entry, 30 * 60 * 1000);
-        return entry.next_episode_to_air ? entry : null;
+          } catch {
+            // Fall back to the next episode if season details fail
+          }
+        }
+
+        const unique = entries.length > 0 ? entries : [toScheduleEntry(id, data, next)];
+        unique.sort((a, b) =>
+          String(a.next_episode_to_air.air_date).localeCompare(String(b.next_episode_to_air.air_date))
+        );
+        cacheManager.set(cacheKey, unique, 30 * 60 * 1000);
+        return unique;
       })
     );
     for (const item of settled) {
-      if (item.status === 'fulfilled' && item.value) {
-        results.push(item.value);
+      if (item.status === 'fulfilled' && Array.isArray(item.value)) {
+        results.push(...item.value);
       }
     }
   }

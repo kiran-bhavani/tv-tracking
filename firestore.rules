@@ -33,6 +33,8 @@ rules_version = '2';
 //   - themePreference: string (optional, 'dark' | 'light' | 'system')
 //   - hideSpoilers: bool (optional)
 //   - myProviders: list (optional, max 100 items)
+//   - watchlistPublic: bool (optional, default false)
+//   - traktAccessToken / traktRefreshToken / traktUsername / traktTokenExpiresAt (optional, owner-only)
 //   - createdAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
 //   - updatedAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional)
 //
@@ -49,6 +51,7 @@ rules_version = '2';
 //   - watchedMovies: map (optional, max 5000 entries)
 //   - libraryStatuses: map (optional, max 5000 entries)
 //   - likedGenres: list (optional, max 50 items)
+//   - watchlistPublic: bool (optional)
 //   - createdAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional, immutable once set; recent if timestamp on create)
 //   - updatedAt: timestamp | int (epoch ms 0..4102444800000) | ISO 8601 string (optional)
 //
@@ -84,7 +87,7 @@ rules_version = '2';
 //
 // Collection: comments
 // Document ID: auto-generated {commentId}
-// Access: Publicly readable; verified creator-only create & delete; updates forbidden.
+// Access: Publicly readable; verified creator-only create & delete; author may update text/isSpoiler.
 //         Supports text comments (<= 2000 chars, non-whitespace required if no mediaUrl),
 //         GIF-only comments (https:// mediaUrl), or both.
 // Fields:
@@ -321,7 +324,8 @@ service cloud.firestore {
         'watchedMovies', 'customLists', 'movieReviews', 'showPlaylists',
         'libraryStatuses', 'rewatchCounts', 'watchHistory', 'movieWatchLogs',
         'showRatings', 'themePreference', 'hideSpoilers', 'myProviders',
-        'pushToken', 'createdAt', 'updatedAt'
+        'pushToken', 'watchlistPublic', 'traktAccessToken', 'traktRefreshToken',
+        'traktUsername', 'traktTokenExpiresAt', 'createdAt', 'updatedAt'
       ];
       return hasOnlyAllowedFields(allowedFields) &&
         (!('uid' in data) || (data.uid is string && data.uid == userId)) &&
@@ -347,6 +351,11 @@ service cloud.firestore {
         (!('hideSpoilers' in data) || data.hideSpoilers is bool) &&
         (!('myProviders' in data) || isValidList(data.myProviders, 100)) &&
         (!('pushToken' in data) || isValidString(data.pushToken, 0, 500)) &&
+        (!('watchlistPublic' in data) || data.watchlistPublic is bool) &&
+        (!('traktAccessToken' in data) || isValidString(data.traktAccessToken, 0, 2048)) &&
+        (!('traktRefreshToken' in data) || isValidString(data.traktRefreshToken, 0, 2048)) &&
+        (!('traktUsername' in data) || isValidString(data.traktUsername, 0, 120)) &&
+        (!('traktTokenExpiresAt' in data) || (data.traktTokenExpiresAt is int && data.traktTokenExpiresAt >= 0)) &&
         isValidOptionalFlexibleTimestamp(data, 'createdAt') &&
         isValidOptionalFlexibleTimestamp(data, 'updatedAt');
     }
@@ -355,7 +364,7 @@ service cloud.firestore {
     function isValidPublicProfile(data, userId) {
       let allowedFields = [
         'uid', 'displayName', 'photoURL', 'watchlist', 'movieReviews',
-        'watchedMovies', 'libraryStatuses', 'likedGenres', 'createdAt', 'updatedAt'
+        'watchedMovies', 'libraryStatuses', 'likedGenres', 'watchlistPublic', 'createdAt', 'updatedAt'
       ];
       let forbiddenPiiFields = ['pushToken', 'email', 'dob', 'phone', 'phoneNumber', 'address'];
       return !data.keys().hasAny(forbiddenPiiFields) &&
@@ -368,6 +377,7 @@ service cloud.firestore {
         (!('watchedMovies' in data) || (data.watchedMovies is map && data.watchedMovies.size() <= 5000)) &&
         (!('libraryStatuses' in data) || (data.libraryStatuses is map && data.libraryStatuses.size() <= 5000)) &&
         (!('likedGenres' in data) || isValidList(data.likedGenres, 50)) &&
+        (!('watchlistPublic' in data) || data.watchlistPublic is bool) &&
         isValidOptionalFlexibleTimestamp(data, 'createdAt') &&
         isValidOptionalFlexibleTimestamp(data, 'updatedAt');
     }
@@ -438,7 +448,7 @@ service cloud.firestore {
       let allowedFields = [
         'showId', 'seasonNumber', 'episodeNumber', 'mediaType', 'userId',
         'userDisplayName', 'avatar', 'showName', 'text',
-        'mediaUrl', 'isSpoiler', 'timestamp'
+        'mediaUrl', 'isSpoiler', 'timestamp', 'editedAt'
       ];
       let hasText = ('text' in data && isValidString(data.text, 1, 2000) && data.text.matches('(?s).*\\S.*'));
       let hasMedia = ('mediaUrl' in data && isValidHttpsUrl(data.mediaUrl));
@@ -457,8 +467,47 @@ service cloud.firestore {
         (!('text' in data) || isValidString(data.text, 0, 2000)) &&
         (!('mediaUrl' in data) || data.mediaUrl == null || isValidHttpsUrl(data.mediaUrl)) &&
         (!('isSpoiler' in data) || data.isSpoiler is bool) &&
+        (!('editedAt' in data) || isValidIsoTimestamp(data.editedAt)) &&
         isRecent(data.timestamp) &&
         (hasText || hasMedia);
+    }
+
+    function isValidCommentEdit(data, oldData) {
+      return data.userId == oldData.userId &&
+        data.showId == oldData.showId &&
+        data.timestamp == oldData.timestamp &&
+        (!('mediaType' in oldData) || data.mediaType == oldData.mediaType) &&
+        (!('seasonNumber' in oldData) || data.seasonNumber == oldData.seasonNumber) &&
+        (!('episodeNumber' in oldData) || data.episodeNumber == oldData.episodeNumber) &&
+        hasOnlyAllowedFields([
+          'showId', 'seasonNumber', 'episodeNumber', 'mediaType', 'userId',
+          'userDisplayName', 'avatar', 'showName', 'text',
+          'mediaUrl', 'isSpoiler', 'timestamp', 'editedAt'
+        ]) &&
+        (!('text' in data) || isValidString(data.text, 0, 2000)) &&
+        (!('isSpoiler' in data) || data.isSpoiler is bool) &&
+        (!('editedAt' in data) || isValidIsoTimestamp(data.editedAt));
+    }
+
+    function isValidFollow(data, followId) {
+      return hasOnlyAllowedFields(['followerId', 'followingId', 'createdAt']) &&
+        hasRequiredFields(['followerId', 'followingId']) &&
+        data.followerId == request.auth.uid &&
+        data.followingId is string &&
+        data.followingId.size() > 0 &&
+        data.followingId.size() <= 128 &&
+        data.followingId != data.followerId &&
+        followId == data.followerId + '_' + data.followingId &&
+        isValidOptionalTimestampOrIso(data, 'createdAt');
+    }
+
+    function isValidCommentReport(data) {
+      return hasOnlyAllowedFields(['commentId', 'userId', 'reason', 'timestamp']) &&
+        hasRequiredFields(['commentId', 'userId', 'timestamp']) &&
+        data.userId == request.auth.uid &&
+        isValidString(data.commentId, 1, 128) &&
+        (!('reason' in data) || isValidString(data.reason, 0, 200)) &&
+        isRecent(data.timestamp);
     }
 
     // ── Episode Reactions Validators & Atomic Delta Helpers ────────
@@ -822,6 +871,26 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isVerifiedUser() &&
         isValidComment(request.resource.data);
+      allow update: if isVerifiedUser() &&
+        resource.data.userId == request.auth.uid &&
+        isValidCommentEdit(request.resource.data, resource.data);
+      allow delete: if isVerifiedUser() &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    match /follows/{followId} {
+      allow read: if true;
+      allow create: if isVerifiedUser() &&
+        isValidFollow(request.resource.data, followId);
+      allow update: if false;
+      allow delete: if isVerifiedUser() &&
+        (resource.data.followerId == request.auth.uid || resource.data.followingId == request.auth.uid);
+    }
+
+    match /commentReports/{reportId} {
+      allow read: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidCommentReport(request.resource.data);
       allow update: if false;
       allow delete: if isVerifiedUser() &&
         resource.data.userId == request.auth.uid;

@@ -9,12 +9,27 @@ import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { resolveMediaTitle } from '@/lib/resolveMediaTitle';
+import { getHiddenCommentIds, isCommentHidden } from '@/lib/commentModeration';
+import { listFollowingIds } from '@/lib/follows';
+import CommentActions from '@/components/CommentActions';
 
 function FeedItem({ comment, index }: { comment: any; index: number }) {
   const [revealed, setRevealed] = useState(!comment.isSpoiler);
+  const [title, setTitle] = useState(comment.showName || '');
   const hasEpisode = Number(comment.seasonNumber) > 0 && Number(comment.episodeNumber) > 0;
   const targetHref =
     comment.mediaType === 'movie' ? `/movie/${comment.showId}` : `/show/${comment.showId}`;
+
+  useEffect(() => {
+    let active = true;
+    resolveMediaTitle(comment.mediaType, Number(comment.showId), comment.showName).then((resolved) => {
+      if (active) setTitle(resolved);
+    });
+    return () => {
+      active = false;
+    };
+  }, [comment.mediaType, comment.showId, comment.showName]);
 
   return (
     <motion.article
@@ -38,7 +53,7 @@ function FeedItem({ comment, index }: { comment: any; index: number }) {
               </Link>
               <span className="text-[var(--md-sys-color-on-surface-variant)]">on</span>
               <Link href={targetHref} className="font-semibold text-[var(--md-sys-color-primary)] hover:underline truncate">
-                {comment.showName || `Title #${comment.showId}`}
+                {title || comment.showName || `Title #${comment.showId}`}
                 {hasEpisode ? ` · S${comment.seasonNumber}E${comment.episodeNumber}` : ''}
               </Link>
             </div>
@@ -97,15 +112,18 @@ function FeedItem({ comment, index }: { comment: any; index: number }) {
           </div>
         )}
       </div>
+      <CommentActions comment={{ ...comment, isNative: true }} />
     </motion.article>
   );
 }
 
 export default function CommunityPage() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<'reviews' | 'activity'>('reviews');
+  const [tab, setTab] = useState<'reviews' | 'activity' | 'friends'>('reviews');
   const [comments, setComments] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
+  const [followingIds, setFollowingIds] = useState<string[]>([]);
+  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [activitiesLoading, setActivitiesLoading] = useState(true);
   const [activitiesError, setActivitiesError] = useState(false);
@@ -115,26 +133,52 @@ export default function CommunityPage() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('tab') === 'activity') {
         setTab('activity');
+      } else if (params.get('tab') === 'friends') {
+        setTab('friends');
       } else {
         setTab('reviews');
       }
     }
   }, []);
 
-  const handleTabChange = (nextTab: 'reviews' | 'activity') => {
+  const handleTabChange = (nextTab: 'reviews' | 'activity' | 'friends') => {
     setTab(nextTab);
     if (typeof window !== 'undefined') {
-      const url = nextTab === 'activity' ? '/community?tab=activity' : '/community';
+      const url = nextTab === 'reviews' ? '/community' : `/community?tab=${nextTab}`;
       window.history.replaceState(null, '', url);
     }
   };
+
+  useEffect(() => {
+    setHiddenIds(getHiddenCommentIds());
+    const onHidden = () => setHiddenIds(getHiddenCommentIds());
+    window.addEventListener('bp:comments-hidden', onHidden);
+    return () => window.removeEventListener('bp:comments-hidden', onHidden);
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setFollowingIds([]);
+      return;
+    }
+    listFollowingIds(user.uid).then(setFollowingIds).catch(() => setFollowingIds([]));
+  }, [user]);
 
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('timestamp', 'desc'), limit(50));
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
-        setComments(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
+        const seen = new Set<string>();
+        const next: any[] = [];
+        for (const docSnap of snapshot.docs) {
+          const data: any = { id: docSnap.id, isNative: true, ...docSnap.data() };
+          const key = `${data.userId || ''}|${data.showId}|${data.seasonNumber || 0}|${data.episodeNumber || 0}|${data.text || ''}|${data.mediaUrl || ''}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          next.push(data);
+        }
+        setComments(next);
         setLoading(false);
       },
       () => setLoading(false)
@@ -166,7 +210,7 @@ export default function CommunityPage() {
   }, [user]);
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav title="Community" />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
@@ -212,6 +256,19 @@ export default function CommunityPage() {
             >
               Watch Activity
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'friends'}
+              onClick={() => handleTabChange('friends')}
+              className={`px-4 py-1.5 rounded-full text-[13px] font-semibold liquid-spring ${
+                tab === 'friends'
+                  ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)]'
+                  : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+              }`}
+            >
+              Friends
+            </button>
           </div>
         </section>
 
@@ -229,7 +286,9 @@ export default function CommunityPage() {
                 No community reviews yet. Share your thoughts on any show or movie!
               </div>
             ) : (
-              comments.map((comment, idx) => <FeedItem key={comment.id} comment={comment} index={idx} />)
+              comments
+                .filter((comment) => !isCommentHidden(comment.id, hiddenIds))
+                .map((comment, idx) => <FeedItem key={comment.id} comment={comment} index={idx} />)
             )
           ) : !user ? (
             <div className="glass-tier-1 rounded-[2rem] p-10 text-center flex flex-col items-center gap-3">
@@ -254,12 +313,14 @@ export default function CommunityPage() {
             <div className="glass-tier-1 rounded-[2rem] p-10 text-center text-[var(--md-sys-color-error)] text-sm">
               Could not load watch activity. Please try again later.
             </div>
-          ) : activities.length === 0 ? (
+          ) : (tab === 'friends' ? activities.filter((act) => followingIds.includes(act.userId)) : activities).length === 0 ? (
             <div className="glass-tier-1 rounded-[2rem] p-10 text-center text-[var(--md-sys-color-on-surface-variant)] text-sm">
-              No recent watch activity yet.
+              {tab === 'friends'
+                ? 'Follow people from their public profiles to see their watch activity here.'
+                : 'No recent watch activity yet.'}
             </div>
           ) : (
-            activities.map((act) => (
+            (tab === 'friends' ? activities.filter((act) => followingIds.includes(act.userId)) : activities).map((act) => (
               <div
                 key={act.id}
                 className="glass-tier-1 rounded-[1.5rem] flex items-center justify-between gap-4 p-4 hover:bg-[var(--bp-surface-hover)] transition-colors"

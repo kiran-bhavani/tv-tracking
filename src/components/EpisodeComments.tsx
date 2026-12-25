@@ -11,6 +11,8 @@ import { fetchSocialComments } from '@/lib/socialComments';
 import { fetchRedditComments } from '@/lib/audienceReviews';
 import { fetchJikanAnimeReviews } from '@/lib/additionalReviews';
 import { showAppToast } from './ui/ToastProvider';
+import CommentActions from './CommentActions';
+import { getHiddenCommentIds, isCommentHidden } from '@/lib/commentModeration';
 
 const REACTION_GIFS = [
   "https://media.giphy.com/media/26ufdipQqUpiX5LEo/giphy.gif",
@@ -22,7 +24,7 @@ const REACTION_GIFS = [
 ];
 
 // Helper Component for Spoiler Comments
-function CommentItem({ comment }: { comment: any }) {
+function CommentItem({ comment, onHidden }: { comment: any; onHidden?: (id: string) => void }) {
   const [revealed, setRevealed] = useState(!comment.isSpoiler);
   
   return (
@@ -76,6 +78,7 @@ function CommentItem({ comment }: { comment: any }) {
           )}
         </div>
       </div>
+      <CommentActions comment={comment} onHidden={onHidden} />
     </div>
   );
 }
@@ -97,6 +100,14 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
   const [selectedGif, setSelectedGif] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [cooldown, setCooldown] = useState(false);
+  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setHiddenIds(getHiddenCommentIds());
+    const onHidden = () => setHiddenIds(getHiddenCommentIds());
+    window.addEventListener('bp:comments-hidden', onHidden);
+    return () => window.removeEventListener('bp:comments-hidden', onHidden);
+  }, []);
 
   useEffect(() => {
     let isCancelled = false;
@@ -177,6 +188,7 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
     const unsubscribe = onSnapshot(q, (snapshot) => {
       firestoreComments = snapshot.docs.map(doc => ({
         id: doc.id,
+        isNative: true,
         ...doc.data()
       }));
       combineComments();
@@ -337,8 +349,8 @@ export default function EpisodeComments({ showId, seasonNumber, episodeNumber, s
         ) : comments.length === 0 ? (
           <p className="text-center text-[var(--md-sys-color-on-surface-variant)] text-[14px] py-4 bg-[var(--md-sys-color-surface-container)] rounded-[var(--radius-xl)]">Be the first to comment!</p>
         ) : (
-          comments.map(comment => (
-            <CommentItem key={comment.id} comment={comment} />
+          comments.filter((comment) => !isCommentHidden(comment.id, hiddenIds)).map(comment => (
+            <CommentItem key={comment.id} comment={comment} onHidden={(id) => setHiddenIds((prev) => [...prev, id])} />
           ))
         )}
       </div>

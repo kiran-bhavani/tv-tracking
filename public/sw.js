@@ -1,13 +1,27 @@
-const SHELL_CACHE = 'bingepulse-shell-v2';
-const STATIC_CACHE = 'bingepulse-static-v2';
-const API_CACHE = 'bingepulse-api-v2';
-const CURRENT_CACHES = new Set([SHELL_CACHE, STATIC_CACHE, API_CACHE]);
+const SHELL_CACHE = 'bingepulse-shell-v3';
+const STATIC_CACHE = 'bingepulse-static-v3';
+const API_CACHE = 'bingepulse-api-v3';
+const IMAGE_CACHE = 'bingepulse-images-v3';
+const CURRENT_CACHES = new Set([SHELL_CACHE, STATIC_CACHE, API_CACHE, IMAGE_CACHE]);
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(SHELL_CACHE).then((cache) =>
-      cache.addAll(['/', '/movies', '/discover', '/calendar', '/profile', '/manifest.json', '/placeholder.png']).catch(() => {})
+      cache.addAll([
+        '/',
+        '/movies',
+        '/discover',
+        '/calendar',
+        '/profile',
+        '/diary',
+        '/community',
+        '/search',
+        '/notifications',
+        '/settings',
+        '/manifest.json',
+        '/placeholder.png',
+      ]).catch(() => {})
     )
   );
 });
@@ -45,9 +59,28 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  if (url.hostname === 'image.tmdb.org') {
+    event.respondWith(
+      caches.open(IMAGE_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res && res.ok) {
+          await cache.put(request, res.clone());
+          const keys = await cache.keys();
+          if (keys.length > 200) {
+            await Promise.all(keys.slice(0, keys.length - 200).map((k) => cache.delete(k)));
+          }
+        }
+        return res;
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
-  // Separate immutable Next.js static chunks so API browsing cannot evict live bundles
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
@@ -63,7 +96,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Bounded SWR cache for TMDB / valid OMDb API JSON
   if (url.pathname.startsWith('/api/tmdb') || url.pathname.startsWith('/api/omdb')) {
     event.respondWith(
       caches.open(API_CACHE).then(async (cache) => {
@@ -93,7 +125,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: network-first with cached shell fallback
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(async () => {

@@ -11,6 +11,8 @@ import { fetchJikanAnimeReviews } from '@/lib/additionalReviews';
 import { fetchSocialComments } from '@/lib/socialComments';
 import { showAppToast } from './ui/ToastProvider';
 import Link from 'next/link';
+import CommentActions from './CommentActions';
+import { getHiddenCommentIds, isCommentHidden } from '@/lib/commentModeration';
 
 interface ShowCommentsProps {
   id: number;
@@ -19,7 +21,7 @@ interface ShowCommentsProps {
   isAnime?: boolean;
 }
 
-function CommentCard({ comment }: { comment: any }) {
+function CommentCard({ comment, onHidden }: { comment: any; onHidden?: (id: string) => void }) {
   const [revealed, setRevealed] = useState(!comment.isSpoiler);
 
   const isCritic = Boolean(comment.isCritic);
@@ -75,6 +77,7 @@ function CommentCard({ comment }: { comment: any }) {
           </button>
         )}
       </div>
+      <CommentActions comment={comment} onHidden={onHidden} />
     </div>
   );
 }
@@ -85,6 +88,14 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
   const [newComment, setNewComment] = useState('');
   const [isSpoiler, setIsSpoiler] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setHiddenIds(getHiddenCommentIds());
+    const onHidden = () => setHiddenIds(getHiddenCommentIds());
+    window.addEventListener('bp:comments-hidden', onHidden);
+    return () => window.removeEventListener('bp:comments-hidden', onHidden);
+  }, []);
 
   useEffect(() => {
     let isCancelled = false;
@@ -153,7 +164,7 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      firestoreComments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      firestoreComments = snapshot.docs.map(doc => ({ id: doc.id, isNative: true, ...doc.data() }));
       combine();
     }, (err) => {
       console.error("Firestore show comments error:", err);
@@ -246,7 +257,9 @@ export default function ShowComments({ id, type, title, isAnime = false }: ShowC
         ) : comments.length === 0 ? (
           <p className="text-center text-[12px] text-[var(--md-sys-color-on-surface-variant)] py-4 bg-[var(--md-sys-color-surface-container)]/50 rounded-[var(--radius-xl)]">Be the first to review {title}!</p>
         ) : (
-          comments.map(c => <CommentCard key={c.id} comment={c} />)
+          comments.filter((c) => !isCommentHidden(c.id, hiddenIds)).map(c => (
+            <CommentCard key={c.id} comment={c} onHidden={(id) => setHiddenIds((prev) => [...prev, id])} />
+          ))
         )}
       </div>
     </div>

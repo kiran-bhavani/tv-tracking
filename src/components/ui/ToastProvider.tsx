@@ -86,7 +86,7 @@ export default function ToastProvider() {
       popover="manual"
       role="region"
       aria-label="Notifications"
-      className="bp-toast-popover m-0 bg-transparent border-none p-0 fixed top-4 left-1/2 -translate-x-1/2 w-[min(92vw,28rem)] z-[200]"
+      className="bp-toast-popover m-0 bg-transparent border-none p-0 fixed top-[max(1rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 w-[min(92vw,28rem)] z-[200]"
     >
       <div className="flex flex-col gap-2" aria-live="polite" aria-atomic="false">
         {toasts.map((toast) => (
@@ -110,7 +110,7 @@ export default function ToastProvider() {
                   toast.action?.onClick();
                   dismiss(toast.id);
                 }}
-                className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity flex-shrink-0"
+                className="min-h-11 px-3 py-2 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold hover:opacity-90 transition-opacity flex-shrink-0"
               >
                 {toast.action.label}
               </button>
@@ -119,7 +119,7 @@ export default function ToastProvider() {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="p-1 opacity-75 hover:opacity-100 rounded-full"
+              className="w-11 h-11 flex items-center justify-center opacity-75 hover:opacity-100 rounded-full"
             >
               <span className="material-symbols-rounded text-[16px]">close</span>
             </button>

@@ -4,10 +4,9 @@ Allow: /
 # Disallow private/auth routes from being indexed
 Disallow: /onboarding
 Disallow: /settings
-Disallow: /profile
+Disallow: /notifications
 Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
-Disallow: /notifications
 
-Sitemap: https://tv-tracking-gnpk.vercel.app/sitemap.xml
+Sitemap: https://bingepulse.vercel.app/sitemap.xml

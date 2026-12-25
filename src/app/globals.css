@@ -177,6 +177,44 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+.pb-nav {
+  padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .pb-nav {
+    padding-bottom: 3rem;
+  }
+}
+
+.chip-scroll {
+  position: relative;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.chip-scroll::-webkit-scrollbar {
+  display: none;
+}
+.chip-scroll::after {
+  content: "";
+  position: sticky;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2rem;
+  margin-left: -2rem;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--md-sys-color-background));
+  flex-shrink: 0;
+}
+
 @media (min-width: 768px) {
   body:has(nav[aria-label="Primary"]) {
     padding-left: 5.5rem;
@@ -211,8 +249,8 @@ body {
 .liquid-glass-card,
 .glass-panel {
   background: light-dark(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.06));
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid light-dark(rgb(18 19 24 / 0.12), rgb(255 255 255 / 0.10));
   border-top: 1px solid light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.22));
   box-shadow:
@@ -222,8 +260,8 @@ body {
 .glass-tier-2,
 .glass-dock {
   background: light-dark(rgb(255 255 255 / 0.90), rgb(255 255 255 / 0.10));
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
   border: 1px solid light-dark(rgb(18 19 24 / 0.14), rgb(255 255 255 / 0.12));
   border-top: 1px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.24));
   box-shadow:
@@ -378,4 +416,22 @@ dialog::backdrop {
 
 .pt-safe {
   padding-top: max(env(safe-area-inset-top, 0px), 12px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+}
+
+@media (min-width: 768px) {
+  .glass-tier-1,
+  .liquid-glass-card,
+  .glass-panel {
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  .glass-tier-2,
+  .glass-dock {
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+  }
 }

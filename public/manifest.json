@@ -4,8 +4,9 @@
   "description": "Your smart TV & movie companion. Track episodes, get premiere alerts, and share watchlists across mobile, desktop, and TV.",
   "start_url": "/",
   "scope": "/",
+  "id": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0D0E13",
   "theme_color": "#0D0E13",
   "categories": ["entertainment", "utilities"],
@@ -42,6 +43,26 @@
       "type": "image/png",
       "form_factor": "wide",
       "label": "BingePulse — Track Every Episode. Never Miss a Premiere."
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Search",
+      "short_name": "Search",
+      "url": "/search",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Schedule",
+      "short_name": "Schedule",
+      "url": "/calendar",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Discover",
+      "short_name": "Discover",
+      "url": "/discover",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
     }
   ]
 }

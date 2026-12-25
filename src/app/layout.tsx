@@ -10,6 +10,7 @@ import GeoProvider from "@/components/GeoProvider";
 import ToastProvider from "@/components/ui/ToastProvider";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import TVFocusProvider from "@/components/TVFocusProvider";
+import SyncStatusBanner from "@/components/SyncStatusBanner";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: '--font-inter' });
@@ -22,6 +23,7 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
@@ -75,10 +77,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Material Symbols variable icon font axes are not exposed via next/font/google */}
+        {/* Subset keeps icon payload small; display=swap avoids invisible-icon FOIT */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,auto_awesome,block,bolt,book,bookmark_add,bookmark_added,bookmark_remove,calendar_add_on,calendar_month,casino,chat,check,check_circle,chevron_left,chevron_right,close,content_copy,contrast,delete,done_all,download,edit,emoji_events,error,event_available,expand_less,expand_more,explore,filter_list,gif_box,grid_view,group,history,history_edu,info,install_mobile,key,local_fire_department,menu_book,movie,notifications,notifications_active,open_in_new,palette,pause_circle,person,person_off,pie_chart,play_arrow,playlist_add,playlist_remove,privacy_tip,progress_activity,public,replay,schedule,search,search_off,send,settings,share,skip_next,smart_display,sort,speed,star,sticky_note_2,sync,table_chart,task_alt,trending_up,tune,tv,unfold_more,upload,verified,view_agenda,visibility,visibility_off,workspace_premium&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -88,6 +90,7 @@ export default function RootLayout({
         <AuthProvider>
           <GeoProvider>
             <OfflineBanner />
+            <SyncStatusBanner />
             <OnboardingGuard>
               <TVFocusProvider>
                 <main className="relative z-10 flex-1 min-w-0">

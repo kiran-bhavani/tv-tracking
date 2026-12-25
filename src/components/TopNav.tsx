@@ -108,14 +108,14 @@ export default function TopNav({ title = "BingePulse", badge, onFilterClick }: T
       </div>
 
       {/* Mobile Floating Frosted Pill Header */}
-      <header className="md:hidden sticky top-0 z-40 pt-[max(0.5rem,env(safe-area-inset-top))] px-4">
-        <div className="glass-tier-2 rounded-full px-3.5 py-2 flex justify-between items-center gap-2">
+      <header className="md:hidden sticky top-0 z-40 pt-[max(0.5rem,env(safe-area-inset-top))] px-3">
+        <div className="glass-tier-2 rounded-full px-3 py-1.5 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-[18px] font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
+            <h1 className="text-[17px] min-[360px]:text-[18px] font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
               {title}
             </h1>
             {badge && (
-              <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)] shrink-0 tabular-nums">
+              <span className="hidden min-[360px]:inline liquid-glass-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)] shrink-0 tabular-nums">
                 {badge}
               </span>
             )}
@@ -126,36 +126,19 @@ export default function TopNav({ title = "BingePulse", badge, onFilterClick }: T
               type="button"
               onClick={openSearch}
               aria-label="Search"
-              className="liquid-spring w-10 h-10 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)]"
+              className="liquid-spring w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)]"
             >
               <span className="material-symbols-rounded text-[20px]">search</span>
             </button>
-            {onFilterClick && (
-              <button
-                type="button"
-                onClick={onFilterClick}
-                aria-label="Filter & Sort"
-                className="liquid-spring w-10 h-10 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)]"
-              >
-                <span className="material-symbols-rounded text-[20px]">tune</span>
-              </button>
-            )}
             <Link
               href="/notifications"
               aria-label={notificationsLabel}
-              className="relative liquid-spring w-10 h-10 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)]"
+              className="relative liquid-spring w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)]"
             >
               <span className="material-symbols-rounded text-[20px]">notifications</span>
               {safeUnread > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary-container)]" />
+                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary-container)]" />
               )}
-            </Link>
-            <Link
-              href="/settings"
-              aria-label="Settings"
-              className="liquid-spring w-10 h-10 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--bp-surface-hover)] hover:text-[var(--md-sys-color-on-surface)]"
-            >
-              <span className="material-symbols-rounded text-[20px]">settings</span>
             </Link>
           </div>
         </div>

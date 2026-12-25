@@ -16,7 +16,8 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
 } from 'firebase/auth';
-import { doc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { deleteAccountCloudData } from '@/lib/accountCleanup';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { parseLibraryImport } from '@/lib/importers';
@@ -268,16 +269,71 @@ export default function SettingsPage() {
     setTvModePreference,
     hideSpoilers,
     setHideSpoilers,
+    watchlistPublic,
+    setWatchlistPublic,
   } = useStore();
 
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const showToast = useCallback((message: string, type: 'success' | 'error') => setToast({ message, type }), []);
 
+  const [traktConfigured, setTraktConfigured] = useState(false);
+  const [traktClientId, setTraktClientId] = useState<string | null>(null);
+  const [traktUsername, setTraktUsername] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetch('/api/trakt/status')
+      .then((res) => res.json())
+      .then((data) => {
+        setTraktConfigured(Boolean(data.configured));
+        setTraktClientId(data.clientId || null);
+      })
+      .catch(() => setTraktConfigured(false));
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setTraktUsername('');
+      return;
+    }
+    getDoc(doc(db, 'users', user.uid))
+      .then((snap) => setTraktUsername(String(snap.data()?.traktUsername || '')))
+      .catch(() => setTraktUsername(''));
+  }, [user]);
+
+  const handleTraktConnect = () => {
+    if (!user) {
+      showToast('Sign in to connect Trakt.', 'error');
+      return;
+    }
+    if (!traktConfigured || !traktClientId) {
+      showToast('Trakt connect is unavailable until TRAKT_CLIENT_ID and TRAKT_CLIENT_SECRET are set.', 'error');
+      return;
+    }
+    const redirectUri = `${window.location.origin}/trakt/callback`;
+    window.location.href = `https://trakt.tv/oauth/authorize?response_type=code&client_id=${encodeURIComponent(traktClientId)}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+  };
+
+  const handleTraktDisconnect = async () => {
+    if (!user) return;
+    await setDoc(
+      doc(db, 'users', user.uid),
+      {
+        traktAccessToken: '',
+        traktRefreshToken: '',
+        traktUsername: '',
+        traktTokenExpiresAt: 0,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+    setTraktUsername('');
+    showToast('Trakt disconnected.', 'success');
+  };
 
   const handleInstallClick = async () => {
     const result = await promptInstall();
@@ -312,6 +368,11 @@ export default function SettingsPage() {
       showPlaylists: state.showPlaylists,
       libraryStatuses: state.libraryStatuses,
       rewatchCounts: state.rewatchCounts,
+      watchHistory: state.watchHistory,
+      movieWatchLogs: state.movieWatchLogs,
+      showRatings: state.showRatings,
+      notifications: state.notifications,
+      watchlistPublic: state.watchlistPublic,
       themePreference: state.themePreference,
       hideSpoilers: state.hideSpoilers,
       myProviders: state.myProviders,
@@ -412,6 +473,9 @@ export default function SettingsPage() {
             showPlaylists: { ...cur.showPlaylists, ...(parsed.showPlaylists || {}) },
             libraryStatuses: mergedStatuses,
             rewatchCounts: { ...cur.rewatchCounts, ...(parsed.rewatchCounts || {}) },
+            watchHistory: { ...cur.watchHistory, ...(parsed.watchHistory || {}) },
+            movieWatchLogs: { ...cur.movieWatchLogs, ...(parsed.movieWatchLogs || {}) },
+            showRatings: { ...cur.showRatings, ...(parsed.showRatings || {}) },
             themePreference: parsed.themePreference || cur.themePreference,
             hideSpoilers: parsed.hideSpoilers ?? cur.hideSpoilers,
             myProviders: parsed.myProviders || cur.myProviders,
@@ -448,13 +512,10 @@ export default function SettingsPage() {
       }
 
       // Delete cloud documents after re-authentication; report errors instead of silently ignoring
-      const results = await Promise.allSettled([
-        deleteDoc(doc(db, 'users', user.uid)),
-        deleteDoc(doc(db, 'public_profiles', user.uid)),
-      ]);
-      const failed = results.find((r) => r.status === 'rejected');
-      if (failed) {
-        console.error('Partial profile cleanup failure:', failed);
+      try {
+        await deleteAccountCloudData(user.uid);
+      } catch (cleanupErr) {
+        console.error('Partial profile cleanup failure:', cleanupErr);
       }
       await deleteUser(user);
       useStore.getState().resetStore();
@@ -480,7 +541,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen pb-32 md:pb-16">
+    <div className="min-h-screen pb-nav">
       {/* Toast */}
       <AnimatePresence>
         {toast && <Toast key="t" message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
@@ -648,6 +709,17 @@ export default function SettingsPage() {
             />
 
             <SettingRow
+              icon="sync"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+              label={traktUsername ? `Trakt connected as ${traktUsername}` : 'Connect Trakt'}
+              subtitle={
+                traktConfigured
+                  ? 'Link your Trakt account for live watch history sync'
+                  : 'Unavailable until Trakt API keys are added in Vercel'
+              }
+              onClick={traktUsername ? handleTraktDisconnect : handleTraktConnect}
+            />
+            <SettingRow
               icon="install_mobile"
               iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Install App"
@@ -783,9 +855,22 @@ export default function SettingsPage() {
             <SettingRow
               icon="privacy_tip"
               iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+              label="Public Watchlist"
+              subtitle="Off by default. Turn on to show your watchlist on your public profile."
+              rightSlot={
+                <Toggle
+                  enabled={watchlistPublic}
+                  label="Toggle public watchlist"
+                  onToggle={() => setWatchlistPublic(!watchlistPublic)}
+                />
+              }
+            />
+            <SettingRow
+              icon="privacy_tip"
+              iconBg="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
               label="Privacy & Data Notice"
-              subtitle="Stored locally & synced only to your Firebase account"
-              onClick={() => showToast('Your library stays private in your browser and your Firebase account.', 'success')}
+              subtitle="Watchlists stay private unless you choose to publish them"
+              onClick={() => router.push('/privacy')}
             />
           </Card>
         </div>

@@ -15,6 +15,7 @@ interface LogEntrySheetProps {
   initialRewatch?: boolean;
   initialDate?: string;
   onSave: (entry: { rating: number; note: string; isRewatch: boolean; watchedDate: string }) => void;
+  headerExtra?: React.ReactNode;
 }
 
 export default function LogEntrySheet({
@@ -27,6 +28,7 @@ export default function LogEntrySheet({
   initialRewatch = false,
   initialDate,
   onSave,
+  headerExtra,
 }: LogEntrySheetProps) {
   const [rating, setRating] = useState(initialRating);
   const [note, setNote] = useState(initialNote);
@@ -68,11 +70,13 @@ export default function LogEntrySheet({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-9 h-9 rounded-full liquid-glass-pill flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] shrink-0"
+            className="w-11 h-11 rounded-full liquid-glass-pill flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] shrink-0"
           >
             <span className="material-symbols-rounded text-[18px]">close</span>
           </button>
         </div>
+
+        {headerExtra}
 
         {/* 5-Star Amber Rating */}
         <div>

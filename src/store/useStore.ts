@@ -320,6 +320,8 @@ interface AppState {
   setHideSpoilers: (hide: boolean) => void;
   myProviders: number[];
   setMyProviders: (providerIds: number[]) => void;
+  watchlistPublic: boolean;
+  setWatchlistPublic: (isPublic: boolean) => void;
 
   addToWatchlist: (show: WatchlistShow) => void;
   removeFromWatchlist: (showId: number, type?: MediaType) => void;
@@ -389,6 +391,7 @@ interface AppState {
       themePreference?: ThemePreference;
       hideSpoilers?: boolean;
       myProviders?: number[];
+      watchlistPublic?: boolean;
     }
   ) => void;
   resetStore: () => void;
@@ -462,6 +465,7 @@ export const useStore = create<AppState>()(
       tvModePreference: 'auto',
       hideSpoilers: false,
       myProviders: [],
+      watchlistPublic: false,
       countryCode: 'US',
       language: 'en-US',
       timezone: 'America/New_York',
@@ -486,6 +490,7 @@ export const useStore = create<AppState>()(
       setTvModePreference: (tvModePreference) => set({ tvModePreference }),
       setHideSpoilers: (hideSpoilers) => set({ hideSpoilers }),
       setMyProviders: (myProviders) => set({ myProviders }),
+      setWatchlistPublic: (watchlistPublic) => set({ watchlistPublic }),
 
       addNotification: (notif) =>
         set((state) => {
@@ -1005,6 +1010,7 @@ export const useStore = create<AppState>()(
             ...(extra?.themePreference ? { themePreference: extra.themePreference } : {}),
             ...(extra?.hideSpoilers !== undefined ? { hideSpoilers: extra.hideSpoilers } : {}),
             ...(extra?.myProviders ? { myProviders: extra.myProviders } : {}),
+            ...(extra?.watchlistPublic !== undefined ? { watchlistPublic: extra.watchlistPublic } : {}),
             notifications: state.notifications,
           };
         }),
@@ -1025,6 +1031,7 @@ export const useStore = create<AppState>()(
           themePreference: 'dark',
           hideSpoilers: false,
           myProviders: [],
+          watchlistPublic: false,
           notifications: [],
         }),
     }),
@@ -1047,6 +1054,8 @@ export const useStore = create<AppState>()(
         tvModePreference: state.tvModePreference,
         hideSpoilers: state.hideSpoilers,
         myProviders: state.myProviders,
+        watchlistPublic: state.watchlistPublic,
+        notifications: state.notifications,
         countryCode: state.countryCode,
         language: state.language,
         timezone: state.timezone,
@@ -1064,6 +1073,12 @@ export const useStore = create<AppState>()(
         }
         return persistedState;
       },
+      merge: (persistedState: any, currentState) => ({
+        ...currentState,
+        ...(persistedState || {}),
+        notifications: Array.isArray(persistedState?.notifications) ? persistedState.notifications : currentState.notifications,
+        watchlistPublic: Boolean(persistedState?.watchlistPublic),
+      }),
     }
   )
 );

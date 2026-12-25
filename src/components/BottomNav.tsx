@@ -29,7 +29,7 @@ const mobileNavItems = [
   { name: 'Shows', path: '/', icon: 'tv' },
   { name: 'Movies', path: '/movies', icon: 'movie' },
   { name: 'Discover', path: '/discover', icon: 'explore' },
-  { name: 'Diary', path: '/diary', icon: 'menu_book' },
+  { name: 'Schedule', path: '/calendar', icon: 'calendar_month' },
   { name: 'Profile', path: '/profile', icon: 'person' },
 ];
 
@@ -40,6 +40,20 @@ const AUTH_HIDDEN_ROUTES = new Set([
   '/register',
   '/forgot-password',
 ]);
+
+function isActivePath(pathname: string, path: string) {
+  if (path === '/') return pathname === '/';
+  if (path === '/profile') {
+    return (
+      pathname.startsWith('/profile') ||
+      pathname.startsWith('/diary') ||
+      pathname.startsWith('/community') ||
+      pathname.startsWith('/settings') ||
+      pathname.startsWith('/notifications')
+    );
+  }
+  return pathname.startsWith(path);
+}
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -115,19 +129,16 @@ export default function BottomNav() {
 
   return (
     <>
-      {/* Mobile Bottom Gradient Fade Scrim */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 inset-x-0 h-24 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/80 to-transparent z-40 md:hidden"
+        className="pointer-events-none fixed bottom-0 inset-x-0 h-28 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/80 to-transparent z-40 md:hidden"
       />
 
-      {/* Desktop Fixed Liquid Glass SideNavBar (md: Rail -> xl: Full Sidebar) */}
       <nav
         aria-label="Primary"
         className="hidden md:flex fixed left-0 top-0 h-dvh w-[88px] xl:w-64 z-50 flex-col justify-between p-3 xl:p-4 bg-[var(--md-sys-color-surface-container-low)]/80 backdrop-blur-2xl rounded-r-[2rem] border-r border-[var(--bp-glass-border)] shadow-[8px_0_32px_-12px_rgba(0,0,0,0.35)]"
       >
         <div className="flex flex-col gap-5 overflow-y-auto no-scrollbar">
-          {/* Brand Header */}
           <Link
             href="/"
             data-focusable="true"
@@ -147,7 +158,6 @@ export default function BottomNav() {
             </div>
           </Link>
 
-          {/* Navigation Links */}
           <div className="flex flex-col gap-1">
             {desktopNavItems.map((item) => {
               const isActive = item.path === '/' ? pathname === '/' : pathname.startsWith(item.path);
@@ -192,7 +202,6 @@ export default function BottomNav() {
           </div>
         </div>
 
-        {/* Bottom User Profile Pill */}
         <Link
           href={mounted && user ? '/profile' : '/login'}
           data-focusable="true"
@@ -225,20 +234,20 @@ export default function BottomNav() {
         </Link>
       </nav>
 
-      {/* Mobile Floating Capsule BottomNavBar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-[max(0.85rem,env(safe-area-inset-bottom))] left-4 right-4 z-50 glass-tier-2 rounded-full px-2 py-1.5 flex justify-around items-center"
+        className="md:hidden fixed bottom-[max(0.55rem,env(safe-area-inset-bottom))] left-2 right-2 z-50 glass-tier-2 rounded-full px-1 py-1 flex justify-around items-center"
       >
         {mobileNavItems.map((item) => {
-          const isActive = item.path === '/' ? pathname === '/' : pathname.startsWith(item.path);
+          const isActive = isActivePath(pathname, item.path);
           return (
             <Link
               key={item.name}
               href={item.path}
               onClick={() => triggerHaptic('light')}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center rounded-full px-3.5 py-1.5 liquid-spring ${
+              aria-label={item.name}
+              className={`relative flex flex-1 min-w-0 flex-col items-center justify-center rounded-full px-1 py-1.5 min-h-11 liquid-spring ${
                 isActive
                   ? 'text-[var(--md-sys-color-primary)]'
                   : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
@@ -257,9 +266,12 @@ export default function BottomNav() {
               >
                 {item.icon}
               </span>
-              <span className="relative z-10 text-[11px] font-medium leading-tight mt-0.5">
+              <span className="relative z-10 text-[10px] min-[360px]:text-[11px] font-medium leading-tight mt-0.5 truncate max-w-full">
                 {item.name}
               </span>
+              {item.path === '/profile' && safeUnread > 0 && (
+                <span className="absolute top-1.5 right-[18%] z-20 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary-container)]" />
+              )}
             </Link>
           );
         })}

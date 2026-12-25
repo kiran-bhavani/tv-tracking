@@ -11,6 +11,7 @@ import ShowCard from '@/components/ShowCard';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { AnimatePresence } from 'framer-motion';
+import { followUser, unfollowUser, isFollowing, listFollowerIds, listFollowingIds } from '@/lib/follows';
 
 const WatchTogetherModal = dynamic(() => import('@/components/WatchTogetherModal'), { ssr: false });
 
@@ -23,6 +24,9 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [showWatchTogether, setShowWatchTogether] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
 
   useEffect(() => {
     async function loadUser() {
@@ -68,6 +72,15 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
     loadUser();
   }, [uid, user?.uid]);
 
+  useEffect(() => {
+    if (!uid) return;
+    listFollowerIds(uid).then((ids) => setFollowerCount(ids.length)).catch(() => setFollowerCount(0));
+    listFollowingIds(uid).then((ids) => setFollowingCount(ids.length)).catch(() => setFollowingCount(0));
+    if (user?.uid && user.uid !== uid) {
+      isFollowing(uid).then(setFollowing).catch(() => setFollowing(false));
+    }
+  }, [uid, user?.uid]);
+
   const handleShare = async () => {
     try {
       await navigator.clipboard?.writeText(window.location.href);
@@ -106,11 +119,12 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
     );
   }
 
-  const watchlist = Object.values(userData.watchlist || {}) as any[];
+  const watchlistPublic = Boolean(userData.watchlistPublic);
+  const watchlist = watchlistPublic || isOwnProfile ? (Object.values(userData.watchlist || {}) as any[]) : [];
   const movieReviews = Object.entries(userData.movieReviews || {}) as [string, any][];
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav title="User Profile" />
 
       <div className="max-w-6xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
@@ -132,9 +146,30 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)]">
             {userData.displayName || 'BingePulse Viewer'}
           </h1>
-          <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-1">TV &amp; Movie Enthusiast</p>
+          <p className="text-[13px] text-[var(--md-sys-color-on-surface-variant)] mt-1">
+            {followerCount} followers · {followingCount} following
+          </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+            {!isOwnProfile && user && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (following) {
+                    await unfollowUser(uid);
+                    setFollowing(false);
+                    setFollowerCount((n) => Math.max(0, n - 1));
+                  } else {
+                    await followUser(uid);
+                    setFollowing(true);
+                    setFollowerCount((n) => n + 1);
+                  }
+                }}
+                className="flex items-center gap-1.5 px-5 py-2.5 liquid-glass-pill text-[var(--md-sys-color-on-surface)] rounded-full text-[13px] font-semibold hover:bg-[var(--bp-surface-hover)] liquid-spring"
+              >
+                {following ? 'Following' : 'Follow'}
+              </button>
+            )}
             {!isOwnProfile && (
               <button
                 type="button"
@@ -161,7 +196,11 @@ export default function PublicUserProfilePage({ params }: { params: Promise<{ ui
             <Tv className="w-5 h-5 text-[var(--md-sys-color-primary)]" /> Public Watchlist ({watchlist.length})
           </h2>
 
-          {watchlist.length === 0 ? (
+          {!watchlistPublic && !isOwnProfile ? (
+            <div className="glass-tier-1 rounded-[2rem] p-8 text-center text-[14px] text-[var(--md-sys-color-on-surface-variant)]">
+              This watchlist is private.
+            </div>
+          ) : watchlist.length === 0 ? (
             <div className="glass-tier-1 rounded-[2rem] p-8 text-center text-[14px] text-[var(--md-sys-color-on-surface-variant)]">
               No shows or movies on watchlist yet.
             </div>

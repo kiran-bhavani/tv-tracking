@@ -149,7 +149,7 @@ export default function WatchlistPage() {
   const sortLabel = SORT_OPTIONS.find((s) => s.id === sortMode)?.label || 'Recently Watched';
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav
         title="Shows"
         badge={badgeText}
@@ -204,7 +204,18 @@ export default function WatchlistPage() {
 
           {/* Full-pill Filter Chips */}
           {mounted && (
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+            <div className="chip-scroll flex items-center gap-2 py-1">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  setFilterSheetOpen(true);
+                }}
+                className="md:hidden shrink-0 px-4 py-2 rounded-full glass-tier-1 flex items-center gap-1.5 text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] min-h-11"
+              >
+                <span className="material-symbols-rounded text-[18px]">tune</span>
+                Filter
+              </button>
               {STATUS_OPTIONS.map((chip) => {
                 const isActive = statusFilter === chip.id;
                 return (
@@ -299,7 +310,7 @@ export default function WatchlistPage() {
                               data-focusable="true"
                               onClick={() => handleQuickWatchNext(show)}
                               aria-label={`Mark ${show.name} S${String(next.season).padStart(2, '0')}E${String(next.episode).padStart(2, '0')} watched`}
-                              className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all"
+                              className="absolute top-2 right-2 z-10 w-11 h-11 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-all"
                             >
                               <span className="material-symbols-rounded text-[18px]">add</span>
                             </button>
@@ -424,7 +435,7 @@ export default function WatchlistPage() {
                                       handleQuickWatchNext(show);
                                     }}
                                     aria-label={`Log next episode of ${show.name}`}
-                                    className="w-9 h-9 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)] liquid-spring shrink-0"
+                                    className="w-11 h-11 rounded-full bg-[var(--md-sys-color-primary-container)]/15 border border-[var(--md-sys-color-primary-container)]/40 text-[var(--md-sys-color-primary)] flex items-center justify-center hover:bg-[var(--md-sys-color-primary-container)] hover:text-[var(--md-sys-color-on-primary-fixed)] liquid-spring shrink-0"
                                   >
                                     <span className="material-symbols-rounded text-[18px]">add</span>
                                   </button>
@@ -539,7 +550,7 @@ export default function WatchlistPage() {
                                 removeFromWatchlist(show.id, 'tv');
                               }}
                               aria-label={`Remove ${show.name} from watchlist`}
-                              className="w-9 h-9 glass-tier-2 rounded-full flex justify-center items-center flex-shrink-0 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white transition-all"
+                              className="w-11 h-11 glass-tier-2 rounded-full flex justify-center items-center flex-shrink-0 text-[var(--md-sys-color-on-surface-variant)] hover:bg-rose-500/80 hover:text-white transition-all"
                             >
                               <span className="material-symbols-rounded text-[18px]">close</span>
                             </button>

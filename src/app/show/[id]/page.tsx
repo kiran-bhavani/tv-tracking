@@ -25,11 +25,33 @@ import TriviaQuotesCard from '@/components/TriviaQuotesCard';
 import { fetchOmdbDetails } from '@/lib/omdb';
 import { fetchTraktDetails } from '@/lib/trakt';
 import { fetchTvmazeShow } from '@/lib/tvmaze';
+import type { Metadata } from 'next';
 
 export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return [{ id: '1396' }, { id: '66732' }, { id: '94605' }, { id: '100088' }];
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const show = await getShowDetails(id);
+    if (!show?.name) return { title: 'Show' };
+    const description = (show.overview || `Track ${show.name} on BingePulse.`).slice(0, 160);
+    const image = show.backdrop_path || show.poster_path;
+    return {
+      title: show.name,
+      description,
+      openGraph: {
+        title: `${show.name} | BingePulse`,
+        description,
+        images: image ? [{ url: `https://image.tmdb.org/t/p/w780${image}` }] : undefined,
+      },
+    };
+  } catch {
+    return { title: 'Show' };
+  }
 }
 
 export default async function ShowDetailsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -43,7 +65,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
     notFound();
   }
 
-  const backdropUrl = getImageUrl(show.backdrop_path, 'original');
+  const backdropUrl = getImageUrl(show.backdrop_path, 'w780');
   const posterUrl = getImageUrl(show.poster_path, 'w500');
 
   const similarShows =
@@ -85,7 +107,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
   return (
     <DynamicThemeProvider imageUrl={posterUrl}>
-      <div className="min-h-screen pb-32 md:pb-12">
+      <div className="min-h-screen pb-nav">
         <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-4 md:pt-6 flex flex-col gap-8">
           {/* Liquid Glass Backdrop Hero */}
           <section className="relative rounded-[2rem] glass-tier-1">
@@ -219,18 +241,35 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
             </div>
           </section>
 
+          {/* Mobile: progress and next episode sit above seasons */}
+          <div className="lg:hidden flex flex-col gap-5">
+            <ShowProgress
+              showId={show.id}
+              totalEpisodes={show.number_of_episodes || 0}
+              mediaType="tv"
+              nextEpisodeAirDate={show.next_episode_to_air?.air_date}
+            />
+            {show.next_episode_to_air && <NextEpisodeCard nextEpisode={show.next_episode_to_air} />}
+            <section className="flex flex-col gap-4">
+              <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Seasons &amp; Episodes</h2>
+              <SeasonAccordion showId={show.id} seasons={show.seasons || []} />
+            </section>
+          </div>
+
           {/* 2-Column Content Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Sidebar (4 columns) */}
             <aside className="lg:col-span-4 lg:sticky lg:top-6 flex flex-col gap-5">
-              <ShowProgress
-                showId={show.id}
-                totalEpisodes={show.number_of_episodes || 0}
-                mediaType="tv"
-                nextEpisodeAirDate={show.next_episode_to_air?.air_date}
-              />
+              <div className="hidden lg:flex lg:flex-col lg:gap-5">
+                <ShowProgress
+                  showId={show.id}
+                  totalEpisodes={show.number_of_episodes || 0}
+                  mediaType="tv"
+                  nextEpisodeAirDate={show.next_episode_to_air?.air_date}
+                />
+                {show.next_episode_to_air && <NextEpisodeCard nextEpisode={show.next_episode_to_air} />}
+              </div>
               <ShowRatingBar showId={show.id} />
-              {show.next_episode_to_air && <NextEpisodeCard nextEpisode={show.next_episode_to_air} />}
               {show.created_by && show.created_by.length > 0 && <ShowrunnerCard createdBy={show.created_by} />}
               <WatchProviders providersData={show["watch/providers"]} />
               <ShowPlaylistsManager showId={show.id} />
@@ -238,6 +277,10 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
 
             {/* Right Main Column (8 columns) */}
             <div className="lg:col-span-8 flex flex-col gap-7 min-w-0">
+              <section className="hidden lg:flex flex-col gap-4">
+                <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Seasons &amp; Episodes</h2>
+                <SeasonAccordion showId={show.id} seasons={show.seasons || []} />
+              </section>
               <div className="glass-tier-1 rounded-[2rem] p-5 sm:p-6">
                 <OverviewText initialText={finalOverview} language={show.original_language} type="show" title={show.name} />
                 <div className="mt-4">
@@ -295,11 +338,6 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
                   </div>
                 </section>
               )}
-
-              <section className="flex flex-col gap-4">
-                <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)]">Seasons &amp; Episodes</h2>
-                <SeasonAccordion showId={show.id} seasons={show.seasons || []} />
-              </section>
 
               <ShowComments
                 id={show.id}

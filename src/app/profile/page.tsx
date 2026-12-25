@@ -173,7 +173,7 @@ export default function ProfilePage() {
   const handleLabel = user?.email ? `@${user.email.split('@')[0]}` : '@viewer';
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <AnimatePresence>
         {toast && (
           <Toast key="toast" message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />
@@ -261,6 +261,20 @@ export default function ProfilePage() {
                   <span>Public Profile</span>
                 </Link>
               )}
+              <Link
+                href="/community"
+                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring"
+              >
+                <span className="material-symbols-rounded text-[18px]" aria-hidden="true">group</span>
+                <span>Community</span>
+              </Link>
+              <Link
+                href="/notifications"
+                className="px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring"
+              >
+                <span className="material-symbols-rounded text-[18px]" aria-hidden="true">notifications</span>
+                <span>Notifications</span>
+              </Link>
               <Link
                 href="/settings"
                 className="md:hidden px-4 py-2.5 rounded-full glass-tier-2 text-[var(--md-sys-color-on-surface)] text-[13px] font-semibold flex items-center gap-2 hover:bg-[var(--bp-surface-hover)] liquid-spring"

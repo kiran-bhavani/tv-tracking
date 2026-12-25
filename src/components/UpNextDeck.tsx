@@ -248,7 +248,7 @@ export default function UpNextDeck({
                   data-focusable="true"
                   onClick={() => setHeroIndex((prev) => (prev - 1 + sortedUpNext.length) % sortedUpNext.length)}
                   aria-label="Previous Up Next show"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] transition-colors"
+                  className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] transition-colors"
                 >
                   <span className="material-symbols-rounded text-[18px]">chevron_left</span>
                 </button>
@@ -260,7 +260,7 @@ export default function UpNextDeck({
                   data-focusable="true"
                   onClick={() => setHeroIndex((prev) => (prev + 1) % sortedUpNext.length)}
                   aria-label="Next Up Next show"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] transition-colors"
+                  className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] transition-colors"
                 >
                   <span className="material-symbols-rounded text-[18px]">chevron_right</span>
                 </button>

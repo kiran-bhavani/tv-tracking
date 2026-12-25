@@ -126,7 +126,7 @@ export default function PublicListPage({ params }: { params: Promise<{ id: strin
   }
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav title="Shared List" />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">

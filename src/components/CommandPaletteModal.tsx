@@ -56,14 +56,26 @@ export default function CommandPaletteModal({
   const hideSpoilers = useStore((s) => s.hideSpoilers);
   const setHideSpoilers = useStore((s) => s.setHideSpoilers);
 
+  const [isMobile, setIsMobile] = useState(false);
+
   useEffect(() => {
-    if (open) {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (open && !isMobile) {
       const id = window.setTimeout(() => inputRef.current?.focus(), 40);
       return () => window.clearTimeout(id);
     }
-    setQuery('');
-    setResults([]);
-  }, [open]);
+    if (!open) {
+      setQuery('');
+      setResults([]);
+    }
+  }, [open, isMobile]);
 
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
@@ -220,8 +232,15 @@ export default function CommandPaletteModal({
   };
 
   return (
-    <AccessibleModal open={open} onClose={onClose} labelledBy="cmd-palette-label" className="w-[min(94vw,44rem)] mt-12 sm:mt-16" unstyled>
-      <div className="w-full glass-tier-2 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[82dvh]">
+    <AccessibleModal
+      open={open}
+      onClose={onClose}
+      labelledBy="cmd-palette-label"
+      variant={isMobile ? 'sheet' : 'dialog'}
+      className={isMobile ? 'w-full' : 'w-[min(94vw,44rem)] mt-12 sm:mt-16'}
+      unstyled
+    >
+      <div className={`w-full glass-tier-2 shadow-2xl overflow-hidden flex flex-col ${isMobile ? 'rounded-t-[2rem] max-h-[92dvh] min-h-[70dvh]' : 'rounded-[2rem] max-h-[82dvh]'}`}>
         <div className="px-5 py-4 border-b border-[var(--bp-divider)] flex items-center gap-3">
           <label id="cmd-palette-label" htmlFor="cmd-palette-input" className="sr-only">
             Quick Search
@@ -256,12 +275,22 @@ export default function CommandPaletteModal({
                 }
               }
             }}
-            placeholder="Search movies, TV shows, people, or > commands..."
+            placeholder={isMobile ? 'Search movies, TV shows, people…' : 'Search movies, TV shows, people, or > commands...'}
             className="flex-1 bg-transparent py-1 text-[16px] font-medium text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
           />
-          <kbd className="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]">
-            ESC
-          </kbd>
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 px-3 rounded-full text-[13px] font-semibold text-[var(--md-sys-color-primary)]"
+            >
+              Close
+            </button>
+          ) : (
+            <kbd className="hidden sm:inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bp-track-bg)] border border-[var(--bp-glass-border)] text-[var(--md-sys-color-on-surface-variant)]">
+              ESC
+            </kbd>
+          )}
         </div>
 
         {/* Quick Filter Tabs */}

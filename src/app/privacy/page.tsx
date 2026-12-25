@@ -50,8 +50,9 @@ export default function PrivacyPage() {
         <section className="space-y-2.5 text-[14px] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
           <h2 className="text-[17px] font-bold text-[var(--md-sys-color-on-surface)]">3. Public Content</h2>
           <p>
-            Lists you explicitly mark as public, comments, episode reactions, and your public profile page may be visible
-            to other BingePulse visitors. You can keep lists private or edit them anytime.
+            Watchlists stay private by default. Lists you explicitly mark as public, comments, episode reactions, follows,
+            and your public profile page may be visible to other BingePulse visitors. You can publish or hide your
+            watchlist from Settings at any time.
           </p>
         </section>
 
@@ -67,7 +68,7 @@ export default function PrivacyPage() {
         <section className="space-y-2.5 text-[14px] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
           <h2 className="text-[17px] font-bold text-[var(--md-sys-color-on-surface)]">5. Account &amp; Data Deletion</h2>
           <p>
-            You can permanently delete your account and associated synced data at any time from{' '}
+            You can permanently delete your account, comments, activity, follows, and associated synced data at any time from{' '}
             <Link href="/settings" className="text-[var(--md-sys-color-primary)] font-semibold hover:underline">
               Settings
             </Link>

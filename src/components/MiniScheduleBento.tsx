@@ -74,7 +74,7 @@ export default function MiniScheduleBento() {
   }, [idsKey, activeShowIds]);
 
   return (
-    <div className="hidden xl:flex flex-col justify-between h-full min-h-[340px] rounded-[2rem] glass-tier-1 p-6">
+    <div className="flex flex-col justify-between h-full min-h-0 xl:min-h-[340px] rounded-[2rem] glass-tier-1 p-5 xl:p-6">
       <div>
         <div className="flex items-center justify-between gap-2 mb-4">
           <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)] tracking-tight">

@@ -32,6 +32,9 @@ export interface ParsedImportResult {
   showPlaylists?: Record<number, ShowPlaylist[]>;
   libraryStatuses?: Record<string, LibraryStatus>;
   rewatchCounts?: Record<number, number>;
+  watchHistory?: Record<number, any>;
+  movieWatchLogs?: Record<number, any>;
+  showRatings?: Record<string, any>;
   themePreference?: ThemePreference;
   hideSpoilers?: boolean;
   myProviders?: number[];
@@ -39,7 +42,7 @@ export interface ParsedImportResult {
 }
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 const MAX_CSV_ROWS = 10_000;
 const MAX_MAP_KEYS = 5_000;
 
@@ -108,7 +111,7 @@ function parseCsvRows(text: string): string[][] {
  */
 export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImportResult {
   if (rawContent.length > MAX_IMPORT_BYTES) {
-    throw new Error('Import file is too large (max 5 MB).');
+    throw new Error('Import file is too large (max 10 MB).');
   }
   const trimmed = rawContent.trim();
   const lowerName = fileName.toLowerCase();
@@ -268,6 +271,9 @@ export function parseLibraryImport(rawContent: string, fileName = ''): ParsedImp
         showPlaylists: isPlainRecord(json.showPlaylists) ? sanitizeRecord<ShowPlaylist[]>(json.showPlaylists) : undefined,
         libraryStatuses: isPlainRecord(json.libraryStatuses) ? sanitizeRecord<LibraryStatus>(json.libraryStatuses) : undefined,
         rewatchCounts: isPlainRecord(json.rewatchCounts) ? sanitizeRecord<number>(json.rewatchCounts) : undefined,
+        watchHistory: isPlainRecord(json.watchHistory) ? sanitizeRecord(json.watchHistory) : undefined,
+        movieWatchLogs: isPlainRecord(json.movieWatchLogs) ? sanitizeRecord(json.movieWatchLogs) : undefined,
+        showRatings: isPlainRecord(json.showRatings) ? sanitizeRecord(json.showRatings) : undefined,
         themePreference:
           json.themePreference === 'dark' || json.themePreference === 'light' || json.themePreference === 'system'
             ? json.themePreference

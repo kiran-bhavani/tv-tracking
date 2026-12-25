@@ -131,7 +131,7 @@ function SearchContent() {
     : results;
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <div className="sticky top-0 z-40 glass-tier-2 border-b border-[var(--bp-divider)] pt-[env(safe-area-inset-top)] px-4 md:px-8 py-3.5">
         <div className="max-w-7xl mx-auto flex flex-col gap-3">
           <div className="flex items-center gap-2.5">

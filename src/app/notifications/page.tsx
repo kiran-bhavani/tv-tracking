@@ -44,7 +44,7 @@ export default function NotificationsPage() {
   const hasUnread = notifications.some((n) => !n.read);
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav
         title="Notifications"
         badge={hasUnread ? `${notifications.filter((n) => !n.read).length} Unread` : undefined}

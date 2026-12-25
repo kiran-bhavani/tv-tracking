@@ -17,7 +17,6 @@ const STATUS_OPTIONS: Array<{ value: LibraryStatus; label: string }> = [
 
 export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   const [mounted, setMounted] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
 
   const watchlist = useStore((state) => state.watchlist);
@@ -45,15 +44,19 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
 
   const toggleWatchlist = () => {
     if (isInWatchlist) {
-      setStatusMenuOpen(false);
-      removeFromWatchlist(show.id, show.type);
-      showAppToast(`Removed ${show.name} from watchlist`, 'info', false, {
-        label: 'Undo',
-        onClick: () => addToWatchlist(show),
-      });
-    } else {
-      addToWatchlist(show);
+      setStatusMenuOpen(true);
+      return;
     }
+    addToWatchlist(show);
+  };
+
+  const handleRemove = () => {
+    setStatusMenuOpen(false);
+    removeFromWatchlist(show.id, show.type);
+    showAppToast(`Removed ${show.name} from watchlist`, 'info', false, {
+      label: 'Undo',
+      onClick: () => addToWatchlist(show),
+    });
   };
 
   return (
@@ -61,33 +64,22 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
       <motion.button
         type="button"
         onClick={toggleWatchlist}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
         whileTap={{ scale: 0.96 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
         className={`flex-1 min-w-[150px] h-11 px-5 rounded-full font-bold text-[13px] flex justify-center items-center gap-2 transition-all shadow-md ${
           isInWatchlist
-            ? isHovered
-              ? 'bg-[var(--md-sys-color-error-container)]/40 text-[var(--md-sys-color-error)] border border-[var(--md-sys-color-error)]/40'
-              : 'glass-tier-2 text-[var(--md-sys-color-on-surface)]'
+            ? 'glass-tier-2 text-[var(--md-sys-color-on-surface)]'
             : 'bg-[var(--md-sys-color-primary-container)] hover:brightness-110 text-[var(--bp-on-amber)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
         }`}
-        title={isInWatchlist ? "Click to remove from Watchlist" : "Click to add to Watchlist"}
+        title={isInWatchlist ? "Open watchlist options" : "Add to Watchlist"}
       >
         {isInWatchlist ? (
-          isHovered ? (
-            <>
-              <span className="material-symbols-rounded text-[19px]">bookmark_remove</span>
-              <span>Remove</span>
-            </>
-          ) : (
-            <>
-              <span className="material-symbols-rounded text-[19px] text-[var(--md-sys-color-primary)] filled">
-                bookmark_added
-              </span>
-              <span>In Watchlist</span>
-            </>
-          )
+          <>
+            <span className="material-symbols-rounded text-[19px] text-[var(--md-sys-color-primary)] filled">
+              bookmark_added
+            </span>
+            <span>In Watchlist</span>
+          </>
         ) : (
           <>
             <span className="material-symbols-rounded text-[19px]">bookmark_add</span>
@@ -153,6 +145,14 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleRemove}
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error-container)]/40"
+                >
+                  Remove from Watchlist
+                </button>
               </div>
             </>
           )}

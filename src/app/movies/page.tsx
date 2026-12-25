@@ -84,7 +84,7 @@ export default function MoviesWatchlistPage() {
   const badgeText = mounted ? `${activeMovies.length} Watchlist` : undefined;
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav
         title="Movies"
         badge={badgeText}
@@ -140,8 +140,19 @@ export default function MoviesWatchlistPage() {
           </div>
 
           {/* Full-pill Filter Chips */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="chip-scroll flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  setFilterSheetOpen(true);
+                }}
+                className="md:hidden shrink-0 px-4 py-2 rounded-full glass-tier-1 flex items-center gap-1.5 text-[13px] font-semibold min-h-11"
+              >
+                <span className="material-symbols-rounded text-[18px]">tune</span>
+                Filter
+              </button>
               <button
                 type="button"
                 data-focusable="true"
@@ -234,7 +245,7 @@ export default function MoviesWatchlistPage() {
                     <section className="relative rounded-[2rem] overflow-hidden glass-tier-1 p-5 sm:p-8 flex flex-col lg:flex-row gap-6 lg:gap-8 items-center">
                       <div className="absolute inset-0 z-0 opacity-30 pointer-events-none">
                         <Image
-                          src={getImageUrl(heroPick.backdrop_path || heroPick.poster_path, 'original')}
+                          src={getImageUrl(heroPick.backdrop_path || heroPick.poster_path, 'w780')}
                           alt={heroPick.name}
                           fill
                           priority

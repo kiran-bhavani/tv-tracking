@@ -8,6 +8,7 @@ import LogEntrySheet from '@/components/LogEntrySheet';
 import { showAppToast } from '@/components/ui/ToastProvider';
 import { useStore, findWatchlistItem, type WatchlistShow } from '@/store/useStore';
 import { canonicalEpisodeId, computeNextEpisode, dedupeWatchedEpisodes, getImageUrl } from '@/lib/utils';
+import { getSeasonDetails } from '@/lib/tmdb-client';
 
 type DiaryFilter = 'all' | 'tv' | 'movie' | 'rewatch' | 'skipped';
 
@@ -30,6 +31,9 @@ export default function DiaryPage() {
   const [filter, setFilter] = useState<DiaryFilter>('all');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [selectedTitle, setSelectedTitle] = useState<WatchlistShow | null>(null);
+  const [logSeason, setLogSeason] = useState(1);
+  const [logEpisode, setLogEpisode] = useState(1);
+  const [episodeChoices, setEpisodeChoices] = useState<Array<{ episode_number: number; name?: string }>>([]);
 
   const watchlist = useStore((s) => s.watchlist);
   const watchedEpisodes = useStore((s) => s.watchedEpisodes);
@@ -65,24 +69,64 @@ export default function DiaryPage() {
       showAppToast(`Logged ${selectedTitle.name}`, 'success');
     } else {
       const showWatched = dedupeWatchedEpisodes(watchedEpisodes[selectedTitle.id]);
-      const next = computeNextEpisode(selectedTitle.seasons, showWatched);
-      const epId = canonicalEpisodeId(next.season, next.episode);
-      const alreadyWatched = showWatched.some((e) => e.season === next.season && e.episode === next.episode);
-      if (!alreadyWatched) {
-        toggleEpisodeWatched(selectedTitle.id, { id: epId, season: next.season, episode: next.episode, watchedAt: watchedAtIso });
+      const season = logSeason;
+      const episode = logEpisode;
+      const epId = canonicalEpisodeId(season, episode);
+      const alreadyWatched = showWatched.some((e) => e.season === season && e.episode === episode && !e.skipped);
+      if (!alreadyWatched || entry.isRewatch) {
+        if (alreadyWatched && entry.isRewatch) {
+          rateEpisode(selectedTitle.id, epId, entry.rating, season, episode);
+          if (entry.note) setEpisodeNote(selectedTitle.id, epId, entry.note, season, episode);
+        } else if (!alreadyWatched) {
+          toggleEpisodeWatched(selectedTitle.id, { id: epId, season, episode, watchedAt: watchedAtIso });
+        }
       }
       if (entry.rating > 0) {
-        rateEpisode(selectedTitle.id, epId, entry.rating, next.season, next.episode);
+        rateEpisode(selectedTitle.id, epId, entry.rating, season, episode);
       }
       if (entry.note) {
-        setEpisodeNote(selectedTitle.id, epId, entry.note, next.season, next.episode);
+        setEpisodeNote(selectedTitle.id, epId, entry.note, season, episode);
       }
-      showAppToast(`Logged ${selectedTitle.name} S${next.season}E${next.episode}`, 'success');
+      showAppToast(
+        `Logged ${selectedTitle.name} S${season}E${episode}${entry.isRewatch ? ' (rewatch)' : ''}`,
+        'success'
+      );
     }
     setSelectedTitle(null);
   };
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!selectedTitle || selectedTitle.type !== 'tv') {
+      setEpisodeChoices([]);
+      return;
+    }
+    const watched = dedupeWatchedEpisodes(watchedEpisodes[selectedTitle.id]);
+    const next = computeNextEpisode(selectedTitle.seasons, watched);
+    setLogSeason(next.season);
+    setLogEpisode(next.episode);
+  }, [selectedTitle, watchedEpisodes]);
+
+  useEffect(() => {
+    if (!selectedTitle || selectedTitle.type !== 'tv') return;
+    let active = true;
+    getSeasonDetails(selectedTitle.id, logSeason)
+      .then((season) => {
+        if (!active) return;
+        const eps = Array.isArray(season?.episodes) ? season.episodes : [];
+        setEpisodeChoices(eps.map((ep: any) => ({ episode_number: ep.episode_number, name: ep.name })));
+      })
+      .catch(() => {
+        const count = selectedTitle.seasons?.find((s) => s.season_number === logSeason)?.episode_count || 1;
+        if (active) {
+          setEpisodeChoices(Array.from({ length: count }, (_, i) => ({ episode_number: i + 1 })));
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedTitle, logSeason]);
 
   const entries = useMemo(() => {
     if (!mounted) return [];
@@ -172,7 +216,7 @@ export default function DiaryPage() {
   const tvPct = entries.length > 0 ? Math.round((tvCount / entries.length) * 100) : 50;
 
   return (
-    <div className="min-h-screen pb-36 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav title="Watch Diary" badge={mounted ? `${entries.length} Logs` : undefined} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 flex flex-col gap-7">
@@ -400,7 +444,52 @@ export default function DiaryPage() {
         open={Boolean(selectedTitle)}
         onClose={() => setSelectedTitle(null)}
         title={selectedTitle?.name || ''}
-        subtitle={selectedTitle ? (selectedTitle.type === 'movie' ? 'Movie Log' : 'Next Episode Log') : undefined}
+        subtitle={
+          selectedTitle
+            ? selectedTitle.type === 'movie'
+              ? 'Movie Log'
+              : `S${logSeason}E${logEpisode}`
+            : undefined
+        }
+        headerExtra={
+          selectedTitle?.type === 'tv' ? (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1 text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                Season
+                <select
+                  value={logSeason}
+                  onChange={(e) => {
+                    setLogSeason(Number(e.target.value));
+                    setLogEpisode(1);
+                  }}
+                  className="min-h-11 rounded-full px-3 bg-[var(--bp-input-bg)] border border-[var(--bp-glass-border)] text-[16px] text-[var(--md-sys-color-on-surface)]"
+                >
+                  {(selectedTitle.seasons || [{ season_number: 1, episode_count: 1 }])
+                    .filter((s) => s.season_number > 0)
+                    .map((s) => (
+                      <option key={s.season_number} value={s.season_number}>
+                        Season {s.season_number}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-[12px] font-semibold text-[var(--md-sys-color-on-surface-variant)]">
+                Episode
+                <select
+                  value={logEpisode}
+                  onChange={(e) => setLogEpisode(Number(e.target.value))}
+                  className="min-h-11 rounded-full px-3 bg-[var(--bp-input-bg)] border border-[var(--bp-glass-border)] text-[16px] text-[var(--md-sys-color-on-surface)]"
+                >
+                  {(episodeChoices.length > 0 ? episodeChoices : [{ episode_number: logEpisode }]).map((ep) => (
+                    <option key={ep.episode_number} value={ep.episode_number}>
+                      E{ep.episode_number}{ep.name ? ` · ${ep.name}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : null
+        }
         onSave={handleSaveLogEntry}
       />
     </div>

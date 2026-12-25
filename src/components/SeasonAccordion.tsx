@@ -126,10 +126,10 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
               rateShowOrSeason(ratingKey, current === star ? 0 : star);
             }}
             aria-label={`Rate Season ${seasonNumber} ${star} stars`}
-            className="p-0.5 rounded hover:bg-[var(--bp-glass-pill-hover)] transition-colors"
+            className="w-11 h-11 rounded-full flex items-center justify-center hover:bg-[var(--bp-glass-pill-hover)] transition-colors"
           >
             <span
-              className={`material-symbols-rounded text-[15px] ${
+              className={`material-symbols-rounded text-[20px] ${
                 current >= star ? 'text-amber-500 icon-filled' : 'text-[var(--md-sys-color-on-surface-variant)]/35'
               }`}
             >

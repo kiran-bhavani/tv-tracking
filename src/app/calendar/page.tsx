@@ -16,7 +16,7 @@ import { logActivity } from '@/lib/activity';
 import { getUpcomingEpisodes } from '@/lib/tmdb-client';
 import { cacheManager } from '@/lib/cache';
 
-const CALENDAR_CACHE_KEY = 'calendar_schedule_v2';
+const CALENDAR_CACHE_KEY = 'calendar_schedule_v3';
 
 function parseDayOffset(airDateStr: string, todayIso: string): number {
   const [y1, m1, d1] = todayIso.split('-').map(Number);
@@ -47,6 +47,9 @@ export default function ReleaseCalendarPage() {
 
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      setViewMode('month');
+    }
   }, []);
 
   const activeTvShows = useMemo(
@@ -106,6 +109,7 @@ export default function ReleaseCalendarPage() {
               episodeId: ep.id,
               episodeName: ep.name || `Episode ${ep.episode_number}`,
               airDate: ep.air_date,
+              airTime: ep.air_time || null,
               daysOffset,
             };
           })
@@ -225,6 +229,7 @@ export default function ReleaseCalendarPage() {
                         month: 'short',
                         day: 'numeric',
                       })}
+                      {item.airTime ? ` · ${item.airTime}` : ''}
                     </span>
                   </div>
                 </div>
@@ -250,7 +255,7 @@ export default function ReleaseCalendarPage() {
   const upcomingCount = todayItems.length + thisWeekItems.length;
 
   return (
-    <div className="min-h-screen pb-32 md:pb-12">
+    <div className="min-h-screen pb-nav">
       <TopNav
         title="Schedule"
         badge={mounted && upcomingCount > 0 ? `${upcomingCount} Airing` : undefined}
