@@ -185,7 +185,7 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
               </div>
               </div>
 
-                <div className="bp-hero-copy flex flex-wrap items-center gap-2">
+                <div className="bp-hero-copy flex flex-wrap items-start gap-2">
                   <WatchlistButton
                     show={{
                       id: show.id,

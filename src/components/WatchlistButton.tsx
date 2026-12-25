@@ -28,7 +28,7 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
 
   if (!hydrated) {
     return (
-      <div className="flex-1 min-w-[180px] h-11 rounded-full bg-[var(--md-sys-color-surface-variant)]" />
+      <div className="w-full basis-full sm:basis-auto sm:flex-1 sm:min-w-[180px] h-11 rounded-full bg-[var(--md-sys-color-surface-variant)]" />
     );
   }
 
@@ -57,13 +57,13 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+    <div className="flex items-center gap-2 w-full basis-full min-w-0 sm:w-auto sm:basis-auto sm:flex-1">
       <motion.button
         type="button"
         onClick={toggleWatchlist}
         whileTap={{ scale: 0.96 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className={`flex-1 min-w-[150px] h-11 px-5 rounded-full font-bold text-[13px] flex justify-center items-center gap-2 transition-all shadow-md ${
+        className={`min-w-0 flex-1 h-11 px-4 sm:px-5 rounded-full font-bold text-[13px] flex justify-center items-center gap-2 transition-all shadow-md ${
           isInWatchlist
             ? 'glass-tier-2 text-[var(--md-sys-color-on-surface)]'
             : 'bg-[var(--md-sys-color-primary-container)] hover:brightness-110 text-[var(--bp-on-amber)] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
@@ -97,7 +97,7 @@ export default function WatchlistButton({ show }: { show: WatchlistShow }) {
             onKeyDown={(e) => {
               if (e.key === 'Escape') setStatusMenuOpen(false);
             }}
-            className="h-11 pl-4 pr-3 rounded-full glass-tier-2 hover:bg-[var(--bp-surface-hover)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-11 shrink-0 pl-3 pr-2.5 sm:pl-4 sm:pr-3 rounded-full glass-tier-2 hover:bg-[var(--bp-surface-hover)] text-[13px] font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>{currentStatusLabel}</span>
             <span className={`material-symbols-rounded text-[18px] text-[var(--md-sys-color-on-surface-variant)] transition-transform ${statusMenuOpen ? 'rotate-180' : ''}`}>

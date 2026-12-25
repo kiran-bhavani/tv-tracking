@@ -162,7 +162,7 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
               </div>
               </div>
 
-                <div className="bp-hero-copy flex flex-wrap items-center gap-2">
+                <div className="bp-hero-copy flex flex-wrap items-start gap-2">
                   <MarkMovieWatchedButton
                     movieId={movie.id}
                     movieTitle={movie.title}
