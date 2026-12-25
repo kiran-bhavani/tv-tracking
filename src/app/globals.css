@@ -257,6 +257,23 @@ select {
 .bp-hero-copy a.glass-tier-2:hover {
   color: var(--bp-accent-fg);
 }
+/* Dialogs and menus opened from the hero keep normal theme colors. */
+.bp-hero-copy :is(dialog, [role="menu"]) {
+  color: var(--md-sys-color-on-surface);
+}
+.bp-hero-copy :is(dialog, [role="menu"]) :is(h1, h2, h3, p) {
+  color: var(--md-sys-color-on-surface);
+}
+.bp-hero-copy :is(dialog, [role="menu"]) .text-\[var\(--md-sys-color-on-surface\)\] {
+  color: var(--md-sys-color-on-surface);
+}
+.bp-hero-copy :is(dialog, [role="menu"]) .text-\[var\(--md-sys-color-on-surface-variant\)\] {
+  color: var(--md-sys-color-on-surface-variant);
+}
+.bp-hero-copy :is(dialog, [role="menu"]) .text-\[var\(--md-sys-color-primary\)\],
+.bp-hero-copy :is(dialog, [role="menu"]) .text-\[var\(--md-sys-color-primary-container\)\] {
+  color: var(--bp-accent-fg);
+}
 
 @media (min-width: 768px) {
   .pb-nav {
