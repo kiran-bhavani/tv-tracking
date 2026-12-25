@@ -125,7 +125,7 @@ export default function BottomNav() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 inset-x-0 h-16 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/70 to-transparent z-40 md:hidden"
+        className="pointer-events-none fixed bottom-0 inset-x-0 h-28 bg-gradient-to-t from-[var(--md-sys-color-background)] via-[var(--md-sys-color-background)]/92 to-transparent z-40 md:hidden"
       />
 
       <nav
@@ -139,7 +139,7 @@ export default function BottomNav() {
             aria-label="BingePulse Home"
             className="flex items-center justify-center xl:justify-start gap-3 px-2 pt-1.5 pb-1 rounded-2xl hover:bg-[var(--bp-surface-hover)] transition-colors"
           >
-            <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_-4px_rgba(56,189,248,0.4)]">
+            <div className="w-10 h-10 rounded-full bg-[var(--md-sys-color-primary-container)]/20 border border-[var(--md-sys-color-primary-container)]/40 flex items-center justify-center shrink-0">
               <BrandMark size={26} />
             </div>
             <div className="hidden xl:flex flex-col min-w-0">
@@ -230,7 +230,7 @@ export default function BottomNav() {
 
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-[max(0.55rem,env(safe-area-inset-bottom))] left-2 right-2 z-50 glass-tier-2 rounded-full px-1 py-1 flex justify-around items-center"
+        className="md:hidden fixed bottom-[max(0.55rem,env(safe-area-inset-bottom))] left-2 right-2 z-50 bp-mobile-dock rounded-full px-1 py-1 flex justify-around items-center"
       >
         {mobileNavItems.map((item) => {
           const isActive = isActivePath(pathname, item.path);

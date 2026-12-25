@@ -251,7 +251,7 @@ export default function MovieRouletteModal({ onClose }: MovieRouletteModalProps)
           type="button"
           onClick={handleSpin}
           disabled={isSpinning}
-          className="w-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] font-bold text-sm py-3.5 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_rgba(56,189,248,0.35)] hover:brightness-110 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-fixed)] font-bold text-sm py-3.5 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-4px_var(--bp-accent-glow)] hover:brightness-110 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <span className={`material-symbols-rounded text-[20px] ${isSpinning ? 'animate-spin' : ''}`}>
             {isSpinning ? 'progress_activity' : 'auto_awesome'}

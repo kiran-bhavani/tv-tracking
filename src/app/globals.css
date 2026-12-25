@@ -12,7 +12,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
-   DESIGN SYSTEM — BingePulse Night Ink (#38BDF8 ice blue + #08111F navy)
+   DESIGN SYSTEM — BingePulse Night Ink (quiet charcoal + muted slate accent)
    ══════════════════════════════════════════════════════════════════════════════ */
 
 @theme inline {
@@ -96,23 +96,24 @@
   --bp-surface-hover: light-dark(rgb(18 19 24 / 0.08), rgb(255 255 255 / 0.10));
   --bp-input-bg: light-dark(rgb(18 19 24 / 0.05), rgb(0 0 0 / 0.30));
   --bp-divider: light-dark(rgb(18 19 24 / 0.10), rgb(255 255 255 / 0.10));
-  --bp-on-amber: light-dark(#FFFFFF, #082F49);
-  --bp-accent-fg: light-dark(#0369A1, #7DD3FC);
-  --bp-header-scrim: light-dark(rgb(243 247 251 / 0.88), rgb(8 17 31 / 0.72));
-  --bp-hero-scrim: light-dark(rgb(8 17 31 / 0.78), rgb(8 17 31 / 0.92));
-  --bp-hero-scrim-mid: light-dark(rgb(8 17 31 / 0.42), rgb(8 17 31 / 0.72));
-  --bp-hero-scrim-soft: light-dark(rgb(8 17 31 / 0.16), rgb(8 17 31 / 0.28));
+  --bp-on-amber: light-dark(#FFFFFF, #F7F5F2);
+  --bp-accent-fg: light-dark(#0369A1, #D7E0E6);
+  --bp-accent-glow: light-dark(rgb(2 132 199 / 0.22), rgb(90 120 138 / 0.28));
+  --bp-header-scrim: light-dark(rgb(243 247 251 / 0.88), rgb(12 14 18 / 0.78));
+  --bp-hero-scrim: light-dark(rgb(12 14 18 / 0.78), rgb(12 14 18 / 0.92));
+  --bp-hero-scrim-mid: light-dark(rgb(12 14 18 / 0.42), rgb(12 14 18 / 0.72));
+  --bp-hero-scrim-soft: light-dark(rgb(12 14 18 / 0.16), rgb(12 14 18 / 0.28));
   --bp-hero-fg: light-dark(#F7F8FB, var(--md-sys-color-on-surface));
   --bp-hero-muted: light-dark(rgb(247 248 251 / 0.82), var(--md-sys-color-on-surface-variant));
 
-  --md-sys-color-primary: light-dark(#0369A1, #7DD3FC);
-  --md-sys-color-on-primary: light-dark(#FFFFFF, #082F49);
-  --md-sys-color-primary-container: light-dark(#0284C7, #38BDF8);
-  --md-sys-color-on-primary-container: light-dark(#FFFFFF, #082F49);
-  --md-sys-color-primary-fixed: light-dark(#E0F2FE, #E0F2FE);
-  --md-sys-color-primary-fixed-dim: light-dark(#7DD3FC, #7DD3FC);
-  --md-sys-color-on-primary-fixed: light-dark(#082F49, #082F49);
-  --md-sys-color-on-primary-fixed-variant: light-dark(#075985, #075985);
+  --md-sys-color-primary: light-dark(#0369A1, #D7E0E6);
+  --md-sys-color-on-primary: light-dark(#FFFFFF, #12161C);
+  --md-sys-color-primary-container: light-dark(#0284C7, #3F6274);
+  --md-sys-color-on-primary-container: light-dark(#FFFFFF, #F7F5F2);
+  --md-sys-color-primary-fixed: light-dark(#E0F2FE, #E7EEF2);
+  --md-sys-color-primary-fixed-dim: light-dark(#7DD3FC, #C5D2DB);
+  --md-sys-color-on-primary-fixed: light-dark(#FFFFFF, #F7F5F2);
+  --md-sys-color-on-primary-fixed-variant: light-dark(#075985, #D5DEE4);
 
   --md-sys-color-secondary: light-dark(#BE123C, #FDA4AF);
   --md-sys-color-on-secondary: light-dark(#FFFFFF, #4C0519);
@@ -129,23 +130,23 @@
   --md-sys-color-error-container: light-dark(#FEE2E2, #93000A);
   --md-sys-color-on-error-container: light-dark(#7F1D1D, #FFDAD6);
 
-  --md-sys-color-background: light-dark(#F3F7FB, #08111F);
-  --md-sys-color-on-background: light-dark(#0F172A, #E2E8F0);
-  --md-sys-color-surface: light-dark(#FFFFFF, #0E1A2B);
-  --md-sys-color-on-surface: light-dark(#0F172A, #E2E8F0);
-  --md-sys-color-surface-dim: light-dark(#E8EEF5, #0E1A2B);
-  --md-sys-color-surface-bright: light-dark(#FFFFFF, #243850);
+  --md-sys-color-background: light-dark(#F3F7FB, #0C0E12);
+  --md-sys-color-on-background: light-dark(#0F172A, #ECEAE6);
+  --md-sys-color-surface: light-dark(#FFFFFF, #14171C);
+  --md-sys-color-on-surface: light-dark(#0F172A, #ECEAE6);
+  --md-sys-color-surface-dim: light-dark(#E8EEF5, #14171C);
+  --md-sys-color-surface-bright: light-dark(#FFFFFF, #2A3038);
 
-  --md-sys-color-surface-variant: light-dark(#E2EAF3, #243850);
-  --md-sys-color-on-surface-variant: light-dark(#475569, #94A3B8);
-  --md-sys-color-outline: light-dark(#64748B, #7C8BA1);
-  --md-sys-color-outline-variant: light-dark(#D6E0EB, #334155);
+  --md-sys-color-surface-variant: light-dark(#E2EAF3, #242A32);
+  --md-sys-color-on-surface-variant: light-dark(#475569, #A3A8B0);
+  --md-sys-color-outline: light-dark(#64748B, #8B919A);
+  --md-sys-color-outline-variant: light-dark(#D6E0EB, #2C333C);
 
-  --md-sys-color-surface-container-lowest: light-dark(#FFFFFF, #08111F);
-  --md-sys-color-surface-container-low: light-dark(#F7FAFC, #102033);
-  --md-sys-color-surface-container: light-dark(#EEF3F8, #132338);
-  --md-sys-color-surface-container-high: light-dark(#E6EEF6, #1A2D45);
-  --md-sys-color-surface-container-highest: light-dark(#DCE6F0, #243850);
+  --md-sys-color-surface-container-lowest: light-dark(#FFFFFF, #0C0E12);
+  --md-sys-color-surface-container-low: light-dark(#F7FAFC, #12151A);
+  --md-sys-color-surface-container: light-dark(#EEF3F8, #181C22);
+  --md-sys-color-surface-container-high: light-dark(#E6EEF6, #1E242C);
+  --md-sys-color-surface-container-highest: light-dark(#DCE6F0, #262D36);
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
@@ -174,6 +175,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   background-color: var(--md-sys-color-background);
+  scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 body {
@@ -241,7 +243,7 @@ select {
 }
 .bp-hero-copy .text-\[var\(--md-sys-color-primary-container\)\],
 .bp-hero-copy .text-\[var\(--md-sys-color-primary\)\] {
-  color: #7DD3FC;
+  color: var(--bp-accent-fg);
 }
 /* Glass chips keep a light fill in light mode, so hero remaps must not wash out their labels. */
 .bp-hero-copy .glass-tier-2 {
@@ -340,7 +342,7 @@ select {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid light-dark(rgb(18 19 24 / 0.12), rgb(255 255 255 / 0.10));
-  border-top: 1px solid light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.22));
+  border-top: 1px solid light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.12));
   box-shadow:
     0 16px 36px -14px light-dark(rgb(18 19 24 / 0.12), rgb(0 0 0 / 0.55));
 }
@@ -351,7 +353,7 @@ select {
   backdrop-filter: blur(20px) saturate(170%);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   border: 1px solid light-dark(rgb(18 19 24 / 0.14), rgb(255 255 255 / 0.12));
-  border-top: 1px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.24));
+  border-top: 1px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.14));
   box-shadow:
     0 20px 44px -12px light-dark(rgb(18 19 24 / 0.16), rgb(0 0 0 / 0.65));
 }
@@ -379,8 +381,16 @@ select {
 
 .ambient-bloom-amber {
   background:
-    radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.14), transparent 52%),
-    radial-gradient(circle at 82% 10%, rgba(45, 212, 191, 0.08), transparent 44%);
+    radial-gradient(circle at 20% 18%, rgba(120, 132, 144, 0.10), transparent 52%),
+    radial-gradient(circle at 82% 10%, rgba(90, 104, 116, 0.06), transparent 44%);
+}
+
+.bp-mobile-dock {
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 96%, transparent);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  border: 1px solid var(--bp-glass-border);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.42);
 }
 
 .font-mono-tech {

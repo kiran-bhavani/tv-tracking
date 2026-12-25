@@ -153,7 +153,7 @@ export default function NotificationsPage() {
                       </p>
                     </div>
                     {!notif.read && (
-                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] mt-2 flex-shrink-0 shadow-[0_0_8px_#38BDF8]" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--md-sys-color-primary-container)] mt-2 flex-shrink-0 shadow-none" />
                     )}
                   </motion.button>
                 );

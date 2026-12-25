@@ -80,7 +80,7 @@ export default function TopNav({ title = "BingePulse", badge, onFilterClick }: T
             >
               <span className="material-symbols-rounded text-[20px]">notifications</span>
               {safeUnread > 0 && (
-                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary-container)] shadow-[0_0_8px_#38BDF8]" />
+                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--md-sys-color-primary-container)] shadow-none" />
               )}
             </Link>
 

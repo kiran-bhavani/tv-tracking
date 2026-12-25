@@ -99,7 +99,7 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
     ctx.font = '44px sans-serif';
     ctx.fillText(`${userName}'s Total Watch Time`, 90, 695);
 
-    ctx.fillStyle = '#38BDF8';
+    ctx.fillStyle = '#D7E0E6';
     ctx.font = 'bold 52px sans-serif';
     ctx.fillText(`${totalEpisodesCount} Episodes  ·  ${watchedMovieIds.length} Movies`, 90, 860);
 

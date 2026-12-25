@@ -4,7 +4,7 @@ interface BrandMarkProps {
 }
 
 /**
- * BingePulse Night Ink emblem: navy tile with a simple ice-blue pulse line.
+ * BingePulse Night Ink emblem: charcoal tile with a soft slate pulse line.
  */
 export default function BrandMark({ size = 36, className = '' }: BrandMarkProps) {
   return (
@@ -17,10 +17,10 @@ export default function BrandMark({ size = 36, className = '' }: BrandMarkProps)
       aria-hidden="true"
       className={`rounded-[22%] ${className}`}
     >
-      <rect width="64" height="64" rx="14" fill="#08111F" />
+      <rect width="64" height="64" rx="14" fill="#0C0E12" />
       <path
         d="M10 34H20.5L25 22L32.5 44L38 30H54"
-        stroke="#7DD3FC"
+        stroke="#D7E0E6"
         strokeWidth="4.2"
         strokeLinecap="round"
         strokeLinejoin="round"
