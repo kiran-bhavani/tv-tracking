@@ -10,6 +10,7 @@ import ShowProgress from '@/components/ShowProgress';
 import SaveToListButton from '@/components/SaveToListButton';
 import OverviewText from '@/components/OverviewText';
 import WatchProviders from '@/components/WatchProviders';
+import YouTubeAutoLinker from '@/components/YouTubeAutoLinker';
 import MovieReviewSection from '@/components/MovieReviewSection';
 import ShareStoryButton from '@/components/ShareStoryButton';
 import MarkMovieWatchedButton from '@/components/MarkMovieWatchedButton';
@@ -195,6 +196,15 @@ export default async function MovieDetailsPage({ params }: { params: Promise<{ i
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <aside className="lg:col-span-4 lg:sticky lg:top-6 flex flex-col gap-5">
               <WatchProviders providersData={movie["watch/providers"]} />
+              <YouTubeAutoLinker
+                mediaType="movie"
+                tmdbId={movie.id}
+                title={movie.title}
+                originalTitle={movie.original_title}
+                originalLanguage={movie.original_language}
+                year={movie.release_date?.split('-')[0]}
+                runtimeMinutes={movie.runtime}
+              />
             </aside>
 
             <div className="lg:col-span-8 flex flex-col gap-7 min-w-0">

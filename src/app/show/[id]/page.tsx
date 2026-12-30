@@ -13,6 +13,7 @@ import MarkUpToDateButton from '@/components/MarkUpToDateButton';
 import SaveToListButton from '@/components/SaveToListButton';
 import OverviewText from '@/components/OverviewText';
 import ShowPlaylistsManager from '@/components/ShowPlaylistsManager';
+import YouTubeAutoLinker from '@/components/YouTubeAutoLinker';
 import WatchProviders from '@/components/WatchProviders';
 import NextEpisodeCard from '@/components/NextEpisodeCard';
 import ShowrunnerCard from '@/components/ShowrunnerCard';
@@ -235,6 +236,16 @@ export default async function ShowDetailsPage({ params }: { params: Promise<{ id
               <ShowRatingBar showId={show.id} />
               {show.created_by && show.created_by.length > 0 && <ShowrunnerCard createdBy={show.created_by} />}
               <WatchProviders providersData={show["watch/providers"]} />
+              <YouTubeAutoLinker
+                mediaType="tv"
+                tmdbId={show.id}
+                title={show.name}
+                originalTitle={show.original_name}
+                originalLanguage={show.original_language}
+                year={show.first_air_date?.split('-')[0]}
+                runtimeMinutes={show.episode_run_time?.[0]}
+                episodeCount={show.number_of_episodes}
+              />
               <ShowPlaylistsManager showId={show.id} />
             </aside>
 

@@ -23,8 +23,15 @@ export function safeYouTubeHttpsUrl(url: unknown): string {
   return '';
 }
 
-export async function fetchVideoDurations(videoIds: string[], apiKey: string): Promise<Map<string, string>> {
-  const durationMap = new Map<string, string>();
+export interface YouTubeVideoMeta {
+  durationIso: string;
+  durationLabel: string;
+  hasCaptions: boolean;
+  isHd: boolean;
+}
+
+export async function fetchVideoDetailsMap(videoIds: string[], apiKey: string): Promise<Map<string, YouTubeVideoMeta>> {
+  const metaMap = new Map<string, YouTubeVideoMeta>();
   const validIds = [...new Set(videoIds.filter((id) => VIDEO_ID_RE.test(id)))];
 
   // YouTube videos.list supports up to 50 IDs per call (1 quota unit each)
@@ -42,14 +49,28 @@ export async function fetchVideoDurations(videoIds: string[], apiKey: string): P
       if (!res.ok) continue;
       const data = await res.json();
       for (const d of Array.isArray(data?.items) ? data.items : []) {
-        if (typeof d?.id === 'string' && typeof d?.contentDetails?.duration === 'string') {
-          durationMap.set(d.id, formatIsoDuration(d.contentDetails.duration));
-        }
+        if (typeof d?.id !== 'string') continue;
+        const durationIso = typeof d?.contentDetails?.duration === 'string' ? d.contentDetails.duration : '';
+        metaMap.set(d.id, {
+          durationIso,
+          durationLabel: durationIso ? formatIsoDuration(durationIso) : '',
+          hasCaptions: d?.contentDetails?.caption === 'true',
+          isHd: d?.contentDetails?.definition === 'hd',
+        });
       }
     } catch {
-      // Duration lookup is best-effort
+      // Metadata lookup is best-effort
     }
   }
 
+  return metaMap;
+}
+
+export async function fetchVideoDurations(videoIds: string[], apiKey: string): Promise<Map<string, string>> {
+  const metaMap = await fetchVideoDetailsMap(videoIds, apiKey);
+  const durationMap = new Map<string, string>();
+  for (const [id, meta] of metaMap) {
+    durationMap.set(id, meta.durationLabel);
+  }
   return durationMap;
 }

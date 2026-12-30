@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useStore } from '@/store/useStore';
 import dynamic from 'next/dynamic';
-import { Plus, Trash2, Play, CheckCircle } from 'lucide-react';
+import { Plus, Trash2, Play, CheckCircle, ExternalLink } from 'lucide-react';
 import { showAppToast } from '@/components/ui/ToastProvider';
 
 const YouTubeTheaterModal = dynamic(() => import('./YouTubeTheaterModal'), { ssr: false });
@@ -171,6 +171,16 @@ export default function ShowPlaylistsManager({ showId }: { showId: number }) {
                   </p>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
+                  <a
+                    href={`https://www.youtube.com/playlist?list=${encodeURIComponent(playlist.playlistId)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${playlist.name} in YouTube`}
+                    title="Open in YouTube App"
+                    className="w-9 h-9 flex items-center justify-center liquid-glass-pill text-[var(--md-sys-color-on-surface)] hover:bg-[var(--bp-surface-hover)] rounded-full transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
                   <button
                     type="button"
                     onClick={() => removeShowPlaylist(showId, playlist.id)}
