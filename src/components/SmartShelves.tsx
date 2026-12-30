@@ -19,7 +19,18 @@ export default function SmartShelves() {
       .slice(0, 10);
 
     const miniseries = items
-      .filter((s) => s.type === 'tv' && s.number_of_seasons === 1 && (s.number_of_episodes || 0) <= 12)
+      .filter((s) => {
+        if (s.type !== 'tv' || s.number_of_seasons !== 1) return false;
+        // Require a real episode count from TMDB; imported/onboarding stubs default number_of_seasons to 1 without episodes.
+        if (typeof s.number_of_episodes !== 'number' || s.number_of_episodes < 2 || s.number_of_episodes > 12) {
+          return false;
+        }
+        if (Array.isArray(s.seasons) && s.seasons.length > 0) {
+          const regularSeasons = s.seasons.filter((sn) => sn.season_number > 0);
+          if (regularSeasons.length !== 1) return false;
+        }
+        return true;
+      })
       .slice(0, 10);
 
     const readyToRewatch = items
