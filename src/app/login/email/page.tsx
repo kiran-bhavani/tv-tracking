@@ -14,6 +14,7 @@ import {
 import { auth } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 import BrandMark from '@/components/BrandMark';
+import { handleTabListKeyDown } from '@/lib/a11y';
 
 export default function EmailSignInPage() {
   const router = useRouter();
@@ -97,11 +98,17 @@ export default function EmailSignInPage() {
       <div className="my-auto py-6">
         <section className="w-full rounded-[2rem] glass-tier-2 p-6 flex flex-col gap-5 shadow-2xl">
           {/* Segmented Pill Toggle */}
-          <div className="p-1 rounded-full bg-[var(--bp-input-bg)] liquid-glass-pill grid grid-cols-2 gap-1" role="tablist" aria-label="Authentication mode">
+          <div
+            className="p-1 rounded-full bg-[var(--bp-input-bg)] liquid-glass-pill grid grid-cols-2 gap-1"
+            role="tablist"
+            aria-label="Authentication mode"
+            onKeyDown={handleTabListKeyDown}
+          >
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'signin'}
+              tabIndex={mode === 'signin' ? 0 : -1}
               onClick={() => setMode('signin')}
               className={`rounded-full py-2.5 px-4 text-[13px] font-semibold liquid-spring ${
                 mode === 'signin'
@@ -115,6 +122,7 @@ export default function EmailSignInPage() {
               type="button"
               role="tab"
               aria-selected={mode === 'signup'}
+              tabIndex={mode === 'signup' ? 0 : -1}
               onClick={() => setMode('signup')}
               className={`rounded-full py-2.5 px-4 text-[13px] font-semibold liquid-spring ${
                 mode === 'signup'

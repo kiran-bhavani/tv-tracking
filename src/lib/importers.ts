@@ -50,6 +50,20 @@ function isPlainRecord(val: unknown): val is Record<string, any> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
 }
 
+function stripForbiddenKeysDeep(val: unknown, depth = 0): unknown {
+  if (depth > 8) return undefined;
+  if (Array.isArray(val)) {
+    return val.map((item) => stripForbiddenKeysDeep(item, depth + 1));
+  }
+  if (!isPlainRecord(val)) return val;
+  const clean: Record<string, unknown> = {};
+  for (const key of Object.keys(val)) {
+    if (FORBIDDEN_KEYS.has(key)) continue;
+    clean[key] = stripForbiddenKeysDeep(val[key], depth + 1);
+  }
+  return clean;
+}
+
 function sanitizeRecord<T = any>(input: unknown, maxKeys = MAX_MAP_KEYS): Record<string, T> {
   if (!isPlainRecord(input)) return {};
   const out: Record<string, T> = {};
@@ -57,7 +71,7 @@ function sanitizeRecord<T = any>(input: unknown, maxKeys = MAX_MAP_KEYS): Record
   for (const key of Object.keys(input)) {
     if (FORBIDDEN_KEYS.has(key)) continue;
     if (count >= maxKeys) break;
-    out[key] = input[key] as T;
+    out[key] = stripForbiddenKeysDeep(input[key], 1) as T;
     count += 1;
   }
   return out;

@@ -4,7 +4,8 @@ import type { useStore } from '@/store/useStore';
 type StoreState = ReturnType<typeof useStore.getState>;
 
 function csvCell(value: string) {
-  return `"${value.replace(/"/g, '""')}"`;
+  const neutralized = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${neutralized.replace(/"/g, '""')}"`;
 }
 
 export function buildLibraryCsv(state: StoreState): string {

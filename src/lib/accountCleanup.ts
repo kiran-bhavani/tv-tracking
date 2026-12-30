@@ -19,18 +19,8 @@ async function deleteQuery(collectionName: string, field: string, uid: string) {
 }
 
 async function collectVoteDocs(uid: string) {
-  const found = new Map<string, Awaited<ReturnType<typeof getDoc>>>();
   const byUser = await getDocs(query(collectionGroup(db, 'votes'), where('userId', '==', uid)));
-  for (const vote of byUser.docs) found.set(vote.ref.path, vote);
-
-  for (const collectionName of ['episodeReactions', 'characterVotes'] as const) {
-    const parents = await getDocs(collection(db, collectionName));
-    for (const parent of parents.docs) {
-      const voteSnap = await getDoc(doc(db, collectionName, parent.id, 'votes', uid));
-      if (voteSnap.exists()) found.set(voteSnap.ref.path, voteSnap);
-    }
-  }
-  return Array.from(found.values());
+  return byUser.docs;
 }
 
 async function removeEpisodeVotes(uid: string) {

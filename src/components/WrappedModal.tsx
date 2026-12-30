@@ -81,13 +81,13 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
-    grad.addColorStop(0, '#1B0D18');
-    grad.addColorStop(0.5, '#09090D');
-    grad.addColorStop(1, '#050507');
+    grad.addColorStop(0, '#1E242C');
+    grad.addColorStop(0.5, '#12161C');
+    grad.addColorStop(1, '#0C0E12');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    ctx.fillStyle = '#F43F5E';
+    ctx.fillStyle = '#D7E0E6';
     ctx.font = 'bold 42px sans-serif';
     ctx.fillText(`BINGEPULSE WRAPPED · ${currentYear}`, 90, 180);
 
@@ -110,7 +110,7 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
   };
 
   return (
-    <AccessibleModal open={true} onClose={onClose} labelledBy="wrapped-modal-title" className="w-[min(94vw,24rem)]">
+    <AccessibleModal open={true} onClose={onClose} unstyled labelledBy="wrapped-modal-title" className="w-[min(94vw,24rem)]">
       <div className="w-full flex flex-col items-center gap-3 relative max-h-[92dvh] overflow-y-auto hide-scrollbar p-1">
         <div className="w-full flex items-center justify-between">
           <h2 id="wrapped-modal-title" className="sr-only">
@@ -121,13 +121,13 @@ export default function WrappedModal({ userName, onClose }: WrappedModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close wrapped story"
-            className="text-white/80 hover:text-white transition-colors p-2 rounded-full bg-black/60 border border-white/15"
+            className="text-white/85 hover:text-white transition-colors p-2 rounded-full bg-black/70 border border-white/15"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="w-full rounded-2xl overflow-hidden relative border border-[var(--md-sys-color-primary)]/40 shadow-2xl flex flex-col justify-between gap-5 p-5 select-none bg-gradient-to-br from-purple-950 via-[#111116] to-black">
+        <div className="w-full rounded-[2rem] overflow-hidden relative border border-[var(--md-sys-color-primary-container)]/40 shadow-2xl flex flex-col justify-between gap-5 p-5 select-none bg-gradient-to-br from-[#1E242C] via-[#12161C] to-[#0C0E12]">
           <div className="flex items-center justify-between z-10">
             <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15">
               <Sparkles className="w-4 h-4 text-[var(--md-sys-color-primary)]" />

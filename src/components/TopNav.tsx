@@ -111,9 +111,9 @@ export default function TopNav({ title = "BingePulse", badge, onFilterClick }: T
       <header className="md:hidden sticky top-0 z-40 pt-[max(0.5rem,env(safe-area-inset-top))] px-3">
         <div className="glass-tier-2 rounded-full px-3 py-1.5 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-[17px] min-[360px]:text-[18px] font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
+            <span className="text-[17px] min-[360px]:text-[18px] font-extrabold tracking-tight text-[var(--md-sys-color-on-surface)] truncate">
               {title}
-            </h1>
+            </span>
             {badge && (
               <span className="hidden min-[360px]:inline liquid-glass-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-[var(--md-sys-color-primary)] shrink-0 tabular-nums">
                 {badge}

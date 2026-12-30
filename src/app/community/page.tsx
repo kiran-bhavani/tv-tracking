@@ -5,6 +5,7 @@ import { collection, query, orderBy, limit, onSnapshot, where, getDocs } from 'f
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import TopNav from '@/components/TopNav';
+import { handleTabListKeyDown } from '@/lib/a11y';
 import AccountNav from '@/components/AccountNav';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
@@ -280,11 +281,13 @@ export default function CommunityPage() {
             className="flex items-center gap-1.5 p-1 rounded-full glass-tier-1"
             role="tablist"
             aria-label="Community feed sections"
+            onKeyDown={handleTabListKeyDown}
           >
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'reviews'}
+              tabIndex={tab === 'reviews' ? 0 : -1}
               onClick={() => handleTabChange('reviews')}
               className={`px-4 py-1.5 rounded-full text-[13px] font-semibold liquid-spring ${
                 tab === 'reviews'
@@ -298,6 +301,7 @@ export default function CommunityPage() {
               type="button"
               role="tab"
               aria-selected={tab === 'activity'}
+              tabIndex={tab === 'activity' ? 0 : -1}
               onClick={() => handleTabChange('activity')}
               className={`px-4 py-1.5 rounded-full text-[13px] font-semibold liquid-spring ${
                 tab === 'activity'

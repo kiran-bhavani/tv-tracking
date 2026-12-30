@@ -6,6 +6,7 @@ import BackButton from '@/components/BackButton';
 import DetailNavActions from '@/components/DetailNavActions';
 import CatalogLoadError from '@/components/CatalogLoadError';
 import ShowCard from '@/components/ShowCard';
+import OverviewText from '@/components/OverviewText';
 import type { Metadata } from 'next';
 
 export const revalidate = 86400;
@@ -113,10 +114,7 @@ export default async function PersonDetailsPage({ params }: { params: Promise<{ 
 
         {person.biography && (
           <section className="glass-tier-1 rounded-[2rem] p-6">
-            <h2 className="text-[20px] font-semibold text-[var(--md-sys-color-on-surface)] mb-3">Biography</h2>
-            <p className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed line-clamp-6">
-              {person.biography}
-            </p>
+            <OverviewText initialText={person.biography} language="en" type="show" title={person.name} />
           </section>
         )}
 

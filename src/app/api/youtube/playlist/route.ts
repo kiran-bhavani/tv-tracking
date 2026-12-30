@@ -57,6 +57,7 @@ export async function GET(request: NextRequest) {
     // 2. Paginate playlistItems.list up to MAX_PLAYLIST_ITEMS (1 quota unit per 50 items)
     const rawItems: any[] = [];
     let pageToken = '';
+    let isPartial = false;
     while (rawItems.length < MAX_PLAYLIST_ITEMS) {
       const itemsUrl = new URL('https://www.googleapis.com/youtube/v3/playlistItems');
       itemsUrl.searchParams.set('part', 'snippet,contentDetails');
@@ -69,7 +70,10 @@ export async function GET(request: NextRequest) {
         signal: AbortSignal.timeout(6000),
         next: { revalidate: 21600 },
       });
-      if (!itemsRes.ok) break;
+      if (!itemsRes.ok) {
+        isPartial = true;
+        break;
+      }
 
       const itemsData = await itemsRes.json();
       const pageItems = Array.isArray(itemsData?.items) ? itemsData.items : [];
@@ -121,7 +125,9 @@ export async function GET(request: NextRequest) {
       {
         status: 200,
         headers: {
-          'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=43200',
+          'Cache-Control': isPartial
+            ? 'no-store'
+            : 'public, s-maxage=21600, stale-while-revalidate=43200',
         },
       }
     );

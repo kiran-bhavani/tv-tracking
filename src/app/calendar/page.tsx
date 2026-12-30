@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import TopNav from '@/components/TopNav';
+import { handleTabListKeyDown } from '@/lib/a11y';
 import { useStore } from '@/store/useStore';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -279,11 +280,13 @@ export default function ReleaseCalendarPage() {
                 className="inline-flex items-center p-1 rounded-full glass-tier-1"
                 role="tablist"
                 aria-label="Schedule view"
+                onKeyDown={handleTabListKeyDown}
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={viewMode === 'list'}
+                  tabIndex={viewMode === 'list' ? 0 : -1}
                   onClick={() => setViewMode('list')}
                   className={`px-4 py-1.5 rounded-full text-[13px] font-semibold liquid-spring ${
                     viewMode === 'list'
@@ -297,6 +300,7 @@ export default function ReleaseCalendarPage() {
                   type="button"
                   role="tab"
                   aria-selected={viewMode === 'month'}
+                  tabIndex={viewMode === 'month' ? 0 : -1}
                   onClick={() => setViewMode('month')}
                   className={`px-4 py-1.5 rounded-full text-[13px] font-semibold liquid-spring ${
                     viewMode === 'month'

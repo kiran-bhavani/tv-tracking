@@ -47,9 +47,13 @@ export const useAuth = () => useContext(AuthContext);
 
 function sanitizePhotoUrl(url?: string | null): string {
   if (!url) return '';
-  const trimmed = url.trim();
-  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
-    return trimmed.slice(0, 2000);
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 2000);
+    }
+  } catch {
+    // Reject malformed URLs
   }
   return '';
 }
@@ -216,6 +220,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const mergedShowRatings = hasGuestItems
               ? mergeByTimestamp(preAuthState!.showRatings, data.showRatings, ['updatedAt'])
               : data.showRatings || {};
+            const mergedShowPlaylists = hasGuestItems
+              ? { ...(preAuthState!.showPlaylists || {}), ...(data.showPlaylists || {}) }
+              : data.showPlaylists || {};
+            const mergedRewatchCounts = hasGuestItems
+              ? { ...(preAuthState!.rewatchCounts || {}), ...(data.rewatchCounts || {}) }
+              : data.rewatchCounts || {};
             const mergedEpisodes = hasGuestItems
               ? mergeWatchedEpisodes(preAuthState!.watchedEpisodes, data.watchedEpisodes, preAuthState!.episodeRemoved, data.episodeRemoved)
               : mergeWatchedEpisodes(local.watchedEpisodes, data.watchedEpisodes, local.episodeRemoved, data.episodeRemoved);
@@ -234,9 +244,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 mergedReviews,
                 {
                   watchedMovies: mergedWatchedMovies,
-                  showPlaylists: data.showPlaylists,
+                  showPlaylists: mergedShowPlaylists,
                   libraryStatuses: mergedStatuses,
-                  rewatchCounts: data.rewatchCounts,
+                  rewatchCounts: mergedRewatchCounts,
                   watchHistory: mergedWatchHistory,
                   movieWatchLogs: mergedMovieWatchLogs,
                   showRatings: mergedShowRatings,
@@ -272,7 +282,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   watchedMovies: mergedWatchedMovies,
                   customLists: mergedLists,
                   movieReviews: mergedReviews,
+                  showPlaylists: mergedShowPlaylists,
                   libraryStatuses: mergedStatuses,
+                  rewatchCounts: mergedRewatchCounts,
                   watchHistory: mergedWatchHistory,
                   movieWatchLogs: mergedMovieWatchLogs,
                   showRatings: mergedShowRatings,

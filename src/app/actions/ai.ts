@@ -15,7 +15,7 @@ function sanitizeTitle(raw: unknown): string {
 const getCachedAiOverview = unstable_cache(
   async (type: 'show' | 'movie' | 'episode', safeTitle: string, seasonKey: string, episodeKey: string) => {
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) return null;
+    if (!apiKey) throw new Error('missing_api_key');
 
     const ai = new GoogleGenAI({ apiKey });
     const prompt =
@@ -31,16 +31,17 @@ const getCachedAiOverview = unstable_cache(
       },
     });
     const text = response.text?.trim().slice(0, 3000) || '';
-    return text || null;
+    if (!text) throw new Error('empty_response');
+    return text;
   },
-  ['bingepulse-ai-overview-v2'],
+  ['bingepulse-ai-overview-v3'],
   { revalidate: 86400 }
 );
 
 const getCachedAiTrivia = unstable_cache(
   async (safeTitle: string, type: 'show' | 'movie') => {
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) return null;
+    if (!apiKey) throw new Error('missing_api_key');
 
     const ai = new GoogleGenAI({ apiKey });
     const mediaType = type === 'movie' ? 'movie' : 'TV show';
@@ -57,14 +58,15 @@ const getCachedAiTrivia = unstable_cache(
     const cleanText = text.replace(/```json/gi, '').replace(/```/g, '').trim();
     const facts = JSON.parse(cleanText);
     if (Array.isArray(facts) && facts.length > 0) {
-      return facts
+      const cleaned = facts
         .slice(0, 4)
         .filter((f) => typeof f === 'string' && f.trim().length > 0)
         .map((f: string) => f.trim().slice(0, 400));
+      if (cleaned.length > 0) return cleaned;
     }
-    return null;
+    throw new Error('empty_trivia');
   },
-  ['bingepulse-ai-trivia-v2'],
+  ['bingepulse-ai-trivia-v3'],
   { revalidate: 86400 }
 );
 

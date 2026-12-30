@@ -1,14 +1,14 @@
 "use server";
 
 import { unstable_cache } from 'next/cache';
-import { headers } from 'next/headers';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { verifyFirebaseIdToken } from '@/lib/firebase-server-auth';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { VIDEO_ID_RE, fetchVideoDurations, safeYouTubeHttpsUrl } from '@/lib/youtube';
 
 const cachedSearch = unstable_cache(
   async (safeQuery: string) => {
     const apiKey = process.env.YOUTUBE_API_KEY;
-    if (!apiKey) return [];
+    if (!apiKey) throw new Error('missing_api_key');
 
     const searchUrl = new URL('https://www.googleapis.com/youtube/v3/search');
     searchUrl.searchParams.set('part', 'snippet');
@@ -22,7 +22,9 @@ const cachedSearch = unstable_cache(
       signal: AbortSignal.timeout(6000),
       next: { revalidate: 86400 },
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      throw new Error(`yt_search_${res.status}`);
+    }
 
     const data = await res.json();
     const items: any[] = Array.isArray(data?.items) ? data.items : [];
@@ -53,21 +55,21 @@ const cachedSearch = unstable_cache(
       .filter((item): item is NonNullable<typeof item> => item !== null)
       .slice(0, 10);
   },
-  ['yt-data-api-v3-search-v2'],
+  ['yt-data-api-v3-search-v3'],
   { revalidate: 86400 }
 );
 
-export async function searchYouTubeVideos(query: string) {
+export async function searchYouTubeVideos(query: string, idToken?: string | null) {
   const safeQuery = typeof query === 'string' ? query.trim().slice(0, 140) : '';
   if (!safeQuery) return [];
 
-  try {
-    const hdrs = await headers();
-    const rl = checkRateLimit(`ytsearch:${getClientIp(hdrs)}`, 15, 60_000);
-    if (!rl.allowed) return [];
-  } catch {
-    // Allow fallback when called outside request context
-  }
+  const uid = await verifyFirebaseIdToken(idToken);
+  if (!uid) return [];
+
+  const rl = checkRateLimit(`ytsearch:${uid}`, 15, 60_000);
+  if (!rl.allowed) return [];
+
+  if (!process.env.YOUTUBE_API_KEY) return [];
 
   try {
     return await cachedSearch(safeQuery);

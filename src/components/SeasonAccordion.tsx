@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { handleTabListKeyDown } from "@/lib/a11y";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { getSeasonDetails } from "@/lib/tmdb-client";
@@ -318,7 +319,12 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
 
       {/* Tablet / Desktop Horizontal Season Tabs + Full-Width Episode Cards */}
       <div className="hidden md:flex md:flex-col gap-4">
-        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1" role="tablist" aria-label="Seasons">
+        <div
+          className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1"
+          role="tablist"
+          aria-label="Seasons"
+          onKeyDown={handleTabListKeyDown}
+        >
           {sortedSeasons.map((season: any) => {
             const isSelected = activeDesktopSeason?.season_number === season.season_number;
             const seasonEps = dedupedWatched.filter(
@@ -334,6 +340,7 @@ export default function SeasonAccordion({ showId, seasons }: SeasonAccordionProp
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
+                tabIndex={isSelected ? 0 : -1}
                 onClick={() => {
                   setExpandedSeason(season.season_number);
                   if (!seasonDataCache[season.season_number]) fetchSeason(season.season_number);

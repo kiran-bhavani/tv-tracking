@@ -6,6 +6,7 @@ import { X, Play, CheckCircle, Search, ListVideo } from 'lucide-react';
 import YouTube, { YouTubeEvent } from 'react-youtube';
 import Image from 'next/image';
 import { searchYouTubeVideos } from '@/app/actions/youtube';
+import { auth } from '@/lib/firebase';
 import { ErrorBoundary } from './ErrorBoundary';
 import AccessibleModal from '@/components/ui/AccessibleModal';
 
@@ -103,7 +104,8 @@ export default function YouTubeTheaterModal({
     async function fetchVideos() {
       setLoading(true);
       try {
-        const results = await searchYouTubeVideos(currentQuery);
+        const idToken = await auth.currentUser?.getIdToken().catch(() => null);
+        const results = await searchYouTubeVideos(currentQuery, idToken);
         if (!mounted) return;
         setVideos(results || []);
         if (results && results.length > 0) {

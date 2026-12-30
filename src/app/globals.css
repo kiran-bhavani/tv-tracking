@@ -98,6 +98,7 @@
   --bp-divider: light-dark(rgb(18 19 24 / 0.10), rgb(255 255 255 / 0.10));
   --bp-on-amber: light-dark(#FFFFFF, #F7F5F2);
   --bp-accent-fg: light-dark(#0369A1, #D7E0E6);
+  --bp-hero-accent: light-dark(#7DD3FC, #D7E0E6);
   --bp-accent-glow: light-dark(rgb(2 132 199 / 0.22), rgb(90 120 138 / 0.28));
   --bp-header-scrim: light-dark(rgb(243 247 251 / 0.88), rgb(12 14 18 / 0.78));
   --bp-hero-scrim: light-dark(rgb(12 14 18 / 0.78), rgb(12 14 18 / 0.92));
@@ -108,7 +109,7 @@
 
   --md-sys-color-primary: light-dark(#0369A1, #D7E0E6);
   --md-sys-color-on-primary: light-dark(#FFFFFF, #12161C);
-  --md-sys-color-primary-container: light-dark(#0284C7, #3F6274);
+  --md-sys-color-primary-container: light-dark(#0369A1, #3F6274);
   --md-sys-color-on-primary-container: light-dark(#FFFFFF, #F7F5F2);
   --md-sys-color-primary-fixed: light-dark(#E0F2FE, #E7EEF2);
   --md-sys-color-primary-fixed-dim: light-dark(#7DD3FC, #C5D2DB);
@@ -243,7 +244,7 @@ select {
 }
 .bp-hero-copy .text-\[var\(--md-sys-color-primary-container\)\],
 .bp-hero-copy .text-\[var\(--md-sys-color-primary\)\] {
-  color: var(--bp-accent-fg);
+  color: var(--bp-hero-accent);
 }
 /* Glass chips keep a light fill in light mode, so hero remaps must not wash out their labels. */
 .bp-hero-copy .glass-tier-2 {

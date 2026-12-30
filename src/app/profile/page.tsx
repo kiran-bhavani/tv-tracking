@@ -13,10 +13,10 @@ import { db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
-import ManageListModal from '@/components/ManageListModal';
 import AchievementBadges from '@/components/AchievementBadges';
 import WatchDiaryAndHeatmap from '@/components/WatchDiaryAndHeatmap';
 
+const ManageListModal = dynamic(() => import('@/components/ManageListModal'), { ssr: false });
 const WrappedModal = dynamic(() => import('@/components/WrappedModal'), { ssr: false });
 
 function Toast({

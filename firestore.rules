@@ -480,6 +480,8 @@ service cloud.firestore {
     }
 
     function isValidCommentEdit(data, oldData) {
+      let hasText = ('text' in data && isValidString(data.text, 1, 2000) && data.text.matches('(?s).*\\S.*'));
+      let hasMedia = ('mediaUrl' in data && isValidHttpsUrl(data.mediaUrl));
       return data.userId == oldData.userId &&
         data.showId == oldData.showId &&
         data.timestamp == oldData.timestamp &&
@@ -494,7 +496,8 @@ service cloud.firestore {
         (!('hidden' in data) || data.hidden == oldData.hidden || (!('hidden' in oldData) && data.hidden == false)) &&
         (!('text' in data) || isValidString(data.text, 0, 2000)) &&
         (!('isSpoiler' in data) || data.isSpoiler is bool) &&
-        (!('editedAt' in data) || isValidIsoTimestamp(data.editedAt));
+        (!('editedAt' in data) || isValidIsoTimestamp(data.editedAt)) &&
+        (hasText || hasMedia);
     }
 
     function isValidFollow(data, followId) {
@@ -896,7 +899,7 @@ service cloud.firestore {
     }
 
     match /follows/{followId} {
-      allow read: if true;
+      allow read: if isAuthenticated();
       allow create: if isVerifiedUser() &&
         isValidFollow(request.resource.data, followId);
       allow update: if false;
@@ -909,8 +912,16 @@ service cloud.firestore {
       allow create: if isVerifiedUser() &&
         isValidCommentReport(request.resource.data);
       allow update: if false;
-      allow delete: if isVerifiedUser() &&
-        resource.data.userId == request.auth.uid;
+      allow delete: if (isVerifiedUser() && resource.data.userId == request.auth.uid) || isModerator();
+    }
+
+    // ── Collection Group: User Votes (Account Deletion) ───────────
+    // Allows a signed-in user to read and delete their own vote docs via
+    // collectionGroup('votes') during account deletion. Create/update remain
+    // restricted to the nested match blocks below to preserve counter invariants.
+    match /{path=**}/votes/{uid} {
+      allow read, delete: if isAuthenticated() &&
+        (uid == request.auth.uid || (resource != null && 'userId' in resource.data && resource.data.userId == request.auth.uid));
     }
 
     // ── Episode Emotion Reactions & Private User Votes ────────────

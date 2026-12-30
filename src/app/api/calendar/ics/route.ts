@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { SITE_URL } from '@/lib/site';
 
-const CANONICAL_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://bingepulse.vercel.app').replace(/\/+$/, '');
+const CANONICAL_SITE_URL = SITE_URL.replace(/\/+$/, '');
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 async function fetchTmdb(path: string, token: string) {

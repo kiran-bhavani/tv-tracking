@@ -12,7 +12,15 @@ export function formatIsoDuration(iso: string): string {
 
 export function safeYouTubeHttpsUrl(url: unknown): string {
   if (typeof url !== 'string') return '';
-  return url.startsWith('https://') ? url.slice(0, 1000) : '';
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 1000);
+    }
+  } catch {
+    // Reject malformed URLs
+  }
+  return '';
 }
 
 export async function fetchVideoDurations(videoIds: string[], apiKey: string): Promise<Map<string, string>> {
